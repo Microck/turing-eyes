@@ -1,0 +1,31 @@
+# Turing Eyes privacy policy
+
+Updated December 13, 2026
+
+Turing Eyes checks text for signs of AI writing on your device. It does not send posts, comments, selected text or scan results to a server. It has no ads, analytics or tracking.
+
+## What the extension reads
+
+When you enable scanning, Turing Eyes reads visible posts and comments on the supported sites you choose. It uses the page layout to place badges next to the right posts. You can turn individual sites or all automatic scans off in the popup.
+
+If you enable the right-click option, Turing Eyes reads the text you select when you choose the check command. It uses temporary access to that tab to display the result.
+
+## What stays on your device
+
+Turing Eyes processes text in memory. The detector keeps up to 100 recent inputs and results in memory to avoid repeating scans. It releases that cache when you turn scanning off or after 15 minutes without a request. The extension does not write post text or selections to disk.
+
+The browser stores your preferences and up to 480 recent scan records. Each record contains a timestamp, scores and a verdict. The log does not include text, page addresses or author names. The dashboard shows the last 24 hours. Older entries are removed when a new result is logged, so they can remain on disk between scans. The browser also keeps temporary loading and scan status for the current session.
+
+## Model downloads
+
+When you start the download, your browser fetches about 2.9 GB of [model files from Hugging Face](https://huggingface.co/Microck/turing-eyes-int4). The browser caches the files locally and may request missing files again. The file hosts receive ordinary network information such as your IP address and the requested file name. These requests omit account cookies and scanned text. See [Hugging Face’s privacy policy](https://huggingface.co/privacy).
+
+Choose **Settings** and then **Clear cached model** to remove the downloaded files and stop scanning. To remove the extension and its stored preferences and scan log, uninstall Turing Eyes.
+
+## How data is used
+
+Turing Eyes uses browser data only to provide the scanning, badge and summary features described here. It does not sell or share that data, use it for advertising or train models on it. Turing Eyes complies with the Limited Use restrictions in the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies#limited_use).
+
+## Contact
+
+For privacy questions, use the developer contact on the Turing Eyes store listing. Please leave private text and account details out of reports.
