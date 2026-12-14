@@ -13,25 +13,31 @@
 .bench th, .bench td { padding: 16px; text-align: right; }
 .bench th:first-child { text-align: left; width: 30%; }
 .bench thead { background: var(--d-well); border-top: 1px solid var(--d-ring); font: 500 13px var(--font-mono); color: var(--d-sub); }
-.bench tbody th a { display: block; text-decoration: none; font-weight: 600; }
+.bench tbody th a { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; }
+.bench th img { flex: none; object-fit: contain; border-radius: 5px; }
+.bench th img[src$="openai.webp"] { filter: invert(1); }
 .bench small { display: block; margin-top: 5px; font: 400 12px/1.45 var(--font-mono); color: var(--d-sub); }
-.bench tbody tr:first-child { background: color-mix(in srgb, var(--ai) 5%, transparent); box-shadow: inset 2px 0 var(--ai); }
+.bench tbody tr:first-child { background: color-mix(in srgb, var(--ai) 5%, transparent); }
 .bench-reading { display: flex; align-items: center; justify-content: end; gap: 16px; font: 500 15px var(--font-mono); }
-.bench-track { flex: 1; background: var(--d-control); height: 18px; mask: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px); }
-.bench-track i { display: block; height: 100%; transform-origin: left; background: var(--d-sub); }
+.bench-track { flex: 1; background: var(--d-control); height: 16px; border-radius: 2px; overflow: hidden; }
+.bench-track i { display: block; height: 100%; mask-repeat: repeat; background: var(--d-sub); }
 .bench tbody tr:first-child i { background: var(--ai); }
-.bench td:last-child i { mask: radial-gradient(circle, black 1.2px, transparent 1.3px) 0 0 / 3px 3px; }
+
 .bench .bench-note { font-size: 14px; max-width: 90ch; margin-top: 20px; }
-.bench-method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; border-top: 1px solid var(--d-ring); padding-top: 32px; margin-top: 44px; }
+.bench .bayer-divider { margin-top: 40px; }
+.bench .bayer-divider-inner { width: 100%; }
+.bench-method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 16px; }
 .bench-method h2 { font-size: 19px; letter-spacing: -.025em; }
 .bench-method p { font-size: 15px; }
 @media (max-width: 820px) {
   .bench-method { grid-template-columns: 1fr; gap: 16px; }
   .bench th, .bench td { padding: 12px 6px; font-size: 13px; }
   .bench th:first-child { width: 43%; padding-left: 10px; }
-  .bench small { font-size: 10px; }
+  .bench tbody th a { gap: 6px; }
+  .bench th img { width: 20px; height: 20px; }
+  .bench small { font-size: 10px; overflow-wrap: anywhere; }
   .bench-reading { flex-direction: column-reverse; gap: 7px; font-size: 12px; align-items: end; }
-  .bench-track { width: 100%; flex: none; height: 9px; }
+  .bench-track { width: 100%; flex: none; height: 8px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .bench tbody tr:hover { background-color: var(--d-hover); }
@@ -39,7 +45,7 @@
   .bench-filters button[aria-pressed=false]:hover { color: var(--d-text); background: var(--d-hover); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bench-filters:not(:has(:focus-visible)) + table i { transition: transform 200ms var(--ease-out); }
+  .bench-filters:not(:has(:focus-visible)) + table i { transition: clip-path 200ms var(--ease-out); }
   .bench-filters button { transition: transform 150ms var(--ease-out), background-color 150ms ease; }
   .bench-filters button:active { transform: scale(.97); }
   .bench h1 { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }

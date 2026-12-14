@@ -8,7 +8,7 @@ const BAYER_4X4 = [
   [15, 7, 13, 5],
 ];
 
-function threshold(col: number, row: number): number {
+export function bayerThreshold(col: number, row: number): number {
   return (BAYER_4X4[row & 3][col & 3] + 0.5) / 16;
 }
 
@@ -50,7 +50,7 @@ export function BayerHorizonBackdrop({
           0.26 * Math.sin(xNorm * Math.PI * 3.4 + (variant === "hero" ? 0.5 : 1.5)) +
           0.2 * Math.cos(xNorm * Math.PI * 7.0);
         const baseDensity = verticalFalloff * (0.28 + 0.44 * wave);
-        const t = threshold(c, r);
+        const t = bayerThreshold(c, r);
 
         const distFocus = Math.hypot(
           (xNorm - (variant === "hero" ? 0.72 : 0.78)) * 2.1,
@@ -123,7 +123,7 @@ export function BayerHorizonBackdrop({
           const d = Math.hypot(px - mx, py - my);
           if (d >= radius) continue;
           const strength = Math.pow(1 - d / radius, 1.9) * 0.62;
-          if (strength > threshold(c, r)) {
+          if (strength > bayerThreshold(c, r)) {
             ctx.fillRect(c * step, r * step, 2, 2);
           }
         }
@@ -199,7 +199,7 @@ export function BayerDivider() {
       for (let c = 0; c < cols; c++) {
         const xNorm = c / (cols - 1);
         const edgeFade = Math.sin(xNorm * Math.PI);
-        if (base * (0.2 + 0.8 * edgeFade) > threshold(c, r)) {
+        if (base * (0.2 + 0.8 * edgeFade) > bayerThreshold(c, r)) {
           cmds.push(`M${c * step} ${r * step}h2v2h-2z`);
         }
       }
