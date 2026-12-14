@@ -48,7 +48,7 @@ export interface BadgePreferences {
 export const DEFAULT_BADGE_PREFS: BadgePreferences = {
   style: "crt",
   outline: "dither",
-  rightClickEnabled: false,
+  rightClickEnabled: true,
   categories: {
     ai: {
       visible: true,

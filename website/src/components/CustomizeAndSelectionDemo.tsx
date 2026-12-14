@@ -30,7 +30,7 @@ export function CustomizeAndSelectionDemo({
 }) {
   const reducedMotion = useReducedMotion();
   const [sampleId, setSampleId] = useState<"outreach" | "memo" | "reply">("outreach");
-  const [checkedOpen, setCheckedOpen] = useState(false);
+  const [checkedOpen, setCheckedOpen] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
   const [scanRun, setScanRun] = useState(0);
   const timerRef = useRef<number | null>(null);
@@ -315,7 +315,7 @@ export function CustomizeAndSelectionDemo({
                     label="Checking selected passage locally"
                   >
                     <BreakdownPopover
-                      key="selection-breakdown"
+                      key={`selection-breakdown-${sample.id}-${scanRun}`}
                       scores={sample.scores}
                       mode={mode}
                       cutoff={cutoff}
