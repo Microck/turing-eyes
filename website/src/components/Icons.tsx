@@ -394,3 +394,33 @@ export function XVerifiedIcon({ size = 15 }: { size?: number }) {
     </svg>
   );
 }
+
+const actionPaths = {
+  like: "M7 10v11H3V10z M7 11l5-8q3 0 2 4l-1 3h6q3 0 2 3l-2 7q-.5 1-2 1H7",
+  comment: "M21 11a9 8 0 0 1-9 8H9l-6 3 2-6a9 8 0 1 1 16-5Z",
+  repost: "M2 9l4-4 4 4M6 5v11q0 2 2 2h5m9-3-4 4-4-4m4 4V8q0-2-2-2h-5",
+  send: "M2 10 22 2l-8 20-3-9-9-3Zm9 3L22 2",
+  share: "M13 4v5Q3 9 2 21q4-6 11-6v5l9-8Z",
+  heart: "M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z",
+  up: "M12 3 2 14h6v7h8v-7h6Z",
+  down: "M12 21 2 10h6V3h8v7h6Z",
+};
+
+export function FeedAction({ icon }: { icon: keyof typeof actionPaths }) {
+  return (
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+      <path d={actionPaths[icon]} />
+    </svg>
+  );
+}
+
+export function LinkedInActions() {
+  return (
+    <>
+      <span><FeedAction icon="like" />Like</span>
+      <span><FeedAction icon="comment" />Comment</span>
+      <span><FeedAction icon="repost" />Repost</span>
+      <span><FeedAction icon="send" />Send</span>
+    </>
+  );
+}

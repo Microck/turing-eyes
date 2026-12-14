@@ -8,7 +8,7 @@ import {
   type ScoringMode,
 } from "../data/content";
 import { BreakdownPopover, TuringBadge } from "./BadgeAndBreakdown";
-import { MoreDotsIcon, PlatformIcon, XVerifiedIcon } from "./Icons";
+import { FeedAction, LinkedInActions, MoreDotsIcon, PlatformIcon, XVerifiedIcon } from "./Icons";
 
 export type DemoPlatform = "x" | "linkedin" | "reddit";
 type OpenTarget = "xMain" | "xQuote" | "linkedin" | "reddit" | null;
@@ -324,10 +324,7 @@ export function HeroFeedDemo({
                 </div>
 
                 <div className="li-actions" aria-hidden="true">
-                  <span>Like</span>
-                  <span>Comment</span>
-                  <span>Repost</span>
-                  <span>Send</span>
+                  <LinkedInActions />
                 </div>
               </motion.article>
             )}
@@ -392,7 +389,7 @@ export function HeroFeedDemo({
                     </svg>
                     {HERO_EXAMPLES.reddit.comments}
                   </span>
-                  <span className="rd-pill">Share</span>
+                  <span className="rd-pill"><FeedAction icon="share" />Share</span>
                 </div>
               </motion.article>
             )}

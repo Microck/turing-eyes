@@ -11,7 +11,7 @@ import {
   type ScoringMode,
 } from "../data/content";
 import { BreakdownPopover, TuringBadge } from "./BadgeAndBreakdown";
-import { PlatformIcon } from "./Icons";
+import { FeedAction, LinkedInActions, PlatformIcon } from "./Icons";
 
 const TAB_SPRING = { type: "spring" as const, duration: 0.3, bounce: 0.1 };
 const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
@@ -260,10 +260,7 @@ export function PlatformShowcase({
                     </span>
                   </div>
                   <div className="li-action-bar" aria-hidden="true">
-                    <span>Like</span>
-                    <span>Comment</span>
-                    <span>Repost</span>
-                    <span>Send</span>
+                    <LinkedInActions />
                   </div>
                 </article>
               )}
@@ -295,8 +292,8 @@ export function PlatformShowcase({
                         <path d="M8 13.5 3 8h3V2.5h4V8h3l-5 5.5Z" />
                       </svg>
                     </span>
-                    <span className="rd-pill">{HERO_EXAMPLES.reddit.comments} comments</span>
-                    <span className="rd-pill">Share</span>
+                    <span className="rd-pill"><FeedAction icon="comment" />{HERO_EXAMPLES.reddit.comments}</span>
+                    <span className="rd-pill"><FeedAction icon="share" />Share</span>
                   </div>
                 </article>
               )}
@@ -450,10 +447,10 @@ export function PlatformShowcase({
                   <h3 className="sub-title">{EXTRA_PLATFORM_EXAMPLES.substack.title}</h3>
                   <p className="sub-body">{EXTRA_PLATFORM_EXAMPLES.substack.body}</p>
                   <div className="sub-actions" aria-hidden="true">
-                    <span>♡ {EXTRA_PLATFORM_EXAMPLES.substack.likes}</span>
-                    <span>{EXTRA_PLATFORM_EXAMPLES.substack.comments} comments</span>
-                    <span>↻ {EXTRA_PLATFORM_EXAMPLES.substack.restacks}</span>
-                    <span>Share</span>
+                    <span><FeedAction icon="heart" />{EXTRA_PLATFORM_EXAMPLES.substack.likes}</span>
+                    <span><FeedAction icon="comment" />{EXTRA_PLATFORM_EXAMPLES.substack.comments}</span>
+                    <span><FeedAction icon="repost" />{EXTRA_PLATFORM_EXAMPLES.substack.restacks}</span>
+                    <span><FeedAction icon="share" />Share</span>
                   </div>
                 </article>
               )}
@@ -531,7 +528,7 @@ export function PlatformShowcase({
                       <span>{EXTRA_PLATFORM_EXAMPLES.medium.readTime}</span>
                       <span>·</span>
                       <span>👏 {EXTRA_PLATFORM_EXAMPLES.medium.claps}</span>
-                      <span>💬 {EXTRA_PLATFORM_EXAMPLES.medium.responses}</span>
+                      <span><FeedAction icon="comment" />{EXTRA_PLATFORM_EXAMPLES.medium.responses}</span>
                     </div>
                     <svg viewBox="0 0 20 20" width={16} height={16} fill="none" stroke="currentColor" strokeWidth="1.4">
                       <path d="M5.5 3.5h9v13L10 13.4 5.5 16.5v-13Z" strokeLinejoin="round" />
@@ -613,12 +610,12 @@ export function PlatformShowcase({
                   <p className="qr-body">{EXTRA_PLATFORM_EXAMPLES.quora.body}</p>
                   <div className="qr-actions" aria-hidden="true">
                     <span className="qr-vote-pill">
-                      <span>⬆ Upvote · {EXTRA_PLATFORM_EXAMPLES.quora.upvotes}</span>
+                      <span><FeedAction icon="up" />Upvote · {EXTRA_PLATFORM_EXAMPLES.quora.upvotes}</span>
                       <span className="qr-vote-sep" />
-                      <span>⬇</span>
+                      <span><FeedAction icon="down" /></span>
                     </span>
-                    <span className="qr-meta-act">💬 {EXTRA_PLATFORM_EXAMPLES.quora.comments}</span>
-                    <span className="qr-meta-act">↻ {EXTRA_PLATFORM_EXAMPLES.quora.shares}</span>
+                    <span className="qr-meta-act"><FeedAction icon="comment" />{EXTRA_PLATFORM_EXAMPLES.quora.comments}</span>
+                    <span className="qr-meta-act"><FeedAction icon="repost" />{EXTRA_PLATFORM_EXAMPLES.quora.shares}</span>
                   </div>
                 </article>
               )}
