@@ -993,28 +993,20 @@ button.te-badge::before {
   --badge-fg: var(--hu-light);
 }
 
-.te-badge--crt {
-  height: 21px;
-  padding: 0 6px;
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+.te-badge--crt,
+.te-badge--classic {
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 0;
+  font: 600 9px/1 var(--font-mono);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
 }
 
-.te-badge--classic {
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 5px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
+.te-badge:not(:has(.te-badge-text)) {
+  width: 18px;
+  padding: 0;
+  justify-content: center;
 }
 
 /* Crisp 2px pixel-dithered outline on all 4 edges */
@@ -1070,7 +1062,7 @@ button.te-badge::before {
 
 /* Breakdown popover (exact current structure: semicircle first, no old header strip) */
 .te-breakdown {
-  width: 280px;
+  width: 288px;
   max-width: 100%;
   padding: 6px;
   border-radius: 12px;
@@ -1091,7 +1083,7 @@ button.te-badge::before {
 }
 
 .te-breakdown--inline {
-  width: 284px;
+  width: 288px;
   max-width: 100%;
   transform-origin: top left;
 }
@@ -1103,7 +1095,7 @@ button.te-badge::before {
 }
 
 .te-breakdown-gauge-well {
-  padding: 10px 10px 8px;
+  padding: 8px 6px 10px;
 }
 
 .te-breakdown-bars-well {
@@ -1111,6 +1103,8 @@ button.te-badge::before {
 }
 
 .gauge-wrap {
+  width: min(256px, 100%);
+  margin: auto;
   position: relative;
 }
 
@@ -1140,7 +1134,7 @@ button.te-badge::before {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 24px;
+  bottom: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1150,7 +1144,7 @@ button.te-badge::before {
 
 .gauge-pct {
   font-family: var(--font-ui);
-  font-size: 27px;
+  font-size: 32px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1159,7 +1153,7 @@ button.te-badge::before {
 }
 
 .gauge-mode {
-  margin-top: 7px;
+  margin-top: 3px;
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 500;
@@ -1212,7 +1206,7 @@ button.te-badge::before {
 .score-bar-svg {
   display: block;
   width: 100%;
-  height: 6px;
+  height: 8px;
 }
 
 .te-score-val {
@@ -1225,9 +1219,8 @@ button.te-badge::before {
 }
 
 .te-breakdown-warning {
-  margin: 10px 0 0;
-  padding-top: 9px;
-  border-top: var(--border-hairline) solid var(--d-ring-soft);
+  margin: 0;
+  padding: 2px 6px;
   font-size: 11px;
   line-height: 1.45;
   color: var(--d-dim);
@@ -2588,12 +2581,17 @@ button.te-badge::before {
   font-variant-numeric: tabular-nums;
 }
 
-.te-setup-copy {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--d-sub);
+.te-onboarding {
+  padding: 18px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
 }
+.te-onboarding strong { font: 600 16px/1.2 var(--font-ui); letter-spacing: -0.02em; }
+.te-onboarding p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--d-sub); max-width: 30ch; text-wrap: balance; }
+.te-onboarding > div { display: flex; gap: 7px; }
 
 .te-setup-btn {
   height: 34px;
@@ -2632,36 +2630,6 @@ button.te-badge::before {
   background: var(--d-text);
   transform-origin: left center;
   will-change: transform;
-}
-
-.te-status-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--d-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.te-paused-banner {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  box-shadow: inset 0 0 0 1px var(--d-ring);
-}
-
-.te-paused-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--d-text);
-}
-
-.te-paused-copy {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--d-dim);
 }
 
 /* Oscilloscope panel */

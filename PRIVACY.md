@@ -1,12 +1,12 @@
 # Turing Eyes privacy policy
 
-Updated December 13, 2026
+Updated December 14, 2026
 
 Turing Eyes checks text for signs of AI writing on your device. It does not send posts, comments, selected text or scan results to a server. It has no ads, analytics or tracking.
 
 ## What the extension reads
 
-When you enable scanning, Turing Eyes reads visible posts and comments on the supported sites you choose. It uses the page layout to place badges next to the right posts. You can turn individual sites or all automatic scans off in the popup.
+When you enable scanning, Turing Eyes reads visible posts and comments on the supported sites you choose. On supported profile pages, it summarizes the posts it scans. It uses the page layout to place badges next to the right posts. You can turn individual sites or all automatic scans off in the popup.
 
 If you enable the right-click option, Turing Eyes reads the text you select when you choose the check command. It uses temporary access to that tab to display the result.
 

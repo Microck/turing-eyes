@@ -60,7 +60,7 @@ export function PlatformShowcase({
     return (
       <TuringBadge
         category={info.category}
-        score={info.displayValue}
+        score={info.badgeValue}
         prefs={prefs}
         surface={surface}
         expanded={expanded}

@@ -4,6 +4,7 @@ import { sweep } from "skullet";
 import { SkulletProvider } from "skullet/react";
 import {
   DEFAULT_BADGE_PREFS,
+  previewScore,
   SITE_LINKS,
   type BadgePreferences,
   type ScoringMode,
@@ -52,7 +53,7 @@ function AppContent() {
   const reducedMotion = useReducedMotion();
   const [playIntro] = useState(readShouldPlayIntro);
   const [cutoff, setCutoff] = useState(70);
-  const [mode, setMode] = useState<ScoringMode>("custom");
+  const [mode, setMode] = useState<ScoringMode>("automatic");
   const [prefs, setPrefs] = useState<BadgePreferences>(DEFAULT_BADGE_PREFS);
   const [heroPlatform, setHeroPlatform] = useState<DemoPlatform>("x");
 
@@ -159,7 +160,7 @@ function AppContent() {
                   className="btn-secondary"
                 >
                   <FirefoxIcon size={16} />
-                  <span>Add to Firefox</span>
+                  <span>Firefox setup</span>
                 </a>
               </motion.div>
 
@@ -188,15 +189,15 @@ function AppContent() {
                 {...heroEnter(4)}
               >
                 <div className="hero-legend-row">
-                  <TuringBadge category="ai" score={80} prefs={prefs} asDisplay />
+                  <TuringBadge category="ai" score={previewScore("ai", mode)} prefs={prefs} asDisplay />
                   <span>High AI writing score</span>
                 </div>
                 <div className="hero-legend-row">
-                  <TuringBadge category="assisted" score={73} prefs={prefs} asDisplay />
+                  <TuringBadge category="assisted" score={previewScore("assisted", mode)} prefs={prefs} asDisplay />
                   <span>Mixed human and AI signals</span>
                 </div>
                 <div className="hero-legend-row">
-                  <TuringBadge category="human" score={9} prefs={prefs} asDisplay />
+                  <TuringBadge category="human" score={previewScore("human", mode)} prefs={prefs} asDisplay />
                   <span>Low AI score on this post</span>
                 </div>
               </motion.div>
@@ -236,13 +237,13 @@ function AppContent() {
             <div className="toolbar-copy">
               <h2 className="section-title">Set your own cutoff.</h2>
               <p className="section-copy">
-                Move the AI cutoff slider to choose when posts get flagged, scrub across
+                Select Customize and move the AI cutoff slider to choose when posts get flagged, scrub across
                 24 hours of peak readings, or toggle individual sites off. In custom
                 mode, AI and Assisted scores count together against your cutoff.
               </p>
               <p className="section-copy">
                 Turning Scan posts off pauses feed checks right away while keeping the
-                cached model loaded on your device.
+                downloaded model on your device.
               </p>
 
               <dl className="spec-list">
@@ -360,7 +361,7 @@ function AppContent() {
                     className="btn-secondary btn-primary--full"
                   >
                     <FirefoxIcon size={16} />
-                    <span>Add to Firefox</span>
+                    <span>Firefox setup</span>
                   </a>
                   <a
                     href={SITE_LINKS.github}

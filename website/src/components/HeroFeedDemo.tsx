@@ -173,7 +173,7 @@ export function HeroFeedDemo({
                       <div className="x-header-right">
                         <TuringBadge
                           category={xMainResult.category}
-                          score={xMainResult.displayValue}
+                          score={xMainResult.badgeValue}
                           prefs={prefs}
                           surface="dark"
                           expanded={openTarget === "xMain"}
@@ -210,7 +210,7 @@ export function HeroFeedDemo({
 
                         <TuringBadge
                           category={xQuoteResult.category}
-                          score={xQuoteResult.displayValue}
+                          score={xQuoteResult.badgeValue}
                           prefs={prefs}
                           surface="dark"
                           expanded={openTarget === "xQuote"}
@@ -297,7 +297,7 @@ export function HeroFeedDemo({
                   <div className="li-header-right">
                     <TuringBadge
                       category={liResult.category}
-                      score={liResult.displayValue}
+                      score={liResult.badgeValue}
                       prefs={prefs}
                       surface="light"
                       expanded={openTarget === "linkedin"}
@@ -364,7 +364,7 @@ export function HeroFeedDemo({
 
                   <TuringBadge
                     category={redditResult.category}
-                    score={redditResult.displayValue}
+                    score={redditResult.badgeValue}
                     prefs={prefs}
                     surface="dark"
                     expanded={openTarget === "reddit"}

@@ -94,7 +94,7 @@ function buildWedgeClipPath(cx: number, cy: number, rClip: number, value: number
 }
 
 /**
- * 20-segment half-gauge rendered with 2px ordered Bayer dither dots.
+ * 30-segment half-gauge rendered with 2px ordered Bayer dither dots.
  * The full 100% dither matrix is computed once; score transitions sweep the SVG
  * clip wedge, tip line, and percentage readout directly via DOM refs (0 React re-renders).
  */
@@ -102,6 +102,7 @@ export function BayerSemicircleGauge({
   value,
   category,
   label,
+  assistedWins,
   delta,
   cutoff,
   animateFromZero = true,
@@ -109,6 +110,7 @@ export function BayerSemicircleGauge({
   value: number;
   category: Category;
   label: string;
+  assistedWins: boolean;
   delta: number | null;
   cutoff: number | null;
   animateFromZero?: boolean;
@@ -119,15 +121,15 @@ export function BayerSemicircleGauge({
   const targetValue = Math.max(0, Math.min(100, value));
   const accent = CATEGORY_VAR[category];
 
-  const width = 268;
-  const height = 166;
-  const cx = 134;
-  const cy = 142;
-  const rInner = 80;
-  const rOuter = 104;
+  const width = 256;
+  const height = 146;
+  const cx = 128;
+  const cy = 124;
+  const rInner = 76;
+  const rOuter = 100;
   const rClip = rOuter + 6;
-  const segments = 20;
-  const gapDeg = 1.65;
+  const segments = 30;
+  const gapDeg = (2.2 / 88) * 180 / Math.PI;
   const stepDeg = 180 / segments;
 
   const { trackPaths, fullDitherPath } = useMemo(() => {
@@ -257,7 +259,7 @@ export function BayerSemicircleGauge({
 
   const cutoffGeom = useMemo(() => {
     if (cutoff === null) return null;
-    const c = Math.max(5, Math.min(95, cutoff));
+    const c = cutoff;
     const rad = Math.PI - ((c / 100) * 180 * Math.PI) / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
@@ -338,7 +340,7 @@ export function BayerSemicircleGauge({
               dominantBaseline="central"
               className="gauge-cutoff-label"
             >
-              {cutoffGeom.value}
+              {cutoffGeom.value}%
             </text>
           </g>
         )}
@@ -356,6 +358,7 @@ export function BayerSemicircleGauge({
           {Math.round(initialValue)}%
         </div>
         <div className="gauge-mode">{label}</div>
+        {assistedWins && <div className="gauge-delta">Assisted outweighs AI</div>}
         {delta !== null && (
           <div className="gauge-delta">
             {delta >= 0 ? `+${delta}` : delta} vs cutoff
@@ -367,7 +370,7 @@ export function BayerSemicircleGauge({
 }
 
 /**
- * Horizontal 6px (3 x 2px cell) uniform 50% Bayer checkerboard score bar with crisp 2px solid end cap.
+ * Horizontal 8px (4 x 2px cell) uniform 50% Bayer checkerboard score bar with crisp 2px solid end cap.
  * Full checkerboard path is computed once; bar sweep + optional value readout run via direct DOM refs.
  */
 export function BayerScoreBar({
@@ -385,7 +388,7 @@ export function BayerScoreBar({
   const target = Math.max(0, Math.min(100, value));
   const accent = CATEGORY_VAR[category];
   const width = 124;
-  const height = 6;
+  const height = 8;
 
   const fullCheckerPath = useMemo(() => {
     const cols = width / CELL;
@@ -530,7 +533,7 @@ export function BayerOscilloscope({
   const plotTop = 8;
   const plotBottom = 60;
   const plotH = plotBottom - plotTop;
-  const clampedCutoff = Math.max(10, Math.min(95, cutoff));
+  const clampedCutoff = cutoff;
   const cutoffY = Math.round(plotBottom - (clampedCutoff / 100) * plotH);
 
   const { linePath, mintPath, coralPath } = useMemo(() => {

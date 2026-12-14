@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Skeleton } from "skullet/react";
 import {
   DEFAULT_BADGE_PREFS,
+  previewScore,
   SELECTION_SAMPLES,
   type BadgeOutline,
   type BadgePreferences,
@@ -29,7 +30,7 @@ export function CustomizeAndSelectionDemo({
 }) {
   const reducedMotion = useReducedMotion();
   const [sampleId, setSampleId] = useState<"outreach" | "memo" | "reply">("outreach");
-  const [checkedOpen, setCheckedOpen] = useState(true);
+  const [checkedOpen, setCheckedOpen] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [scanRun, setScanRun] = useState(0);
   const timerRef = useRef<number | null>(null);
@@ -84,14 +85,14 @@ export function CustomizeAndSelectionDemo({
         <div className="badge-lab-card">
           <div className="badge-lab-preview" aria-label="Live badge preview">
             <div className="badge-lab-surface badge-lab-surface--dark">
-              <TuringBadge category="ai" score={80} prefs={prefs} surface="dark" asDisplay />
-              <TuringBadge category="assisted" score={73} prefs={prefs} surface="dark" asDisplay />
-              <TuringBadge category="human" score={9} prefs={prefs} surface="dark" asDisplay />
+              <TuringBadge category="ai" score={previewScore("ai", mode)} prefs={prefs} surface="dark" asDisplay />
+              <TuringBadge category="assisted" score={previewScore("assisted", mode)} prefs={prefs} surface="dark" asDisplay />
+              <TuringBadge category="human" score={previewScore("human", mode)} prefs={prefs} surface="dark" asDisplay />
             </div>
             <div className="badge-lab-surface badge-lab-surface--light">
-              <TuringBadge category="ai" score={80} prefs={prefs} surface="light" asDisplay />
-              <TuringBadge category="assisted" score={73} prefs={prefs} surface="light" asDisplay />
-              <TuringBadge category="human" score={9} prefs={prefs} surface="light" asDisplay />
+              <TuringBadge category="ai" score={previewScore("ai", mode)} prefs={prefs} surface="light" asDisplay />
+              <TuringBadge category="assisted" score={previewScore("assisted", mode)} prefs={prefs} surface="light" asDisplay />
+              <TuringBadge category="human" score={previewScore("human", mode)} prefs={prefs} surface="light" asDisplay />
             </div>
           </div>
 

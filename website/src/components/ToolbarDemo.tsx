@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Skeleton } from "skullet/react";
 import {
+  BREAKDOWN_WARNING,
   DEFAULT_BADGE_PREFS,
+  previewScore,
   HISTOGRAM_BUCKETS,
   OSCILLOSCOPE_SAMPLES,
   SCANNED_SCORES,
@@ -16,7 +17,7 @@ import {
 } from "../data/content";
 import { TuringBadge } from "./BadgeAndBreakdown";
 import { BayerHistogram, BayerOscilloscope, useAnimatedCounterRef } from "./BayerGraphics";
-import { BrandLockup, ChevronLeftIcon, PlatformIcon, SlidersIcon } from "./Icons";
+import { AppMark, BrandLockup, ChevronLeftIcon, PlatformIcon, SlidersIcon } from "./Icons";
 
 export type ToolbarRuntimeState = "active" | "setup" | "loading" | "paused";
 
@@ -75,7 +76,8 @@ export function ToolbarDemo({
   const oscLabelRef = useRef<HTMLSpanElement | null>(null);
   const dlFillRef = useRef<HTMLDivElement | null>(null);
   const dlPctRef = useRef<HTMLSpanElement | null>(null);
-  const dlGbRef = useRef<HTMLSpanElement | null>(null);
+  const [skipped, setSkipped] = useState(false);
+  const onboarding = runtimeState === "setup" && !skipped;
 
   const [enabledSites, setEnabledSites] = useState<Record<PlatformId, boolean>>(() =>
     SUPPORTED_PLATFORMS.reduce(
@@ -98,9 +100,6 @@ export function ToolbarDemo({
       }
       if (dlPctRef.current) {
         dlPctRef.current.textContent = `${Math.round(clamped)}%`;
-      }
-      if (dlGbRef.current) {
-        dlGbRef.current.textContent = `${((clamped / 100) * 2.93).toFixed(2)} GB of 2.93 GB cached`;
       }
     };
 
@@ -139,7 +138,7 @@ export function ToolbarDemo({
   });
   const flaggedPct = Math.round((flaggedCount / SCANNED_SCORES.length) * 100);
   const unavailable = runtimeState === "setup" || runtimeState === "loading";
-  const scanningOn = runtimeState === "active";
+  const scanningOn = runtimeState === "active" || runtimeState === "loading";
 
   const handleScrubSample = useCallback(
     (info: { time: string; peak: number } | null) => {
@@ -149,7 +148,7 @@ export function ToolbarDemo({
         el.textContent = `${info.time} · ${info.peak}%`;
         el.classList.add("is-scrubbing");
       } else {
-        el.textContent = runtimeState === "paused" ? "Paused" : "24h peak";
+        el.textContent = runtimeState === "paused" ? "" : "24h peak";
         el.classList.remove("is-scrubbing");
       }
     },
@@ -173,6 +172,7 @@ export function ToolbarDemo({
 
   const selectStateTab = (st: ToolbarRuntimeState) => {
     setIsSimulatingDownload(false);
+    setSkipped(false);
     setRuntimeState(st);
     if (st !== "active") setView("main");
   };
@@ -250,7 +250,7 @@ export function ToolbarDemo({
             >
               <div className="te-popup-header">
                 <BrandLockup size="toolbar" />
-                <div className="te-popup-header-right">
+                {!onboarding && <div className="te-popup-header-right">
                   <button
                     type="button"
                     className="te-icon-btn"
@@ -270,7 +270,7 @@ export function ToolbarDemo({
                       ariaLabel="Scan posts"
                     />
                   </label>
-                </div>
+                </div>}
               </div>
 
               <AnimatePresence initial={false}>
@@ -287,20 +287,28 @@ export function ToolbarDemo({
                     exit={{ opacity: 0, transition: { duration: 0.12 } }}
                     transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
                   >
-                    <div className="te-setup-top">
-                      <span className="te-setup-title">Local model download required</span>
-                      <span className="te-mono-size">2.93 GB</span>
-                    </div>
-                    <p className="te-setup-copy">
-                      Turing Eyes caches the detection model in your browser once so posts stay on your device.
-                    </p>
+                    {onboarding && (
+                      <div className="te-onboarding">
+                        <AppMark width={44} height={28} />
+                        <strong>Spot AI-written posts in your feed</strong>
+                        <p>After a one-time download, scans run on your device.</p>
+                        <div>
+                          {(["ai", "assisted", "human"] as const).map(category =>
+                            <TuringBadge key={category} category={category} prefs={prefs} asDisplay />
+                          )}
+                        </div>
+                        <p>Tested most extensively in English. Accuracy varies by language.</p>
+                        <p>{BREAKDOWN_WARNING}</p>
+                      </div>
+                    )}
                     <button
                       type="button"
                       className="te-setup-btn"
                       onClick={startSimulatedDownload}
                     >
-                      Download model (2.93 GB)
+                      Download &amp; start scanning (2.9 GB)
                     </button>
+                    {onboarding && <button type="button" className="te-text-action" onClick={() => setSkipped(true)}>Skip for now</button>}
                   </motion.div>
                 )}
 
@@ -318,7 +326,7 @@ export function ToolbarDemo({
                     transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
                   >
                     <div className="te-setup-top">
-                      <span className="te-setup-title">Loading local model into WebGPU</span>
+                      <span className="te-setup-title">Loading model</span>
                       <span ref={dlPctRef} className="te-mono-size">64%</span>
                     </div>
                     <div className="te-progress-track" aria-hidden="true">
@@ -328,49 +336,11 @@ export function ToolbarDemo({
                         style={{ transform: "scaleX(0.64)" }}
                       />
                     </div>
-                    <div className="te-status-foot">
-                      <span ref={dlGbRef}>1.88 GB of 2.93 GB cached</span>
-                      <button
-                        type="button"
-                        className="te-text-action"
-                        onClick={() => {
-                          setIsSimulatingDownload(false);
-                          setRuntimeState("active");
-                        }}
-                      >
-                        Preview ready
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {runtimeState === "paused" && (
-                  <motion.div
-                    key="banner-paused"
-                    className="te-popup-well te-paused-banner"
-                    initial={
-                      reducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: "scale(0.97) translateY(-4px)" }
-                    }
-                    animate={{ opacity: 1, transform: "scale(1) translateY(0px)" }}
-                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                    transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
-                  >
-                    <span className="te-paused-title">Scanning paused</span>
-                    <span className="te-paused-copy">
-                      The model stays cached locally. Switch Scan posts back on to resume feed checks.
-                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Skullet measures the real toolbar wells into a zero-CLS skeleton while the model loads */}
-              <Skeleton
-                loading={runtimeState === "loading"}
-                id="toolbar-analytics"
-                label="Loading local model into WebGPU"
-              >
+              {!onboarding && (
                 <div className={`te-popup-body${runtimeState === "setup" ? " is-dimmed" : ""}`}>
                   <div className="te-popup-well te-osc-well">
                     <div className="te-osc-header">
@@ -386,7 +356,7 @@ export function ToolbarDemo({
                         </div>
                       </div>
                       <span ref={oscLabelRef} className="te-osc-right-label">
-                        {runtimeState === "paused" ? "Paused" : "24h peak"}
+                        {runtimeState === "paused" ? "" : "24h peak"}
                       </span>
                     </div>
 
@@ -403,7 +373,7 @@ export function ToolbarDemo({
                       <span className="te-well-title">AI cutoff</span>
                       <div className="te-cutoff-controls">
                         <span className="te-cutoff-val">
-                          {isAutomatic ? "Auto" : `${cutoff}%`}
+                          {isAutomatic ? "" : `${cutoff}%`}
                         </span>
                         <button
                           type="button"
@@ -413,14 +383,12 @@ export function ToolbarDemo({
                             if (isAutomatic) {
                               onModeChange("custom");
                               onCutoffChange(70);
-                            } else if (cutoff !== 70) {
-                              onCutoffChange(70);
                             } else {
                               onModeChange("automatic");
                             }
                           }}
                         >
-                          {isAutomatic ? "Custom" : "Reset"}
+                          {isAutomatic ? "Customize" : "Reset"}
                         </button>
                       </div>
                     </div>
@@ -432,29 +400,28 @@ export function ToolbarDemo({
                       disabled={unavailable || runtimeState === "paused"}
                     />
 
+                    {!isAutomatic && <>
                     <div className="te-slider-row">
                       <input
                         type="range"
-                        min={20}
-                        max={95}
+                        min={0}
+                        max={100}
                         step={1}
                         value={cutoff}
                         disabled={unavailable}
                         aria-label="AI cutoff percentage"
                         className="te-range"
-                        style={{ "--pct": `${((cutoff - 20) / 75) * 100}%` } as React.CSSProperties}
+                        style={{ "--pct": `${cutoff}%` } as React.CSSProperties}
                         onChange={(e) => {
-                          if (isAutomatic) onModeChange("custom");
                           onCutoffChange(Number(e.target.value));
                         }}
                       />
                     </div>
 
                     <p className="te-cutoff-caption">
-                      {isAutomatic
-                        ? "Automatic mode uses the highest of AI, Assisted, and Human."
-                        : "AI and Assisted scores count together."}
+                      AI and Assisted scores count together.
                     </p>
+                    </>}
                   </div>
 
                   <div className="te-popup-well te-sites-well">
@@ -478,7 +445,7 @@ export function ToolbarDemo({
                     </div>
                   </div>
                 </div>
-              </Skeleton>
+              )}
             </motion.div>
           ) : (
             <motion.div
@@ -549,7 +516,7 @@ export function ToolbarDemo({
                   >
                     <TuringBadge
                       category={cat}
-                      score={cat === "ai" ? 80 : cat === "assisted" ? 73 : 9}
+                      score={previewScore(cat, mode)}
                       prefs={prefs}
                       asDisplay
                     />
@@ -686,7 +653,7 @@ export function ToolbarDemo({
                   className="te-text-action"
                   onClick={() => {
                     setView("main");
-                    setRuntimeState("setup");
+                    selectStateTab("setup");
                   }}
                 >
                   Clear cached model

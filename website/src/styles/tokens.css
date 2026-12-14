@@ -36,14 +36,14 @@
 
   /* Signal colors in OKLCH (sRGB exact matches to #f26d6b, #efab42, #34d399) */
   --acc: oklch(0.706 0.169 22.1);
-  --ai: oklch(0.706 0.169 22.1);
-  --ed: oklch(0.793 0.145 76.2);
-  --hu: oklch(0.773 0.153 163.2);
+  --ai: #f26d6b;
+  --ed: #efab42;
+  --hu: #34d399;
 
   /* Light-surface signal tokens: same hues, lowered L only for >= 5:1 contrast on white and HN beige */
-  --ai-light: oklch(0.51 0.169 22.1);
-  --ed-light: oklch(0.50 0.12 76.2);
-  --hu-light: oklch(0.49 0.125 163.2);
+  --ai-light: #c62c36;
+  --ed-light: #9b5800;
+  --hu-light: #11765f;
 
   /* Skullet skeleton theme tokens aligned to hue 265 */
   --skullet-base: oklch(0.24 0.006 265);

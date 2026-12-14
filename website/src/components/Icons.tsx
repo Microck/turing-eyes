@@ -177,48 +177,25 @@ export function BrandLockup({
  * Distinct non-color glyphs for the three categories so they remain
  * distinguishable without color: 3 bars = AI, 2 asymmetric bars = Assisted, 1 bar = Human.
  */
-export function BadgeGlyph({ category }: { category: Category }) {
-  if (category === "ai") {
-    return (
-      <svg
-        width="9"
-        height="9"
-        viewBox="0 0 9 9"
-        fill="currentColor"
-        aria-hidden="true"
-        className="badge-glyph"
-      >
-        <rect x="0.5" y="1" width="8" height="1.5" rx="0.3" />
-        <rect x="0.5" y="3.75" width="8" height="1.5" rx="0.3" />
-        <rect x="0.5" y="6.5" width="8" height="1.5" rx="0.3" />
-      </svg>
-    );
-  }
-  if (category === "assisted") {
-    return (
-      <svg
-        width="9"
-        height="9"
-        viewBox="0 0 9 9"
-        fill="currentColor"
-        aria-hidden="true"
-        className="badge-glyph"
-      >
-        <rect x="2" y="2.25" width="5" height="1.5" rx="0.3" />
-        <rect x="0.5" y="5.5" width="8" height="1.5" rx="0.3" />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      width="9"
-      height="9"
-      viewBox="0 0 9 9"
-      fill="currentColor"
-      aria-hidden="true"
-      className="badge-glyph"
-    >
-      <rect x="0.5" y="3.75" width="8" height="1.5" rx="0.3" />
+const classicPaths = {
+  ai: "M10 2v3M4 5h12a2 2 0 0 1 2 2v9H2V7a2 2 0 0 1 2-2ZM7 9v1m6-1v1m-6 3h6",
+  assisted: "M8 3Q8 10 1 10Q8 10 8 18Q8 10 15 10Q8 10 8 3ZM16 1v6m-3-3h6",
+  human: "M3 9a7 7 0 0 1 14 0M6 17c1-2 1-5 1-8a3 3 0 0 1 6 0c0 3 0 6 1 8M3 14l.5-2M10 9c0 4 0 7-1 9M17 12l.5 2",
+};
+const crtPaths = {
+  ai: "M0 1h10v2H0zM0 4h10v2H0zM0 7h10v2H0z",
+  assisted: "M2 2h6v2H2zM0 6h10v2H0z",
+  human: "M0 4h10v2H0z",
+};
+
+export function BadgeGlyph({ category, classic }: { category: Category; classic: boolean }) {
+  return classic ? (
+    <svg className="badge-glyph" width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={classicPaths[category]} />
+    </svg>
+  ) : (
+    <svg className="badge-glyph" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+      <path d={crtPaths[category]} />
     </svg>
   );
 }

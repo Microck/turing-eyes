@@ -74,7 +74,7 @@ export function PrivacyPage() {
               </a>
 
               <h1 className="privacy-title">Turing Eyes privacy policy</h1>
-              <p className="privacy-updated">Updated December 13, 2026</p>
+              <p className="privacy-updated">Updated December 14, 2026</p>
 
               <p className="privacy-lead">
                 Turing Eyes checks text for signs of AI writing on your device. It does
@@ -112,7 +112,7 @@ export function PrivacyPage() {
                   <h2>What the extension reads</h2>
                   <p>
                     When you enable scanning, Turing Eyes reads visible posts and comments
-                    on the supported sites you choose. It uses the page layout to place
+                    on the supported sites you choose. On supported profile pages, it summarizes the posts it scans. It uses the page layout to place
                     badges next to the right posts. You can turn individual sites or all
                     automatic scans off in the popup.
                   </p>

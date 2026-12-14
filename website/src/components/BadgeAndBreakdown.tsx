@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  AUTO_CUTOFF,
   BREAKDOWN_WARNING,
   CATEGORY_META,
   classifyScores,
@@ -63,7 +64,7 @@ export function TuringBadge({
 
   const inner = (
     <>
-      <BadgeGlyph category={category} />
+      <BadgeGlyph category={category} classic={prefs.style === "classic"} />
       {displayText && <span className="te-badge-text">{displayText}</span>}
     </>
   );
@@ -183,7 +184,8 @@ export function BreakdownPopover({
           category={category}
           label={gaugeLabel}
           delta={delta}
-          cutoff={mode === "custom" ? cutoff : null}
+          cutoff={mode === "custom" ? cutoff : AUTO_CUTOFF}
+          assistedWins={mode === "automatic" && scores.assisted > scores.ai && displayValue >= AUTO_CUTOFF}
           animateFromZero={animateFromZero}
         />
       </div>
@@ -195,8 +197,8 @@ export function BreakdownPopover({
           <AnimatedScoreRow category="human" label="Human" value={scores.human} />
         </div>
 
-        <p className="te-breakdown-warning">{BREAKDOWN_WARNING}</p>
       </div>
+      <p className="te-breakdown-warning">{BREAKDOWN_WARNING}</p>
     </motion.div>
   );
 }

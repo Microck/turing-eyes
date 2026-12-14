@@ -19,8 +19,8 @@ export type PlatformId =
  * Central release links. Swap store URLs to the published listing IDs once live.
  */
 export const SITE_LINKS = {
-  chrome: "https://chromewebstore.google.com/search/Turing%20Eyes",
-  firefox: "https://addons.mozilla.org/en-US/firefox/search/?q=Turing+Eyes",
+  chrome: "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
+  firefox: "https://github.com/Microck/turing-eyes#firefox",
   github: "https://github.com/Microck/turing-eyes",
 } as const;
 
@@ -48,7 +48,7 @@ export interface BadgePreferences {
 export const DEFAULT_BADGE_PREFS: BadgePreferences = {
   style: "crt",
   outline: "dither",
-  rightClickEnabled: true,
+  rightClickEnabled: false,
   categories: {
     ai: {
       visible: true,
@@ -68,8 +68,8 @@ export const DEFAULT_BADGE_PREFS: BadgePreferences = {
       visible: true,
       label: "Human",
       showScore: false,
-      opacity: 100,
-      fillTint: 11,
+      opacity: 88,
+      fillTint: 10,
     },
   },
 };
@@ -90,50 +90,38 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
   { id: "substack", name: "Substack", defaultEnabled: true },
   { id: "github", name: "GitHub", defaultEnabled: true },
   { id: "medium", name: "Medium", defaultEnabled: true },
-  { id: "youtube", name: "YouTube", defaultEnabled: false },
+  { id: "youtube", name: "YouTube", defaultEnabled: true },
   { id: "quora", name: "Quora", defaultEnabled: true },
 ];
 
 export const BREAKDOWN_WARNING =
   "No detector can prove who wrote a text. Never use a result as the only evidence against anyone.";
 
-export function classifyScores(
-  scores: PostScores,
-  mode: ScoringMode,
-  cutoff: number
-): {
-  category: Category;
-  displayValue: number;
-  delta: number | null;
-  gaugeLabel: string;
-} {
-  if (mode === "automatic") {
-    let category: Category = "human";
-    if (scores.ai >= scores.assisted && scores.ai >= scores.human) {
-      category = "ai";
-    } else if (scores.assisted >= scores.ai && scores.assisted >= scores.human) {
-      category = "assisted";
-    }
-    return {
-      category,
-      displayValue: scores.ai,
-      delta: null,
-      gaugeLabel: "AI score",
-    };
-  }
+export function previewScore(category: Category, mode: ScoringMode) {
+  if (category === "human") return mode === "automatic" ? 92 : 8;
+  return category === "ai" ? 94 : 73;
+}
 
-  const combined = Math.min(100, scores.ai + scores.assisted);
-  const delta = combined - cutoff;
+export const AUTO_CUTOFF = 60.84;
+
+export function classifyScores(scores: PostScores, mode: ScoringMode, cutoff: number) {
+  const { ai, assisted, human } = scores;
+  const combined = ai + assisted;
+  const automatic = mode === "automatic";
+  const value = automatic ? ai + assisted / 2 : combined;
   let category: Category = "human";
-  if (combined >= cutoff) {
-    category = scores.ai >= scores.assisted ? "ai" : "assisted";
+  if (automatic) {
+    if (ai >= assisted && value >= AUTO_CUTOFF) category = "ai";
+    else if (100 - human >= 90.7) category = "assisted";
+  } else if (combined >= cutoff) {
+    category = ai >= assisted ? "ai" : "assisted";
   }
-
   return {
     category,
-    displayValue: combined,
-    delta,
-    gaugeLabel: "Combined AI",
+    badgeValue: automatic ? scores[category] : combined,
+    displayValue: value,
+    delta: automatic ? null : combined - cutoff,
+    gaugeLabel: automatic ? "AI score" : "Combined AI",
   };
 }
 
@@ -170,7 +158,7 @@ export const HERO_EXAMPLES = {
       "After six months migrating our regional freight dispatch service off a legacy queue, one lesson stood out above the architecture diagrams. The hardest part was never throughput or schema design.",
       "It was getting three warehouse teams to trust automated exception alerts enough to stop maintaining parallel spreadsheets. Once we surfaced clear retry reasons inside their existing terminal screen, manual overrides dropped within two weeks.",
     ],
-    scores: { ai: 17, assisted: 56, human: 27 } as PostScores,
+    scores: { ai: 27, assisted: 66, human: 7 } as PostScores,
     reactions: "148",
     comments: "23 comments",
     reposts: "9 reposts",
@@ -371,7 +359,7 @@ export const SELECTION_SAMPLES: SelectionSample[] = [
     selected:
       "Following our rollout of automated dispatch retries across the three regional hubs, exception handling is now significantly more predictable for shift supervisors. Rather than maintaining parallel spreadsheets for failed manifests, floor teams can inspect retry reasons inside their existing terminal view and escalate stalled shipments before afternoon departure windows close.",
     after: "Please flag any lingering manifest mismatches in #ops-dispatch.",
-    scores: { ai: 18, assisted: 54, human: 28 },
+    scores: { ai: 30, assisted: 65, human: 5 },
   },
   {
     id: "reply",
