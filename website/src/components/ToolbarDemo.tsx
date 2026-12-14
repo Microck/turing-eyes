@@ -1,29 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  BREAKDOWN_WARNING,
-  DEFAULT_BADGE_PREFS,
-  previewScore,
-  HISTOGRAM_BUCKETS,
-  OSCILLOSCOPE_SAMPLES,
-  SCANNED_SCORES,
-  SUPPORTED_PLATFORMS,
-  type BadgeOutline,
-  type BadgePreferences,
-  type BadgeStyle,
-  type Category,
-  type PlatformId,
-  type ScoringMode,
-} from "../data/content";
-import { TuringBadge } from "./BadgeAndBreakdown";
-import { BayerHistogram, BayerOscilloscope, useAnimatedCounterRef } from "./BayerGraphics";
-import { AppMark, BrandLockup, ChevronLeftIcon, PlatformIcon, SlidersIcon } from "./Icons";
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SCANNED_SCORES, type BadgePreferences, type ScoringMode } from "../data/content";
+import { badgeSettings, kind } from "./BadgeAndBreakdown";
 
 export type ToolbarRuntimeState = "active" | "setup" | "loading" | "paused";
 
 const TAB_SPRING = { type: "spring" as const, duration: 0.3, bounce: 0.1 };
-const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
-
 export function ExtensionSwitch({
   id,
   checked,
@@ -70,129 +52,99 @@ export function ToolbarDemo({
 }) {
   const reducedMotion = useReducedMotion();
   const [runtimeState, setRuntimeState] = useState<ToolbarRuntimeState>("active");
-  const [view, setView] = useState<"main" | "settings">("main");
-  const [selectedCat, setSelectedCat] = useState<Category>("ai");
-  const [isSimulatingDownload, setIsSimulatingDownload] = useState(false);
-  const oscLabelRef = useRef<HTMLSpanElement | null>(null);
-  const dlFillRef = useRef<HTMLDivElement | null>(null);
-  const dlPctRef = useRef<HTMLSpanElement | null>(null);
-  const [skipped, setSkipped] = useState(false);
-  const onboarding = runtimeState === "setup" && !skipped;
 
-  const [enabledSites, setEnabledSites] = useState<Record<PlatformId, boolean>>(() =>
-    SUPPORTED_PLATFORMS.reduce(
-      (acc, p) => {
-        acc[p.id] = p.defaultEnabled;
-        return acc;
-      },
-      {} as Record<PlatformId, boolean>
-    )
-  );
+  const frame = useRef<HTMLIFrameElement>(null);
+  const saved = useRef<Record<string, unknown>>({});
+  const current = useRef({ prefs, mode, cutoff, runtimeState });
 
-  // Interactive simulated model download driven via DOM refs (0 per-frame React re-renders)
-  useEffect(() => {
-    if (runtimeState !== "loading") return;
+  function selectStateTab(state: ToolbarRuntimeState) {
+    setRuntimeState(state);
+    current.current.runtimeState = state;
+    frame.current!.src = "/demo/popup.html";
+  }
 
-    const writeProgress = (pct: number) => {
-      const clamped = Math.max(0, Math.min(100, pct));
-      if (dlFillRef.current) {
-        dlFillRef.current.style.transform = `scaleX(${Math.max(0.02, clamped / 100)})`;
-      }
-      if (dlPctRef.current) {
-        dlPctRef.current.textContent = `${Math.round(clamped)}%`;
-      }
-    };
-
-    if (!isSimulatingDownload) {
-      writeProgress(64);
-      return;
-    }
-
-    writeProgress(4);
-    const duration = reducedMotion ? 450 : 2100;
-    const start = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 1.8);
-      writeProgress(eased * 100);
-      if (t < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        setIsSimulatingDownload(false);
-        setRuntimeState("active");
-      }
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [isSimulatingDownload, runtimeState, reducedMotion]);
-
-  const isAutomatic = mode === "automatic";
-  const effectiveCutoff = isAutomatic ? 70 : cutoff;
-  const flaggedCount = SCANNED_SCORES.filter((s) => s >= effectiveCutoff).length;
-  const flaggedCountRef = useAnimatedCounterRef(flaggedCount, {
-    durationMs: 220,
-    fromZeroOnMount: false,
-  });
-  const flaggedPct = Math.round((flaggedCount / SCANNED_SCORES.length) * 100);
-  const unavailable = runtimeState === "setup" || runtimeState === "loading";
-  const scanningOn = runtimeState === "active" || runtimeState === "loading";
-
-  const handleScrubSample = useCallback(
-    (info: { time: string; peak: number } | null) => {
-      const el = oscLabelRef.current;
-      if (!el) return;
-      if (info) {
-        el.textContent = `${info.time} · ${info.peak}%`;
-        el.classList.add("is-scrubbing");
-      } else {
-        el.textContent = runtimeState === "paused" ? "" : "24h peak";
-        el.classList.remove("is-scrubbing");
-      }
-    },
-    [runtimeState]
-  );
-
-  const toggleSite = (id: PlatformId) => {
-    if (unavailable) return;
-    setEnabledSites((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleScanSwitch = (next: boolean) => {
-    if (unavailable) return;
-    setRuntimeState(next ? "active" : "paused");
-  };
-
-  const startSimulatedDownload = () => {
-    setIsSimulatingDownload(true);
-    setRuntimeState("loading");
-  };
-
-  const selectStateTab = (st: ToolbarRuntimeState) => {
-    setIsSimulatingDownload(false);
-    setSkipped(false);
-    setRuntimeState(st);
-    if (st !== "active") setView("main");
-  };
-
-  const updateCat = (
-    patch: Partial<BadgePreferences["categories"][Category]>
-  ) => {
-    onPrefsChange({
-      ...prefs,
-      categories: {
-        ...prefs.categories,
-        [selectedCat]: {
-          ...prefs.categories[selectedCat],
-          ...patch,
-        },
-      },
+  useLayoutEffect(() => {
+    const iframe = frame.current!;
+    const size = new ResizeObserver(() => {
+      const scale = Math.min(1, iframe.parentElement!.clientWidth / 348);
+      iframe.style.transform = "scale(" + scale + ")";
+      iframe.style.height = Math.ceil(iframe.contentDocument!.body.getBoundingClientRect().height) + "px";
+      iframe.parentElement!.style.height = iframe.offsetHeight * scale + "px";
     });
-  };
+    iframe.onload = () => {
+      size.disconnect();
+      size.observe(iframe.contentDocument!.body);
+      size.observe(iframe.parentElement!);
+    };
+    const scanLog = SCANNED_SCORES.map((score, i) => ({
+      score, t: Date.now() - ((i * 17) % 24) * 3600000, verdict: score >= 70 ? "ai" : "human",
+    }));
+    const events = { addListener() {} };
+    const local = {
+      onChanged: events,
+      async get(defaults: object) {
+        const { prefs, mode, cutoff, runtimeState } = current.current;
+        return structuredClone({ ...defaults, ...saved.current, scanLog: runtimeState === "setup" ? [] : scanLog,
+          enabled: runtimeState !== "paused" && runtimeState !== "setup",
+          selection: prefs.rightClickEnabled, iconStyle: prefs.style, badgeOutline: prefs.outline,
+          threshold: mode === "automatic" ? null : cutoff, badges: badgeSettings(prefs) });
+      },
+      async set(change: Record<string, unknown>) {
+        Object.assign(saved.current, change);
+        const state = current.current;
+        if ("threshold" in change) {
+          state.mode = change.threshold === null ? "automatic" : "custom";
+          onModeChange(state.mode);
+          if (typeof change.threshold === "number") onCutoffChange(state.cutoff = change.threshold);
+        }
+        if ("enabled" in change) setRuntimeState(state.runtimeState = change.enabled ? "active" : "paused");
+        if (["selection", "iconStyle", "badgeOutline", "badges"].some(key => key in change)) {
+          const next = structuredClone(state.prefs);
+          if ("selection" in change) next.rightClickEnabled = Boolean(change.selection);
+          if (change.iconStyle) next.style = change.iconStyle as BadgePreferences["style"];
+          if (change.badgeOutline) next.outline = change.badgeOutline as BadgePreferences["outline"];
+          if (change.badges) {
+            for (const category of ["ai", "assisted", "human"] as const) {
+              const cfg = (change.badges as ReturnType<typeof badgeSettings>)[kind(category)];
+              next.categories[category] = { visible: cfg.show, label: cfg.label, showScore: cfg.showScore, opacity: cfg.opacity, fillTint: cfg.tint };
+            }
+          }
+          onPrefsChange(state.prefs = next);
+        }
+      },
+    };
+    const session = { onChanged: events, async get() {
+      return current.current.runtimeState === "loading" ? { engineStatus: { phase: "loading", percent: 64 } } : {};
+    }};
+    Object.assign(iframe, { demo: {
+      storage: { local, session },
+      async getModelStatus() {
+        const ready = current.current.runtimeState !== "setup";
+        return { ready, source: "cache", cachedBytes: ready ? 2930000000 : 0 };
+      },
+      async clearModelCache() {
+        current.current.runtimeState = "setup";
+        setRuntimeState("setup");
+      },
+      async downloadAllWeights(progress: (status: object) => void) {
+        const startDocument = iframe.contentDocument;
+        for (let i = 1; i <= 20; i++) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+          if (iframe.contentWindow?.document !== startDocument) throw new Error("Demo closed");
+          progress({ cachedBytes: i * 146500000, totalBytes: 2930000000 });
+        }
+      },
+    }});
+    iframe.src = "/demo/popup.html";
+    return () => size.disconnect();
+  }, [onCutoffChange, onModeChange, onPrefsChange]);
 
-  const currentCat = prefs.categories[selectedCat];
+  useLayoutEffect(() => {
+    const state = current.current;
+    if (state.prefs === prefs && state.mode === mode && state.cutoff === cutoff) return;
+    current.current = { prefs, mode, cutoff, runtimeState };
+    frame.current!.src = "/demo/popup.html";
+  }, [prefs, mode, cutoff, runtimeState]);
 
   return (
     <div className="toolbar-showcase">
@@ -228,440 +180,8 @@ export function ToolbarDemo({
         })}
       </div>
 
-      {/* Exact 348px toolbar popup width matching the extension 1:1 */}
-      <div className="te-popup" aria-label="Turing Eyes toolbar popup preview">
-        <AnimatePresence mode="wait" initial={false}>
-          {view === "main" ? (
-            <motion.div
-              key="popup-main"
-              className="te-popup-pane"
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateX(-12px)" }
-              }
-              animate={{ opacity: 1, transform: "translateX(0px)" }}
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateX(-12px)" }
-              }
-              transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
-            >
-              <div className="te-popup-header">
-                <BrandLockup size="toolbar" />
-                {!onboarding && <div className="te-popup-header-right">
-                  <button
-                    type="button"
-                    className="te-icon-btn"
-                    aria-label="Open settings"
-                    disabled={unavailable}
-                    onClick={() => setView("settings")}
-                  >
-                    <SlidersIcon size={14} />
-                  </button>
-                  <label className="te-switch-label" htmlFor="toolbar-scan-switch">
-                    <span>Scan posts</span>
-                    <ExtensionSwitch
-                      id="toolbar-scan-switch"
-                      checked={scanningOn}
-                      disabled={unavailable}
-                      onChange={handleScanSwitch}
-                      ariaLabel="Scan posts"
-                    />
-                  </label>
-                </div>}
-              </div>
-
-              <AnimatePresence initial={false}>
-                {runtimeState === "setup" && (
-                  <motion.div
-                    key="banner-setup"
-                    className="te-popup-well te-setup-banner"
-                    initial={
-                      reducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: "scale(0.97) translateY(-4px)" }
-                    }
-                    animate={{ opacity: 1, transform: "scale(1) translateY(0px)" }}
-                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                    transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
-                  >
-                    {onboarding && (
-                      <div className="te-onboarding">
-                        <AppMark width={44} height={28} />
-                        <strong>Spot AI-written posts in your feed</strong>
-                        <p>After a one-time download, scans run on your device.</p>
-                        <div>
-                          {(["ai", "assisted", "human"] as const).map(category =>
-                            <TuringBadge key={category} category={category} prefs={prefs} asDisplay />
-                          )}
-                        </div>
-                        <p>Tested most extensively in English. Accuracy varies by language.</p>
-                        <p>{BREAKDOWN_WARNING}</p>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      className="te-setup-btn"
-                      onClick={startSimulatedDownload}
-                    >
-                      Download &amp; start scanning (2.9 GB)
-                    </button>
-                    {onboarding && <button type="button" className="te-text-action" onClick={() => setSkipped(true)}>Skip for now</button>}
-                  </motion.div>
-                )}
-
-                {runtimeState === "loading" && (
-                  <motion.div
-                    key="banner-loading"
-                    className="te-popup-well te-status-banner"
-                    initial={
-                      reducedMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: "scale(0.97) translateY(-4px)" }
-                    }
-                    animate={{ opacity: 1, transform: "scale(1) translateY(0px)" }}
-                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                    transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
-                  >
-                    <div className="te-setup-top">
-                      <span className="te-setup-title">Loading model</span>
-                      <span ref={dlPctRef} className="te-mono-size">64%</span>
-                    </div>
-                    <div className="te-progress-track" aria-hidden="true">
-                      <div
-                        ref={dlFillRef}
-                        className="te-progress-fill"
-                        style={{ transform: "scaleX(0.64)" }}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {!onboarding && (
-                <div className={`te-popup-body${runtimeState === "setup" ? " is-dimmed" : ""}`}>
-                  <div className="te-popup-well te-osc-well">
-                    <div className="te-osc-header">
-                      <div className="te-osc-count-group">
-                        <span ref={flaggedCountRef} className="te-big-count">
-                          {flaggedCount}
-                        </span>
-                        <div className="te-count-meta">
-                          <span className="te-count-title">Flagged today</span>
-                          <span className="te-count-sub">
-                            {flaggedPct}% of {SCANNED_SCORES.length} scanned
-                          </span>
-                        </div>
-                      </div>
-                      <span ref={oscLabelRef} className="te-osc-right-label">
-                        {runtimeState === "paused" ? "" : "24h peak"}
-                      </span>
-                    </div>
-
-                    <BayerOscilloscope
-                      samples={OSCILLOSCOPE_SAMPLES}
-                      cutoff={effectiveCutoff}
-                      disabled={unavailable || runtimeState === "paused"}
-                      onScrubSample={handleScrubSample}
-                    />
-                  </div>
-
-                  <div className="te-popup-well te-cutoff-well">
-                    <div className="te-cutoff-top">
-                      <span className="te-well-title">AI cutoff</span>
-                      <div className="te-cutoff-controls">
-                        <span className="te-cutoff-val">
-                          {isAutomatic ? "" : `${cutoff}%`}
-                        </span>
-                        <button
-                          type="button"
-                          className="te-mini-btn"
-                          disabled={unavailable}
-                          onClick={() => {
-                            if (isAutomatic) {
-                              onModeChange("custom");
-                              onCutoffChange(70);
-                            } else {
-                              onModeChange("automatic");
-                            }
-                          }}
-                        >
-                          {isAutomatic ? "Customize" : "Reset"}
-                        </button>
-                      </div>
-                    </div>
-
-                    <BayerHistogram
-                      buckets={HISTOGRAM_BUCKETS}
-                      cutoff={effectiveCutoff}
-                      isAutomatic={isAutomatic}
-                      disabled={unavailable || runtimeState === "paused"}
-                    />
-
-                    {!isAutomatic && <>
-                    <div className="te-slider-row">
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={1}
-                        value={cutoff}
-                        disabled={unavailable}
-                        aria-label="AI cutoff percentage"
-                        className="te-range"
-                        style={{ "--pct": `${cutoff}%` } as React.CSSProperties}
-                        onChange={(e) => {
-                          onCutoffChange(Number(e.target.value));
-                        }}
-                      />
-                    </div>
-
-                    <p className="te-cutoff-caption">
-                      AI and Assisted scores count together.
-                    </p>
-                    </>}
-                  </div>
-
-                  <div className="te-popup-well te-sites-well">
-                    <div className="te-site-chips" role="group" aria-label="Enabled sites">
-                      {SUPPORTED_PLATFORMS.map((site) => {
-                        const enabled = enabledSites[site.id];
-                        return (
-                          <button
-                            key={site.id}
-                            type="button"
-                            aria-pressed={enabled}
-                            disabled={unavailable}
-                            className={`te-site-chip${enabled ? " is-enabled" : " is-disabled"}`}
-                            onClick={() => toggleSite(site.id)}
-                          >
-                            <PlatformIcon id={site.id} size={12} />
-                            <span>{site.name}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="popup-settings"
-              className="te-popup-pane te-settings-view"
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateX(12px)" }
-              }
-              animate={{ opacity: 1, transform: "translateX(0px)" }}
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateX(12px)" }
-              }
-              transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
-            >
-              <div className="te-popup-header">
-                <div className="te-settings-title-group">
-                  <button
-                    type="button"
-                    className="te-icon-btn"
-                    aria-label="Back to toolbar"
-                    onClick={() => setView("main")}
-                  >
-                    <ChevronLeftIcon size={14} />
-                  </button>
-                  <span className="te-settings-heading">Settings</span>
-                </div>
-
-                <div className="te-seg" role="group" aria-label="Badge style">
-                  {(["crt", "classic"] as BadgeStyle[]).map((styleOpt) => {
-                    const active = prefs.style === styleOpt;
-                    return (
-                      <button
-                        key={styleOpt}
-                        type="button"
-                        aria-pressed={active}
-                        className={`te-seg-btn${active ? " is-active" : ""}`}
-                        onClick={() => onPrefsChange({ ...prefs, style: styleOpt })}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="popup-style-pill"
-                            className="seg-indicator seg-indicator--sm"
-                            transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                          />
-                        )}
-                        <span className="seg-content">
-                          {styleOpt === "crt" ? "CRT" : "Classic"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="te-popup-well te-cat-picker" role="tablist" aria-label="Badge category">
-                {(["ai", "assisted", "human"] as Category[]).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={selectedCat === cat}
-                    className={`te-cat-tab${selectedCat === cat ? " is-active" : ""}`}
-                    onClick={() => setSelectedCat(cat)}
-                  >
-                    <TuringBadge
-                      category={cat}
-                      score={previewScore(cat, mode)}
-                      prefs={prefs}
-                      asDisplay
-                    />
-                  </button>
-                ))}
-              </div>
-
-              <div className="te-popup-well te-settings-form">
-                <div className="te-setting-row">
-                  <label htmlFor="popup-show-badge">Show badge</label>
-                  <ExtensionSwitch
-                    id="popup-show-badge"
-                    checked={currentCat.visible}
-                    onChange={(v) => updateCat({ visible: v })}
-                    ariaLabel="Show badge"
-                  />
-                </div>
-
-                <div className="te-setting-row te-label-row">
-                  <label htmlFor="popup-badge-label">Label</label>
-                  <div className="te-label-input-wrap">
-                    <input
-                      id="popup-badge-label"
-                      type="text"
-                      maxLength={14}
-                      value={currentCat.label}
-                      onChange={(e) => updateCat({ label: e.target.value })}
-                      className="te-text-input"
-                    />
-                    <button
-                      type="button"
-                      className="te-mini-btn"
-                      onClick={() => updateCat({ label: "" })}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-
-                <div className="te-setting-row">
-                  <label htmlFor="popup-show-score">Show score</label>
-                  <ExtensionSwitch
-                    id="popup-show-score"
-                    checked={currentCat.showScore}
-                    onChange={(v) => updateCat({ showScore: v })}
-                    ariaLabel="Show score"
-                  />
-                </div>
-
-                <div className="te-slider-setting">
-                  <label htmlFor="popup-opacity">Opacity</label>
-                  <input
-                    id="popup-opacity"
-                    type="range"
-                    min={35}
-                    max={100}
-                    value={currentCat.opacity}
-                    className="te-range"
-                    style={
-                      {
-                        "--pct": `${((currentCat.opacity - 35) / 65) * 100}%`,
-                      } as React.CSSProperties
-                    }
-                    onChange={(e) => updateCat({ opacity: Number(e.target.value) })}
-                  />
-                  <span className="te-slider-readout">{currentCat.opacity}%</span>
-                </div>
-
-                <div className="te-slider-setting">
-                  <label htmlFor="popup-tint">Fill tint</label>
-                  <input
-                    id="popup-tint"
-                    type="range"
-                    min={0}
-                    max={30}
-                    value={currentCat.fillTint}
-                    className="te-range"
-                    style={{ "--pct": `${(currentCat.fillTint / 30) * 100}%` } as React.CSSProperties}
-                    onChange={(e) => updateCat({ fillTint: Number(e.target.value) })}
-                  />
-                  <span className="te-slider-readout">{currentCat.fillTint}%</span>
-                </div>
-              </div>
-
-              <div className="te-popup-well te-setting-row">
-                <span>Badge outline</span>
-                <div className="te-seg" role="group" aria-label="Badge outline">
-                  {(["dither", "plain", "none"] as BadgeOutline[]).map((out) => {
-                    const active = prefs.outline === out;
-                    return (
-                      <button
-                        key={out}
-                        type="button"
-                        aria-pressed={active}
-                        className={`te-seg-btn${active ? " is-active" : ""}`}
-                        onClick={() => onPrefsChange({ ...prefs, outline: out })}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="popup-outline-pill"
-                            className="seg-indicator seg-indicator--sm"
-                            transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                          />
-                        )}
-                        <span className="seg-content">
-                          {out[0].toUpperCase() + out.slice(1)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="te-popup-well te-setting-row">
-                <label htmlFor="popup-right-click">Right-click to check selected text</label>
-                <ExtensionSwitch
-                  id="popup-right-click"
-                  checked={prefs.rightClickEnabled}
-                  onChange={(v) => onPrefsChange({ ...prefs, rightClickEnabled: v })}
-                  ariaLabel="Right-click to check selected text"
-                />
-              </div>
-
-              <div className="te-popup-well te-settings-footer">
-                <button
-                  type="button"
-                  className="te-text-action"
-                  onClick={() => onPrefsChange(DEFAULT_BADGE_PREFS)}
-                >
-                  Reset badges
-                </button>
-                <button
-                  type="button"
-                  className="te-text-action"
-                  onClick={() => {
-                    setView("main");
-                    selectStateTab("setup");
-                  }}
-                >
-                  Clear cached model
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="te-popup">
+        <iframe ref={frame} title="Turing Eyes popup preview" />
       </div>
     </div>
   );

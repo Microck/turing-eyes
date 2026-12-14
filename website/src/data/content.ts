@@ -310,14 +310,6 @@ export const SCANNED_SCORES: number[] = HISTOGRAM_BUCKETS.flatMap((count, bucket
   });
 });
 
-// 24-hour peak curve values (0..100) sampled across 49 intervals (every 30 minutes).
-export const OSCILLOSCOPE_SAMPLES: number[] = [
-  16, 15, 14, 17, 26, 42, 62, 76, 84, 82, 71, 56,
-  40, 31, 28, 34, 48, 66, 80, 88, 91, 87, 75, 58,
-  44, 37, 35, 42, 57, 73, 83, 86, 81, 69, 53, 44,
-  41, 49, 63, 77, 85, 89, 85, 76, 65, 56, 48, 42, 36,
-];
-
 export interface SelectionSample {
   id: "outreach" | "memo" | "reply";
   label: string;

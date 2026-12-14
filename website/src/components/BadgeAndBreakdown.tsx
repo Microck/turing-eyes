@@ -1,17 +1,20 @@
-import { useEffect, useId, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import {
-  AUTO_CUTOFF,
-  BREAKDOWN_WARNING,
-  CATEGORY_META,
-  classifyScores,
-  type BadgePreferences,
-  type Category,
-  type PostScores,
-  type ScoringMode,
-} from "../data/content";
-import { BayerScoreBar, BayerSemicircleGauge } from "./BayerGraphics";
-import { BadgeGlyph } from "./Icons";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { AUTO_CUTOFF, classifyScores, type BadgePreferences, type Category, type PostScores, type ScoringMode } from "../data/content";
+
+export const kind = (category: Category) => category === "assisted" ? "ai_edited" : category;
+
+export function badgeSettings(prefs: BadgePreferences) {
+  return Object.fromEntries(Object.entries(prefs.categories).map(([category, cfg]) => [
+    kind(category as Category),
+    { show: cfg.visible, label: cfg.label, showScore: cfg.showScore, opacity: cfg.opacity, tint: cfg.fillTint },
+  ]));
+}
+
+declare global {
+  interface Window {
+    feedLens: { display(node: HTMLElement, report: object, threshold: number | null, range: null, prefs?: object): HTMLElement };
+  }
+}
 
 export function TuringBadge({
   category,
@@ -32,92 +35,35 @@ export function TuringBadge({
   onClick?: () => void;
   asDisplay?: boolean;
 }) {
-  const cat = prefs.categories[category];
-  if (!cat.visible && !asDisplay) {
-    return null;
-  }
-
-  const labelText = cat.label.trim();
-  const displayText =
-    cat.showScore && typeof score === "number"
-      ? labelText
-        ? `${labelText} ${score}%`
-        : `${score}%`
-      : labelText;
-
-  const classNames = [
-    "te-badge",
-    `te-badge--${category}`,
-    `te-badge--${prefs.style}`,
-    `te-badge--outline-${prefs.outline}`,
-    `te-badge--${surface}`,
-    expanded ? "is-open" : "",
-    !cat.visible ? "is-hidden-preview" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const styleVars = {
-    "--badge-opacity": `${Math.max(20, cat.opacity) / 100}`,
-    "--badge-tint": `${cat.fillTint}%`,
-  } as React.CSSProperties;
-
-  const inner = (
-    <>
-      <BadgeGlyph category={category} classic={prefs.style === "classic"} />
-      {displayText && <span className="te-badge-text">{displayText}</span>}
-    </>
-  );
-
-  if (asDisplay) {
-    return (
-      <span className={classNames} style={styleVars}>
-        {inner}
-      </span>
-    );
-  }
-
-  const accessibleName = `Inspect ${CATEGORY_META[category].name} breakdown${
-    typeof score === "number" ? `, ${score} percent` : ""
-  }`;
-
-  return (
-    <button
-      type="button"
-      className={classNames}
-      style={styleVars}
-      aria-expanded={expanded}
-      aria-controls={controlsId}
-      aria-label={accessibleName}
-      onClick={onClick}
-    >
-      {inner}
-    </button>
-  );
+  const mount = useRef<HTMLSpanElement>(null);
+  const visible = prefs.categories[category].visible;
+  useLayoutEffect(() => {
+    const node = mount.current;
+    if (!node) return;
+    const badges = badgeSettings(prefs);
+    badges[kind(category)].show = true;
+    const probs = [0, 0, 0];
+    probs[{ human: 0, ai: 1, assisted: 2 }[category]] = (score ?? 0) / 100;
+    const host = window.feedLens.display(node, { verdict: kind(category), probs, aiScore: 0, aiCutoff: AUTO_CUTOFF / 100 }, null, null,
+      { badges, iconStyle: prefs.style, badgeOutline: prefs.outline });
+    host.style.position = "static";
+    const button = host.shadowRoot!.querySelector("button")!;
+    host.shadowRoot!.querySelector("aside")!.remove();
+    button.popoverTargetElement = null;
+    button.removeAttribute("aria-haspopup");
+    host.inert = asDisplay;
+    node.replaceChildren(host);
+  }, [category, score, prefs.categories, prefs.style, prefs.outline, surface, asDisplay, visible]);
+  useLayoutEffect(() => {
+    const button = mount.current?.firstElementChild?.shadowRoot?.querySelector("button");
+    if (!button || asDisplay) return;
+    button.onclick = () => onClick?.();
+    button.setAttribute("aria-expanded", String(expanded));
+    if (controlsId) button.setAttribute("aria-controls", controlsId);
+  });
+  if (!visible && !asDisplay) return null;
+  return <span ref={mount} className="te-badge" style={{ color: surface === "dark" ? "#fff" : "#000", opacity: visible ? 1 : .4 }} />;
 }
-
-function AnimatedScoreRow({
-  category,
-  label,
-  value,
-}: {
-  category: Category;
-  label: string;
-  value: number;
-}) {
-  const valueElRef = useRef<HTMLSpanElement | null>(null);
-  return (
-    <div className="te-score-row">
-      <span className={`te-score-name te-score-name--${category}`}>{label}</span>
-      <BayerScoreBar value={value} category={category} valueElRef={valueElRef} />
-      <span ref={valueElRef} className="te-score-val">
-        {value}%
-      </span>
-    </div>
-  );
-}
-
-const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
 
 export function BreakdownPopover({
   id,
@@ -126,7 +72,6 @@ export function BreakdownPopover({
   cutoff,
   onClose,
   className,
-  animateFromZero = true,
 }: {
   id?: string;
   scores: PostScores;
@@ -134,15 +79,27 @@ export function BreakdownPopover({
   cutoff: number;
   onClose?: () => void;
   className?: string;
-  animateFromZero?: boolean;
 }) {
-  const autoId = useId();
-  const reducedMotion = useReducedMotion();
-  const { category, displayValue, delta, gaugeLabel } = classifyScores(
-    scores,
-    mode,
-    cutoff
-  );
+  const mount = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = mount.current!;
+    const { ai, assisted, human } = scores;
+    const report = {
+      probs: [human / 100, ai / 100, assisted / 100],
+      verdict: kind(classifyScores(scores, mode, cutoff).category),
+      aiScore: (ai + assisted / 2) / 100,
+      aiCutoff: AUTO_CUTOFF / 100,
+    };
+    const host = window.feedLens.display(node, report, mode === "automatic" ? null : cutoff, null);
+    // Keep the real panel in the page layout instead of the browser top layer.
+    Object.assign(host.style, { position: "static", width: "100%" });
+    host.shadowRoot!.querySelector("button")!.remove();
+    const panel = host.shadowRoot!.querySelector("aside")!;
+    panel.removeAttribute("popover");
+    panel.removeAttribute("role");
+    Object.assign(panel.style, { display: "flex", position: "static", width: "100%", maxHeight: "none" });
+    node.replaceChildren(host);
+  }, [scores, mode, cutoff]);
 
   useEffect(() => {
     if (!onClose) return;
@@ -155,50 +112,5 @@ export function BreakdownPopover({
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
-  return (
-    <motion.div
-      id={id ?? autoId}
-      role="region"
-      aria-label="Score breakdown"
-      className={`te-breakdown${className ? ` ${className}` : ""}`}
-      initial={
-        reducedMotion
-          ? { opacity: 0 }
-          : { opacity: 0, transform: "scale(0.95) translateY(-4px)" }
-      }
-      animate={{ opacity: 1, transform: "scale(1) translateY(0px)" }}
-      exit={
-        reducedMotion
-          ? { opacity: 0, transition: { duration: 0.12 } }
-          : {
-              opacity: 0,
-              transform: "scale(0.96) translateY(-4px)",
-              transition: { duration: 0.14, ease: EASE_OUT_STRONG },
-            }
-      }
-      transition={{ duration: 0.2, ease: EASE_OUT_STRONG }}
-    >
-      <div className="te-breakdown-well te-breakdown-gauge-well">
-        <BayerSemicircleGauge
-          value={displayValue}
-          category={category}
-          label={gaugeLabel}
-          delta={delta}
-          cutoff={mode === "custom" ? cutoff : AUTO_CUTOFF}
-          assistedWins={mode === "automatic" && scores.assisted > scores.ai && displayValue >= AUTO_CUTOFF}
-          animateFromZero={animateFromZero}
-        />
-      </div>
-
-      <div className="te-breakdown-well te-breakdown-bars-well">
-        <div className="te-score-rows">
-          <AnimatedScoreRow category="ai" label="AI" value={scores.ai} />
-          <AnimatedScoreRow category="assisted" label="Assisted" value={scores.assisted} />
-          <AnimatedScoreRow category="human" label="Human" value={scores.human} />
-        </div>
-
-      </div>
-      <p className="te-breakdown-warning">{BREAKDOWN_WARNING}</p>
-    </motion.div>
-  );
+  return <div ref={mount} id={id} role="region" aria-label="Score breakdown" className={`te-breakdown ${className ?? ""}`} />;
 }

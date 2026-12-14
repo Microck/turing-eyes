@@ -321,7 +321,6 @@ export function CustomizeAndSelectionDemo({
                       cutoff={cutoff}
                       onClose={() => setCheckedOpen(false)}
                       className="te-breakdown--inline"
-                      animateFromZero={false}
                     />
                   </Skeleton>
                 </div>
