@@ -154,7 +154,7 @@ a {
   transition: color 150ms ease;
 }
 
-.site-nav a.is-current {
+.site-nav a[aria-current="page"] {
   color: var(--d-text);
 }
 
@@ -2252,7 +2252,10 @@ a {
   color: var(--d-text);
 }
 
+.frame-placeholder { position: absolute; inset: 0; pointer-events: none; }
+
 .te-popup {
+  position: relative;
   width: 348px;
   max-width: 100%;
   overflow: hidden;
@@ -3343,4 +3346,18 @@ a {
   .context-item--primary:active {
     transform: none;
   }
+}
+
+@media (min-width: 761px) and (max-width: 1040px) {
+  .site-nav { gap: 10px; }
+  .site-nav a { font-size: 13px; }
+  .site-nav a[href$="#badges"], .site-nav a[href$="#toolbar"] { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .privacy-title { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+  @starting-style { .privacy-title { opacity: 0; transform: translateY(8px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .te-popup-frame-wrap { transform: none; transition: opacity 150ms var(--ease-out); }
 }

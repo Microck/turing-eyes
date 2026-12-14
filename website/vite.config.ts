@@ -24,6 +24,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: new URL("./index.html", import.meta.url).pathname,
+        benchmarks: new URL("./benchmarks/index.html", import.meta.url).pathname,
         privacy: new URL("./privacy/index.html", import.meta.url).pathname,
       },
     },

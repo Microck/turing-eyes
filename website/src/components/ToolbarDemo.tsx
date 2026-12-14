@@ -207,7 +207,7 @@ function animatePopupMonitor(doc: Document): () => void {
     kpiEl.textContent = "0";
   }
 
-  const start = performance.now();
+  let start: number | undefined;
   const kpiDuration = 440;
   const traceDuration = 540;
   const histDuration = 460;
@@ -215,7 +215,7 @@ function animatePopupMonitor(doc: Document): () => void {
   let raf = 0;
 
   const tick = (now: number) => {
-    const elapsed = now - start;
+    const elapsed = now - (start ??= now);
 
     if (kpiEl && targetKpi > 0) {
       const kt = Math.min(1, elapsed / kpiDuration);
@@ -340,7 +340,7 @@ function LiveExtensionPopup({
         attributeFilter: ["hidden"],
       });
       tryAnimate();
-      window.setTimeout(() => setFrameReady(true), 80);
+
     };
 
     const scanLog = SCANNED_SCORES.map((score, i) => ({
@@ -491,9 +491,14 @@ function LiveExtensionPopup({
   }, [prefs, mode, cutoff, runtimeState]);
 
   return (
-    <div className={`te-popup-frame-wrap${frameReady ? " is-ready" : ""}`}>
-      <iframe ref={frameRef} title="Turing Eyes popup preview" />
-    </div>
+    <>
+      {!frameReady && <div className="frame-placeholder">
+        <Skeleton loading label="Loading the toolbar preview"><ToolbarAnalyticsGhost /></Skeleton>
+      </div>}
+      <div className={`te-popup-frame-wrap${frameReady ? " is-ready" : ""}`}>
+        <iframe ref={frameRef} title="Turing Eyes popup preview" />
+      </div>
+    </>
   );
 }
 
@@ -551,11 +556,11 @@ export function ToolbarDemo({
     const toPct = autoCompleteLoad ? 100 : 64;
     const duration = autoCompleteLoad ? 860 : 640;
     writePct(fromPct);
-    const start = performance.now();
+    let start: number | undefined;
     let raf = 0;
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.min(1, (now - (start ??= now)) / duration);
       const val = fromPct + (toPct - fromPct) * easeOutCubic(t);
       writePct(val);
       if (t < 1) {

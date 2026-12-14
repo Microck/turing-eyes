@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import { sweep } from "skullet";
-import { SkulletProvider } from "skullet/react";
+import { SkulletProvider, Skeleton } from "skullet/react";
 import {
   DEFAULT_BADGE_PREFS,
   previewScore,
@@ -23,6 +23,9 @@ import { BayerDivider, BayerHorizonBackdrop } from "./components/BayerPageGraphi
 import { PlatformShowcase } from "./components/PlatformShowcase";
 import { ToolbarDemo } from "./components/ToolbarDemo";
 
+import { Benchmarks } from "./components/Benchmarks";
+
+const detailed = location.pathname.startsWith("/benchmarks/");
 const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
 
 const SKULLET_THEME = {
@@ -51,7 +54,15 @@ function readShouldPlayIntro(): boolean {
 
 function AppContent() {
   const reducedMotion = useReducedMotion();
-  const [playIntro] = useState(readShouldPlayIntro);
+  const [playIntro] = useState(() => !detailed && readShouldPlayIntro());
+  const [preparing, setPreparing] = useState(!detailed);
+  useEffect(() => {
+    if (detailed) return;
+    const finish = () => setPreparing(false);
+    const timeout = window.setTimeout(finish, 300);
+    document.fonts.ready.then(finish);
+    return () => window.clearTimeout(timeout);
+  }, []);
   const [cutoff, setCutoff] = useState(70);
   const [mode, setMode] = useState<ScoringMode>("automatic");
   const [prefs, setPrefs] = useState<BadgePreferences>(DEFAULT_BADGE_PREFS);
@@ -86,15 +97,15 @@ function AppContent() {
 
       <header className="site-header">
         <div className="container header-inner">
-          <a href="#top" className="brand-link" aria-label="Turing Eyes home">
+          <a href={detailed ? "/" : "#top"} className="brand-link" aria-label="Turing Eyes home">
             <BrandLockup size="header" trackPointer />
           </a>
 
           <nav className="site-nav" aria-label="Primary">
-            <a href="#platforms">Platforms</a>
-            <a href="#toolbar">Toolbar</a>
-            <a href="#badges">Badges</a>
-            <a href="#requirements">Limits</a>
+            <a href="/#platforms">Platforms</a>
+            <a href="/#toolbar">Toolbar</a>
+            <a href="/#badges">Badges</a>
+            <a href="/benchmarks/" aria-current={detailed ? "page" : undefined}>Benchmarks</a>
             <a href="/privacy/">Privacy</a>
           </nav>
 
@@ -131,6 +142,7 @@ function AppContent() {
       </header>
 
       <main id="main-content">
+        {detailed ? <Benchmarks detailed /> : <>
         <section id="top" className="hero-section">
           <BayerHorizonBackdrop variant="hero" />
           <div className="container hero-grid">
@@ -178,7 +190,7 @@ function AppContent() {
                 <span className="meta-sep" aria-hidden="true">
                   /
                 </span>
-                <a href="#requirements" className="hero-quiet-link">
+                <a href="/#requirements" className="hero-quiet-link">
                   <span>2.93 GB local model</span>
                 </a>
               </motion.div>
@@ -204,14 +216,16 @@ function AppContent() {
             </div>
 
             <motion.div className="hero-demo-motion" {...heroEnter(2)}>
-              <HeroFeedDemo
-                prefs={prefs}
-                mode={mode}
-                cutoff={cutoff}
-                onModeChange={setMode}
-                activePlatform={heroPlatform}
-                onPlatformChange={setHeroPlatform}
-              />
+              <Skeleton loading={preparing} label="Loading the feed preview">
+                <HeroFeedDemo
+                  prefs={prefs}
+                  mode={mode}
+                  cutoff={cutoff}
+                  onModeChange={setMode}
+                  activePlatform={heroPlatform}
+                  onPlatformChange={setHeroPlatform}
+                />
+              </Skeleton>
             </motion.div>
           </div>
         </section>
@@ -296,6 +310,8 @@ function AppContent() {
           </div>
         </section>
 
+        <BayerDivider />
+        <Benchmarks />
         <BayerDivider />
         <section id="requirements" className="closing-section">
           <BayerHorizonBackdrop variant="closing" />
@@ -393,6 +409,7 @@ function AppContent() {
             </aside>
           </div>
         </section>
+        </>}
       </main>
 
       <footer className="site-footer">
@@ -404,6 +421,7 @@ function AppContent() {
             </span>
           </div>
           <div className="footer-right">
+            <a href="/#requirements">Limits</a>
             <a href={SITE_LINKS.chrome} target="_blank" rel="noopener noreferrer">
               Chrome
             </a>
@@ -413,7 +431,7 @@ function AppContent() {
             <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
-            <a href="#requirements">Limits</a>
+            <a href="/benchmarks/" aria-current={detailed ? "page" : undefined}>Benchmarks</a>
             <a href="/privacy/">Privacy</a>
           </div>
         </div>

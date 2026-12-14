@@ -26,7 +26,7 @@ export function PrivacyPage() {
               <a href="/#platforms">Platforms</a>
               <a href="/#toolbar">Toolbar</a>
               <a href="/#badges">Badges</a>
-              <a href="/#requirements">Limits</a>
+              <a href="/benchmarks/">Benchmarks</a>
               <a href="/privacy/" aria-current="page" className="is-current">
                 Privacy
               </a>
@@ -226,6 +226,7 @@ export function PrivacyPage() {
               </span>
             </div>
             <div className="footer-right">
+              <a href="/benchmarks/">Benchmarks</a>
               <a href="/">Home</a>
               <a href={SITE_LINKS.chrome} target="_blank" rel="noopener noreferrer">
                 Chrome

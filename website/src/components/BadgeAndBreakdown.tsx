@@ -348,11 +348,11 @@ export function BreakdownPopover({
       gaugeDuration,
       barDuration + (barAnims.length - 1) * 45
     );
-    const startTime = performance.now();
+    let startTime: number | undefined;
     let raf = 0;
 
     const tick = (now: number) => {
-      const elapsed = now - startTime;
+      const elapsed = now - (startTime ??= now);
 
       // Gauge radial clip + center readout
       const gt = Math.min(1, elapsed / gaugeDuration);

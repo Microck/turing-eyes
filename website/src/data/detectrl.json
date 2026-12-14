@@ -1,0 +1,7 @@
+[
+  {"name": "All splits", "n": 32204, "metrics": {"webgpu": [98.16, 93.64], "full-editlens": [92.16, 70.2], "full-hc3": [76.17, 20.95], "full-openai": [74.21, 31.53], "full-llama": [97.9, 92.24]}},
+  {"name": "Domains", "n": 8032, "metrics": {"webgpu": [99.8, 98.91], "full-editlens": [93.92, 77.58], "full-hc3": [75.55, 19.02], "full-openai": [76.75, 39.66], "full-llama": [99.32, 96.85]}},
+  {"name": "Generators", "n": 8032, "metrics": {"webgpu": [99.77, 98.93], "full-editlens": [94.25, 78.05], "full-hc3": [75.15, 17.81], "full-openai": [77.22, 39.58], "full-llama": [99.38, 97.3]}},
+  {"name": "Attacks", "n": 10096, "metrics": {"webgpu": [99.64, 98.34], "full-editlens": [93.63, 76.48], "full-hc3": [76.62, 20.79], "full-openai": [76.91, 41.38], "full-llama": [99.22, 96.97]}},
+  {"name": "Human writing", "n": 6044, "metrics": {"webgpu": [94.24, 59.41], "full-editlens": [86.36, 45.0], "full-hc3": [78.77, 25.61], "full-openai": [63.63, 10.47], "full-llama": [94.23, 62.72]}}
+]
