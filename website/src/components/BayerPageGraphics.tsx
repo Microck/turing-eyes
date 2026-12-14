@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "../utils/reducedMotion";
 
 const BAYER_4X4 = [
   [0, 8, 2, 10],
@@ -23,7 +23,7 @@ export function BayerHorizonBackdrop({
   variant?: "hero" | "closing";
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   const width = 1440;
   const height = variant === "hero" ? 216 : 156;
@@ -85,16 +85,24 @@ export function BayerHorizonBackdrop({
     if (!ctx) return;
 
     let raf = 0;
+    let visible = true;
+    let rect = canvas.getBoundingClientRect();
     const step = 4;
 
-    const drawSpot = (clientX: number, clientY: number) => {
-      const rect = canvas.getBoundingClientRect();
+    const refreshRect = () => {
+      rect = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width));
       const h = Math.max(1, Math.round(rect.height));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
+    };
+    refreshRect();
+
+    const drawSpot = (clientX: number, clientY: number) => {
+      const w = canvas.width;
+      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
       const mx = clientX - rect.left;
@@ -123,7 +131,7 @@ export function BayerHorizonBackdrop({
     };
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (!visible || document.hidden || e.pointerType !== "mouse") return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => drawSpot(e.clientX, e.clientY));
     };
@@ -133,12 +141,28 @@ export function BayerHorizonBackdrop({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
 
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      if (!visible) {
+        cancelAnimationFrame(raf);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      } else {
+        refreshRect();
+      }
+    });
+    io.observe(parent);
+
     parent.addEventListener("pointermove", onMove, { passive: true });
     parent.addEventListener("pointerleave", onLeave, { passive: true });
+    window.addEventListener("resize", refreshRect, { passive: true });
+    window.addEventListener("scroll", refreshRect, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       parent.removeEventListener("pointermove", onMove);
       parent.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("resize", refreshRect);
+      window.removeEventListener("scroll", refreshRect);
     };
   }, [reducedMotion, variant]);
 

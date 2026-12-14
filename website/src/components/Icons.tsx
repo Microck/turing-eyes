@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import type { Category, PlatformId } from "../data/content";
+import { usePrefersReducedMotion } from "../utils/reducedMotion";
 
 /**
  * Production eye mark from brand/app-mark.svg with cropped viewBox (0 6 32 20)
- * and coral pupil. Keep the 22:14 aspect ratio intact everywhere.
+ * and coral pupil. Pointer tracking writes directly to the pupil ref with cached
+ * coordinates and IntersectionObserver gating (zero React renders, zero layout reads per move).
  */
 export function AppMark({
   width = 22,
@@ -18,46 +19,93 @@ export function AppMark({
   trackPointer?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const reducedMotion = useReducedMotion();
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const pupilX = useSpring(rawX, { stiffness: 200, damping: 24, mass: 0.6 });
-  const pupilY = useSpring(rawY, { stiffness: 200, damping: 24, mass: 0.6 });
+  const pupilRef = useRef<SVGRectElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
-  // Subtle decorative pupil tracking on fine-pointer desktop devices only.
   useEffect(() => {
-    if (!trackPointer || reducedMotion) return;
-    if (typeof window === "undefined") return;
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (!finePointer) return;
+    if (!trackPointer || reducedMotion || typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    const svgEl = svgRef.current;
+    const pupilEl = pupilRef.current;
+    if (!svgEl || !pupilEl) return;
+
+    let visible = true;
+    let cx = 0;
+    let cy = 0;
+    let curX = 0;
+    let curY = 0;
+    let tgtX = 0;
+    let tgtY = 0;
+    let raf = 0;
+
+    const refreshCenter = () => {
+      const r = svgEl.getBoundingClientRect();
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+    };
+    refreshCenter();
+
+    const step = () => {
+      raf = 0;
+      curX += (tgtX - curX) * 0.22;
+      curY += (tgtY - curY) * 0.22;
+      if (Math.abs(tgtX - curX) < 0.01 && Math.abs(tgtY - curY) < 0.01) {
+        curX = tgtX;
+        curY = tgtY;
+        pupilEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+        return;
+      }
+      pupilEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+      raf = requestAnimationFrame(step);
+    };
+
+    const kick = () => {
+      if (!raf && visible && !document.hidden) {
+        raf = requestAnimationFrame(step);
+      }
+    };
 
     const handleMove = (e: PointerEvent) => {
-      const el = svgRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
+      if (!visible || e.pointerType !== "mouse") return;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
       const dist = Math.hypot(dx, dy) || 1;
-      // Clamp cleanly inside the inner crosshair iris (max +-1.65 SVG units)
       const strength = Math.min(1, dist / 260);
-      rawX.set((dx / dist) * 1.65 * strength);
-      rawY.set((dy / dist) * 1.15 * strength);
+      tgtX = (dx / dist) * 1.65 * strength;
+      tgtY = (dy / dist) * 1.15 * strength;
+      kick();
     };
 
     const handleLeave = () => {
-      rawX.set(0);
-      rawY.set(0);
+      tgtX = 0;
+      tgtY = 0;
+      kick();
     };
 
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      if (!visible && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (visible) {
+        refreshCenter();
+      }
+    });
+    io.observe(svgEl);
+
     window.addEventListener("pointermove", handleMove, { passive: true });
+    window.addEventListener("resize", refreshCenter, { passive: true });
     document.addEventListener("pointerleave", handleLeave);
+
     return () => {
+      if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("resize", refreshCenter);
       document.removeEventListener("pointerleave", handleLeave);
     };
-  }, [trackPointer, reducedMotion, rawX, rawY]);
+  }, [trackPointer, reducedMotion]);
 
   return (
     <svg
@@ -79,19 +127,15 @@ export function AppMark({
         <rect x="10.1" y="15.58" width="2.45" height="0.84" />
         <rect x="19.45" y="15.58" width="2.45" height="0.84" />
       </g>
-      {trackPointer && !reducedMotion ? (
-        <motion.rect
-          x="14.0"
-          y="14.0"
-          width="4.0"
-          height="4.0"
-          rx="0.82"
-          fill="#f26d6b"
-          style={{ x: pupilX, y: pupilY }}
-        />
-      ) : (
-        <rect x="14.0" y="14.0" width="4.0" height="4.0" rx="0.82" fill="#f26d6b" />
-      )}
+      <rect
+        ref={pupilRef}
+        x="14.0"
+        y="14.0"
+        width="4.0"
+        height="4.0"
+        rx="0.82"
+        fill="#f26d6b"
+      />
     </svg>
   );
 }

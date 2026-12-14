@@ -1,4 +1,3 @@
-import { MotionConfig } from "motion/react";
 import { SITE_LINKS } from "../data/content";
 import { BayerDivider, BayerHorizonBackdrop } from "./BayerPageGraphics";
 import {
@@ -12,7 +11,6 @@ import {
 
 export function PrivacyPage() {
   return (
-    <MotionConfig reducedMotion="user">
       <div className="site-shell">
         <a href="#privacy-content" className="skip-link">
           Skip to privacy policy
@@ -245,6 +243,5 @@ export function PrivacyPage() {
           </div>
         </footer>
       </div>
-    </MotionConfig>
   );
 }

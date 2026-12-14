@@ -239,6 +239,8 @@ export function CustomizeAndSelectionDemo({
               width={36}
               height={36}
               className="passage-avatar"
+              loading="lazy"
+              decoding="async"
             />
             <div className="passage-meta">
               <div className="passage-subject">{sample.subject}</div>

@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   BREAKDOWN_WARNING,
@@ -9,7 +9,7 @@ import {
   type PostScores,
   type ScoringMode,
 } from "../data/content";
-import { BayerScoreBar, BayerSemicircleGauge, useAnimatedValue } from "./BayerGraphics";
+import { BayerScoreBar, BayerSemicircleGauge } from "./BayerGraphics";
 import { BadgeGlyph } from "./Icons";
 
 export function TuringBadge({
@@ -104,12 +104,14 @@ function AnimatedScoreRow({
   label: string;
   value: number;
 }) {
-  const animated = useAnimatedValue(value, { durationMs: 360, fromZeroOnMount: true });
+  const valueElRef = useRef<HTMLSpanElement | null>(null);
   return (
     <div className="te-score-row">
       <span className={`te-score-name te-score-name--${category}`}>{label}</span>
-      <BayerScoreBar value={value} category={category} />
-      <span className="te-score-val">{Math.round(animated)}%</span>
+      <BayerScoreBar value={value} category={category} valueElRef={valueElRef} />
+      <span ref={valueElRef} className="te-score-val">
+        {value}%
+      </span>
     </div>
   );
 }

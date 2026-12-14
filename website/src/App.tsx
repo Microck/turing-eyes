@@ -61,12 +61,10 @@ function AppContent() {
       ? {
           initial: {
             opacity: 0,
-            filter: "blur(2px)",
             transform: "translateY(10px)",
           },
           animate: {
             opacity: 1,
-            filter: "blur(0px)",
             transform: "translateY(0px)",
           },
           transition: {

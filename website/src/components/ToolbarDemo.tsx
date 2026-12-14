@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Skeleton } from "skullet/react";
 import {
@@ -15,7 +15,7 @@ import {
   type ScoringMode,
 } from "../data/content";
 import { TuringBadge } from "./BadgeAndBreakdown";
-import { BayerHistogram, BayerOscilloscope, useAnimatedValue } from "./BayerGraphics";
+import { BayerHistogram, BayerOscilloscope, useAnimatedCounterRef } from "./BayerGraphics";
 import { BrandLockup, ChevronLeftIcon, PlatformIcon, SlidersIcon } from "./Icons";
 
 export type ToolbarRuntimeState = "active" | "setup" | "loading" | "paused";
@@ -71,11 +71,11 @@ export function ToolbarDemo({
   const [runtimeState, setRuntimeState] = useState<ToolbarRuntimeState>("active");
   const [view, setView] = useState<"main" | "settings">("main");
   const [selectedCat, setSelectedCat] = useState<Category>("ai");
-  const [hoverSample, setHoverSample] = useState<{ time: string; peak: number } | null>(
-    null
-  );
-  const [downloadProgress, setDownloadProgress] = useState(64);
   const [isSimulatingDownload, setIsSimulatingDownload] = useState(false);
+  const oscLabelRef = useRef<HTMLSpanElement | null>(null);
+  const dlFillRef = useRef<HTMLDivElement | null>(null);
+  const dlPctRef = useRef<HTMLSpanElement | null>(null);
+  const dlGbRef = useRef<HTMLSpanElement | null>(null);
 
   const [enabledSites, setEnabledSites] = useState<Record<PlatformId, boolean>>(() =>
     SUPPORTED_PLATFORMS.reduce(
@@ -87,9 +87,29 @@ export function ToolbarDemo({
     )
   );
 
-  // Interactive simulated model download triggered from First launch -> Download model (2.93 GB)
+  // Interactive simulated model download driven via DOM refs (0 per-frame React re-renders)
   useEffect(() => {
-    if (!isSimulatingDownload || runtimeState !== "loading") return;
+    if (runtimeState !== "loading") return;
+
+    const writeProgress = (pct: number) => {
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (dlFillRef.current) {
+        dlFillRef.current.style.transform = `scaleX(${Math.max(0.02, clamped / 100)})`;
+      }
+      if (dlPctRef.current) {
+        dlPctRef.current.textContent = `${Math.round(clamped)}%`;
+      }
+      if (dlGbRef.current) {
+        dlGbRef.current.textContent = `${((clamped / 100) * 2.93).toFixed(2)} GB of 2.93 GB cached`;
+      }
+    };
+
+    if (!isSimulatingDownload) {
+      writeProgress(64);
+      return;
+    }
+
+    writeProgress(4);
     const duration = reducedMotion ? 450 : 2100;
     const start = performance.now();
     let raf = 0;
@@ -97,7 +117,7 @@ export function ToolbarDemo({
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 1.8);
-      setDownloadProgress(Math.round(eased * 100));
+      writeProgress(eased * 100);
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
@@ -113,12 +133,28 @@ export function ToolbarDemo({
   const isAutomatic = mode === "automatic";
   const effectiveCutoff = isAutomatic ? 70 : cutoff;
   const flaggedCount = SCANNED_SCORES.filter((s) => s >= effectiveCutoff).length;
-  const animatedFlagged = Math.round(
-    useAnimatedValue(flaggedCount, { durationMs: 220, fromZeroOnMount: false })
-  );
+  const flaggedCountRef = useAnimatedCounterRef(flaggedCount, {
+    durationMs: 220,
+    fromZeroOnMount: false,
+  });
   const flaggedPct = Math.round((flaggedCount / SCANNED_SCORES.length) * 100);
   const unavailable = runtimeState === "setup" || runtimeState === "loading";
   const scanningOn = runtimeState === "active";
+
+  const handleScrubSample = useCallback(
+    (info: { time: string; peak: number } | null) => {
+      const el = oscLabelRef.current;
+      if (!el) return;
+      if (info) {
+        el.textContent = `${info.time} · ${info.peak}%`;
+        el.classList.add("is-scrubbing");
+      } else {
+        el.textContent = runtimeState === "paused" ? "Paused" : "24h peak";
+        el.classList.remove("is-scrubbing");
+      }
+    },
+    [runtimeState]
+  );
 
   const toggleSite = (id: PlatformId) => {
     if (unavailable) return;
@@ -131,14 +167,12 @@ export function ToolbarDemo({
   };
 
   const startSimulatedDownload = () => {
-    setDownloadProgress(4);
     setIsSimulatingDownload(true);
     setRuntimeState("loading");
   };
 
   const selectStateTab = (st: ToolbarRuntimeState) => {
     setIsSimulatingDownload(false);
-    if (st === "loading") setDownloadProgress(64);
     setRuntimeState(st);
     if (st !== "active") setView("main");
   };
@@ -159,7 +193,6 @@ export function ToolbarDemo({
   };
 
   const currentCat = prefs.categories[selectedCat];
-  const cachedGb = ((downloadProgress / 100) * 2.93).toFixed(2);
 
   return (
     <div className="toolbar-showcase">
@@ -286,18 +319,17 @@ export function ToolbarDemo({
                   >
                     <div className="te-setup-top">
                       <span className="te-setup-title">Loading local model into WebGPU</span>
-                      <span className="te-mono-size">{downloadProgress}%</span>
+                      <span ref={dlPctRef} className="te-mono-size">64%</span>
                     </div>
                     <div className="te-progress-track" aria-hidden="true">
                       <div
+                        ref={dlFillRef}
                         className="te-progress-fill"
-                        style={{
-                          transform: `scaleX(${Math.max(0.02, downloadProgress / 100)})`,
-                        }}
+                        style={{ transform: "scaleX(0.64)" }}
                       />
                     </div>
                     <div className="te-status-foot">
-                      <span>{cachedGb} GB of 2.93 GB cached</span>
+                      <span ref={dlGbRef}>1.88 GB of 2.93 GB cached</span>
                       <button
                         type="button"
                         className="te-text-action"
@@ -343,7 +375,9 @@ export function ToolbarDemo({
                   <div className="te-popup-well te-osc-well">
                     <div className="te-osc-header">
                       <div className="te-osc-count-group">
-                        <span className="te-big-count">{animatedFlagged}</span>
+                        <span ref={flaggedCountRef} className="te-big-count">
+                          {flaggedCount}
+                        </span>
                         <div className="te-count-meta">
                           <span className="te-count-title">Flagged today</span>
                           <span className="te-count-sub">
@@ -351,14 +385,8 @@ export function ToolbarDemo({
                           </span>
                         </div>
                       </div>
-                      <span
-                        className={`te-osc-right-label${hoverSample ? " is-scrubbing" : ""}`}
-                      >
-                        {runtimeState === "paused"
-                          ? "Paused"
-                          : hoverSample
-                            ? `${hoverSample.time} · ${hoverSample.peak}%`
-                            : "24h peak"}
+                      <span ref={oscLabelRef} className="te-osc-right-label">
+                        {runtimeState === "paused" ? "Paused" : "24h peak"}
                       </span>
                     </div>
 
@@ -366,7 +394,7 @@ export function ToolbarDemo({
                       samples={OSCILLOSCOPE_SAMPLES}
                       cutoff={effectiveCutoff}
                       disabled={unavailable || runtimeState === "paused"}
-                      onHoverSample={setHoverSample}
+                      onScrubSample={handleScrubSample}
                     />
                   </div>
 

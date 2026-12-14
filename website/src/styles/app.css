@@ -117,7 +117,7 @@ a {
   top: 0;
   z-index: 60;
   background: color-mix(in oklch, var(--d-bg) 90%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
   border-bottom: var(--border-hairline) solid var(--d-ring-soft);
 }
 
@@ -569,7 +569,6 @@ a {
 
 .hero-breakdown-col {
   min-width: 0;
-  will-change: transform;
 }
 
 .hero-demo-footnote {
@@ -1084,7 +1083,6 @@ button.te-badge::before {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  will-change: transform, opacity;
 }
 
 .te-breakdown--hero {
@@ -1258,6 +1256,8 @@ button.te-badge::before {
 /* Platforms section: interactive 1:1 native website explorer for all 11 supported sites */
 .platforms-section {
   padding: 64px 0 72px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .platforms-head {
@@ -2328,6 +2328,8 @@ button.te-badge::before {
 /* Toolbar section */
 .toolbar-section {
   padding: 72px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 660px;
 }
 
 .toolbar-grid {
@@ -3089,6 +3091,8 @@ button.te-badge::before {
 /* Badges & Selection Check section */
 .badges-section {
   padding: 72px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .passage-head-right {
@@ -3322,7 +3326,6 @@ button.te-badge::before {
     transparent 100%
   );
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .passage-lower {
@@ -3398,6 +3401,8 @@ button.te-badge::before {
   position: relative;
   padding: 72px 0 88px;
   overflow: clip;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .closing-grid {

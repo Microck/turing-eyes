@@ -140,13 +140,13 @@ export function HeroFeedDemo({
                 initial={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(4px)" }
+                    : { opacity: 0, transform: "translateY(4px)" }
                 }
-                animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
+                animate={{ opacity: 1, transform: "translateY(0px)" }}
                 exit={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(-4px)" }
+                    : { opacity: 0, transform: "translateY(-4px)" }
                 }
                 transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >
@@ -157,6 +157,8 @@ export function HeroFeedDemo({
                     width={38}
                     height={38}
                     className="x-avatar"
+                    fetchPriority="high"
+                    decoding="async"
                   />
                   <div className="x-post-body">
                     <div className="x-header">
@@ -197,6 +199,8 @@ export function HeroFeedDemo({
                             width={18}
                             height={18}
                             className="x-quote-avatar"
+                            fetchPriority="high"
+                            decoding="async"
                           />
                           <span className="x-quote-name">{HERO_EXAMPLES.xQuote.author}</span>
                           <span className="x-quote-handle">
@@ -259,13 +263,13 @@ export function HeroFeedDemo({
                 initial={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(4px)" }
+                    : { opacity: 0, transform: "translateY(4px)" }
                 }
-                animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
+                animate={{ opacity: 1, transform: "translateY(0px)" }}
                 exit={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(-4px)" }
+                    : { opacity: 0, transform: "translateY(-4px)" }
                 }
                 transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >
@@ -277,6 +281,8 @@ export function HeroFeedDemo({
                       width={44}
                       height={44}
                       className="li-avatar"
+                      loading="lazy"
+                      decoding="async"
                     />
                     <div className="li-meta">
                       <div className="li-name-row">
@@ -334,13 +340,13 @@ export function HeroFeedDemo({
                 initial={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(4px)" }
+                    : { opacity: 0, transform: "translateY(4px)" }
                 }
-                animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)" }}
+                animate={{ opacity: 1, transform: "translateY(0px)" }}
                 exit={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, filter: "blur(2px)", transform: "translateY(-4px)" }
+                    : { opacity: 0, transform: "translateY(-4px)" }
                 }
                 transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >

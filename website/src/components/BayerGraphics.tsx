@@ -1,6 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import type { Category } from "../data/content";
+import { usePrefersReducedMotion } from "../utils/reducedMotion";
 
 /**
  * 4x4 ordered Bayer threshold matrix normalized to [0.5/16 .. 15.5/16].
@@ -26,29 +26,35 @@ const CATEGORY_VAR: Record<Category, string> = {
 };
 
 /**
- * Ease-out numeric interpolation for Bayer gauges and score bars on state changes.
- * Jumps straight to target under prefers-reduced-motion.
+ * Animates a numeric text node directly via ref inside requestAnimationFrame
+ * so count transitions cause zero React re-renders.
  */
-export function useAnimatedValue(
+export function useAnimatedCounterRef(
   target: number,
-  { durationMs = 360, fromZeroOnMount = false }: { durationMs?: number; fromZeroOnMount?: boolean } = {}
-): number {
-  const reducedMotion = useReducedMotion();
-  const initial = fromZeroOnMount && !reducedMotion ? 0 : target;
-  const [current, setCurrent] = useState(initial);
-  const currentRef = useRef(initial);
+  {
+    durationMs = 220,
+    suffix = "",
+    fromZeroOnMount = false,
+  }: { durationMs?: number; suffix?: string; fromZeroOnMount?: boolean } = {}
+) {
+  const reducedMotion = usePrefersReducedMotion();
+  const elRef = useRef<HTMLSpanElement | null>(null);
+  const currentRef = useRef(fromZeroOnMount && !reducedMotion ? 0 : target);
 
   useEffect(() => {
+    const el = elRef.current;
+    if (!el) return;
+
     if (reducedMotion) {
       currentRef.current = target;
-      setCurrent(target);
+      el.textContent = `${Math.round(target)}${suffix}`;
       return;
     }
 
     const startVal = currentRef.current;
     if (Math.abs(target - startVal) < 0.05) {
       currentRef.current = target;
-      setCurrent(target);
+      el.textContent = `${Math.round(target)}${suffix}`;
       return;
     }
 
@@ -56,31 +62,41 @@ export function useAnimatedValue(
     const startTime = performance.now();
 
     const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / durationMs);
+      const t = Math.min(1, (now - startTime) / durationMs);
       const eased = 1 - Math.pow(1 - t, 3.6);
       const next = startVal + (target - startVal) * eased;
       currentRef.current = next;
-      setCurrent(next);
+      el.textContent = `${Math.round(next)}${suffix}`;
       if (t < 1) {
         raf = requestAnimationFrame(tick);
       } else {
         currentRef.current = target;
-        setCurrent(target);
+        el.textContent = `${Math.round(target)}${suffix}`;
       }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, durationMs, reducedMotion]);
+  }, [target, durationMs, suffix, reducedMotion]);
 
-  return current;
+  return elRef;
+}
+
+function buildWedgeClipPath(cx: number, cy: number, rClip: number, value: number): string {
+  if (value <= 0.1) return "M0 0Z";
+  if (value >= 99.9) {
+    return `M${cx - rClip} ${cy + 2} A${rClip} ${rClip} 0 0 1 ${cx + rClip} ${cy + 2} L${cx} ${cy + 2} Z`;
+  }
+  const rad = Math.PI - ((value / 100) * 180 * Math.PI) / 180;
+  const ex = cx + rClip * Math.cos(rad);
+  const ey = cy - rClip * Math.sin(rad);
+  return `M${cx} ${cy + 2} L${cx - rClip} ${cy + 2} A${rClip} ${rClip} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z`;
 }
 
 /**
  * 20-segment half-gauge rendered with 2px ordered Bayer dither dots.
- * Matched 1:1 to ref-s3-breakdown-full & ref-s4-rightclick-breakdown:
- * slim 24px radial band (rInner=80, rOuter=104) leaving wide breathing room around the central readout.
+ * The full 100% dither matrix is computed once; score transitions sweep the SVG
+ * clip wedge, tip line, and percentage readout directly via DOM refs (0 React re-renders).
  */
 export function BayerSemicircleGauge({
   value,
@@ -97,12 +113,10 @@ export function BayerSemicircleGauge({
   cutoff: number | null;
   animateFromZero?: boolean;
 }) {
+  const uid = useId().replace(/:/g, "");
+  const clipId = `gauge-clip-${uid}`;
+  const reducedMotion = usePrefersReducedMotion();
   const targetValue = Math.max(0, Math.min(100, value));
-  const animated = useAnimatedValue(targetValue, {
-    durationMs: 400,
-    fromZeroOnMount: animateFromZero,
-  });
-  const displayInt = Math.round(animated);
   const accent = CATEGORY_VAR[category];
 
   const width = 268;
@@ -111,11 +125,12 @@ export function BayerSemicircleGauge({
   const cy = 142;
   const rInner = 80;
   const rOuter = 104;
+  const rClip = rOuter + 6;
   const segments = 20;
   const gapDeg = 1.65;
   const stepDeg = 180 / segments;
 
-  const trackPaths = useMemo(() => {
+  const { trackPaths, fullDitherPath } = useMemo(() => {
     const tracks: string[] = [];
     for (let i = 0; i < segments; i++) {
       const a0 = Math.PI - ((i * stepDeg + gapDeg / 2) * Math.PI) / 180;
@@ -132,13 +147,7 @@ export function BayerSemicircleGauge({
         `M${x0o.toFixed(1)} ${y0o.toFixed(1)} A${rOuter} ${rOuter} 0 0 1 ${x1o.toFixed(1)} ${y1o.toFixed(1)} L${x1i.toFixed(1)} ${y1i.toFixed(1)} A${rInner} ${rInner} 0 0 0 ${x0i.toFixed(1)} ${y0i.toFixed(1)} Z`
       );
     }
-    return tracks;
-  }, []);
 
-  const quantValue = Math.round(animated * 2) / 2;
-
-  const { ditherPath, tipLine } = useMemo(() => {
-    const filledAngleDeg = (quantValue / 100) * 180;
     const cmds: string[] = [];
     const cols = Math.ceil(width / CELL);
     const rows = Math.ceil(height / CELL);
@@ -157,17 +166,15 @@ export function BayerSemicircleGauge({
           const dist = Math.hypot(dx, dy);
           if (dist >= rInner && dist <= rOuter && dy >= 0) {
             const deg = (Math.acos(Math.max(-1, Math.min(1, -dx / dist))) * 180) / Math.PI;
-            if (deg <= filledAngleDeg) {
-              const withinSeg = deg % stepDeg;
-              if (withinSeg >= gapDeg / 2 && withinSeg <= stepDeg - gapDeg / 2) {
-                const progress = deg / 180;
-                const radialBoost = 0.08 * ((dist - rInner) / (rOuter - rInner));
-                const density = Math.min(
-                  0.95,
-                  0.16 + 0.78 * Math.pow(progress, 0.88) + radialBoost
-                );
-                on = density > bayerThreshold(col, row);
-              }
+            const withinSeg = deg % stepDeg;
+            if (withinSeg >= gapDeg / 2 && withinSeg <= stepDeg - gapDeg / 2) {
+              const progress = deg / 180;
+              const radialBoost = 0.08 * ((dist - rInner) / (rOuter - rInner));
+              const density = Math.min(
+                0.95,
+                0.16 + 0.78 * Math.pow(progress, 0.88) + radialBoost
+              );
+              on = density > bayerThreshold(col, row);
             }
           }
         }
@@ -182,19 +189,71 @@ export function BayerSemicircleGauge({
       }
     }
 
-    const tipRad = Math.PI - (filledAngleDeg * Math.PI) / 180;
-    const tip =
-      quantValue > 2
-        ? {
-            x1: cx + rInner * Math.cos(tipRad),
-            y1: cy - rInner * Math.sin(tipRad),
-            x2: cx + rOuter * Math.cos(tipRad),
-            y2: cy - rOuter * Math.sin(tipRad),
-          }
-        : null;
+    return { trackPaths: tracks, fullDitherPath: cmds.join("") };
+  }, []);
 
-    return { ditherPath: cmds.join(""), tipLine: tip };
-  }, [quantValue]);
+  const initialValue = animateFromZero && !reducedMotion ? 0 : targetValue;
+  const currentRef = useRef(initialValue);
+  const clipPathRef = useRef<SVGPathElement | null>(null);
+  const tipLineRef = useRef<SVGLineElement | null>(null);
+  const pctRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const applyValue = (v: number) => {
+      if (clipPathRef.current) {
+        clipPathRef.current.setAttribute("d", buildWedgeClipPath(cx, cy, rClip, v));
+      }
+      if (tipLineRef.current) {
+        if (v > 2) {
+          const tipRad = Math.PI - ((v / 100) * 180 * Math.PI) / 180;
+          tipLineRef.current.setAttribute("x1", (cx + rInner * Math.cos(tipRad)).toFixed(2));
+          tipLineRef.current.setAttribute("y1", (cy - rInner * Math.sin(tipRad)).toFixed(2));
+          tipLineRef.current.setAttribute("x2", (cx + rOuter * Math.cos(tipRad)).toFixed(2));
+          tipLineRef.current.setAttribute("y2", (cy - rOuter * Math.sin(tipRad)).toFixed(2));
+          tipLineRef.current.style.opacity = "1";
+        } else {
+          tipLineRef.current.style.opacity = "0";
+        }
+      }
+      if (pctRef.current) {
+        pctRef.current.textContent = `${Math.round(v)}%`;
+      }
+    };
+
+    if (reducedMotion) {
+      currentRef.current = targetValue;
+      applyValue(targetValue);
+      return;
+    }
+
+    const startVal = currentRef.current;
+    if (Math.abs(targetValue - startVal) < 0.05) {
+      currentRef.current = targetValue;
+      applyValue(targetValue);
+      return;
+    }
+
+    let raf = 0;
+    const durationMs = 400;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3.6);
+      const next = startVal + (targetValue - startVal) * eased;
+      currentRef.current = next;
+      applyValue(next);
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        currentRef.current = targetValue;
+        applyValue(targetValue);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [targetValue, reducedMotion]);
 
   const cutoffGeom = useMemo(() => {
     if (cutoff === null) return null;
@@ -213,6 +272,8 @@ export function BayerSemicircleGauge({
     };
   }, [cutoff]);
 
+  const initTipRad = Math.PI - ((initialValue / 100) * 180 * Math.PI) / 180;
+
   return (
     <div className="gauge-wrap">
       <svg
@@ -221,25 +282,36 @@ export function BayerSemicircleGauge({
         role="img"
         aria-label={`${label} ${targetValue} percent`}
       >
+        <defs>
+          <clipPath id={clipId}>
+            <path ref={clipPathRef} d={buildWedgeClipPath(cx, cy, rClip, initialValue)} />
+          </clipPath>
+        </defs>
+
         <g fill="oklch(1 0 0 / 0.055)">
           {trackPaths.map((d, idx) => (
             <path key={idx} d={d} />
           ))}
         </g>
 
-        <path d={ditherPath} fill={accent} shapeRendering="crispEdges" />
+        <path
+          d={fullDitherPath}
+          fill={accent}
+          clipPath={`url(#${clipId})`}
+          shapeRendering="crispEdges"
+        />
 
-        {tipLine && (
-          <line
-            x1={tipLine.x1}
-            y1={tipLine.y1}
-            x2={tipLine.x2}
-            y2={tipLine.y2}
-            stroke={accent}
-            strokeWidth="2"
-            strokeLinecap="butt"
-          />
-        )}
+        <line
+          ref={tipLineRef}
+          x1={(cx + rInner * Math.cos(initTipRad)).toFixed(2)}
+          y1={(cy - rInner * Math.sin(initTipRad)).toFixed(2)}
+          x2={(cx + rOuter * Math.cos(initTipRad)).toFixed(2)}
+          y2={(cy - rOuter * Math.sin(initTipRad)).toFixed(2)}
+          stroke={accent}
+          strokeWidth="2"
+          strokeLinecap="butt"
+          style={{ opacity: initialValue > 2 ? 1 : 0 }}
+        />
 
         {cutoffGeom && (
           <g>
@@ -280,7 +352,9 @@ export function BayerSemicircleGauge({
       </svg>
 
       <div className="gauge-readout">
-        <div className="gauge-pct">{displayInt}%</div>
+        <div ref={pctRef} className="gauge-pct">
+          {Math.round(initialValue)}%
+        </div>
         <div className="gauge-mode">{label}</div>
         {delta !== null && (
           <div className="gauge-delta">
@@ -294,26 +368,27 @@ export function BayerSemicircleGauge({
 
 /**
  * Horizontal 6px (3 x 2px cell) uniform 50% Bayer checkerboard score bar with crisp 2px solid end cap.
- * Matched 1:1 to ref-s3-breakdown-full & ref-s4-rightclick-breakdown.
+ * Full checkerboard path is computed once; bar sweep + optional value readout run via direct DOM refs.
  */
 export function BayerScoreBar({
   value,
   category,
+  valueElRef,
 }: {
   value: number;
   category: Category;
+  valueElRef?: React.RefObject<HTMLSpanElement | null>;
 }) {
+  const uid = useId().replace(/:/g, "");
+  const clipId = `bar-clip-${uid}`;
+  const reducedMotion = usePrefersReducedMotion();
   const target = Math.max(0, Math.min(100, value));
-  const animated = useAnimatedValue(target, { durationMs: 340, fromZeroOnMount: true });
-  const pct = Math.round(animated);
   const accent = CATEGORY_VAR[category];
   const width = 124;
   const height = 6;
 
-  const { ditherPath, capX } = useMemo(() => {
-    const rawW = Math.round((pct / 100) * width);
-    const fillW = pct > 0 ? Math.max(4, rawW - (rawW % CELL)) : 0;
-    const cols = fillW / CELL;
+  const fullCheckerPath = useMemo(() => {
+    const cols = width / CELL;
     const rows = height / CELL;
     const density = 0.5;
     const cmds: string[] = [];
@@ -332,40 +407,123 @@ export function BayerScoreBar({
       }
     }
 
-    return { ditherPath: cmds.join(""), capX: fillW >= 4 ? fillW - 2 : -1 };
-  }, [pct]);
+    return cmds.join("");
+  }, []);
+
+  const initial = reducedMotion ? target : 0;
+  const currentRef = useRef(initial);
+  const clipRectRef = useRef<SVGRectElement | null>(null);
+  const capRectRef = useRef<SVGRectElement | null>(null);
+
+  useEffect(() => {
+    const apply = (pctVal: number) => {
+      const rawW = Math.round((pctVal / 100) * width);
+      const fillW = pctVal > 0.5 ? Math.max(4, rawW - (rawW % CELL)) : 0;
+      if (clipRectRef.current) {
+        clipRectRef.current.setAttribute("width", String(fillW));
+      }
+      if (capRectRef.current) {
+        if (fillW >= 4) {
+          capRectRef.current.setAttribute("x", String(fillW - 2));
+          capRectRef.current.style.opacity = "1";
+        } else {
+          capRectRef.current.style.opacity = "0";
+        }
+      }
+      if (valueElRef?.current) {
+        valueElRef.current.textContent = `${Math.round(pctVal)}%`;
+      }
+    };
+
+    if (reducedMotion) {
+      currentRef.current = target;
+      apply(target);
+      return;
+    }
+
+    const startVal = currentRef.current;
+    if (Math.abs(target - startVal) < 0.05) {
+      currentRef.current = target;
+      apply(target);
+      return;
+    }
+
+    let raf = 0;
+    const durationMs = 340;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3.6);
+      const next = startVal + (target - startVal) * eased;
+      currentRef.current = next;
+      apply(next);
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        currentRef.current = target;
+        apply(target);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, reducedMotion, valueElRef]);
+
+  const initFillW = initial > 0.5 ? Math.max(4, Math.round((initial / 100) * width) - (Math.round((initial / 100) * width) % CELL)) : 0;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="score-bar-svg" aria-hidden="true">
+      <defs>
+        <clipPath id={clipId}>
+          <rect ref={clipRectRef} x={0} y={0} width={initFillW} height={height} />
+        </clipPath>
+      </defs>
       <rect width={width} height={height} rx="1" fill="oklch(1 0 0 / 0.05)" />
-      {ditherPath && <path d={ditherPath} fill={accent} shapeRendering="crispEdges" />}
-      {capX >= 0 && (
-        <rect x={capX} y={0} width={2} height={height} fill={accent} shapeRendering="crispEdges" />
-      )}
+      <path
+        d={fullCheckerPath}
+        fill={accent}
+        clipPath={`url(#${clipId})`}
+        shapeRendering="crispEdges"
+      />
+      <rect
+        ref={capRectRef}
+        x={Math.max(0, initFillW - 2)}
+        y={0}
+        width={2}
+        height={height}
+        fill={accent}
+        shapeRendering="crispEdges"
+        style={{ opacity: initFillW >= 4 ? 1 : 0 }}
+      />
     </svg>
   );
 }
 
 /**
  * 24-hour oscilloscope peak wave for the 348px toolbar.
- * Generous 16px clearance below the plot baseline so 00:00..24:00 ticks never crowd the dither.
+ * Pointer scrubbing updates the crosshair and external label ref directly via DOM writes
+ * with cached bounds on pointerenter (zero React re-renders and zero layout reads per move).
  */
 export function BayerOscilloscope({
   samples,
   cutoff,
   disabled = false,
-  onHoverSample,
+  onScrubSample,
 }: {
   samples: number[];
   cutoff: number;
   disabled?: boolean;
-  onHoverSample?: (info: { time: string; peak: number } | null) => void;
+  onScrubSample?: (info: { time: string; peak: number } | null) => void;
 }) {
   const uid = useId().replace(/:/g, "");
   const clipAboveId = `osc-above-${uid}`;
   const clipBelowId = `osc-below-${uid}`;
 
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const hoverGroupRef = useRef<SVGGElement | null>(null);
+  const hoverLineRef = useRef<SVGLineElement | null>(null);
+  const hoverDotRef = useRef<SVGRectElement | null>(null);
 
   const width = 304;
   const height = 82;
@@ -452,33 +610,55 @@ export function BayerOscilloscope({
     };
   }, [samples, cutoffY]);
 
+  const hideHover = () => {
+    rectRef.current = null;
+    if (hoverGroupRef.current) {
+      hoverGroupRef.current.style.opacity = "0";
+    }
+    onScrubSample?.(null);
+  };
+
+  useEffect(() => {
+    if (disabled && hoverGroupRef.current) {
+      hoverGroupRef.current.style.opacity = "0";
+    }
+  }, [disabled]);
+
+  const handlePointerEnter = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (disabled || e.pointerType !== "mouse") return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (disabled || e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const rect = rectRef.current ?? e.currentTarget.getBoundingClientRect();
+    rectRef.current = rect;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
     const idx = Math.round(ratio * (samples.length - 1));
-    setHoverIdx(idx);
-    if (onHoverSample) {
+    const x = (idx / (samples.length - 1)) * width;
+    const y = plotBottom - (samples[idx] / 100) * plotH;
+    const flagged = samples[idx] >= clampedCutoff;
+
+    if (hoverLineRef.current) {
+      hoverLineRef.current.setAttribute("x1", x.toFixed(1));
+      hoverLineRef.current.setAttribute("x2", x.toFixed(1));
+    }
+    if (hoverDotRef.current) {
+      hoverDotRef.current.setAttribute("x", (x - 2.5).toFixed(1));
+      hoverDotRef.current.setAttribute("y", (y - 2.5).toFixed(1));
+      hoverDotRef.current.setAttribute("fill", flagged ? "var(--ai)" : "var(--hu)");
+    }
+    if (hoverGroupRef.current) {
+      hoverGroupRef.current.style.opacity = "1";
+    }
+
+    if (onScrubSample) {
       const totalMinutes = idx * 30;
       const hh = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
       const mm = String(totalMinutes % 60).padStart(2, "0");
-      onHoverSample({ time: `${hh}:${mm}`, peak: samples[idx] });
+      onScrubSample({ time: `${hh}:${mm}`, peak: samples[idx] });
     }
   };
-
-  const handlePointerLeave = () => {
-    setHoverIdx(null);
-    onHoverSample?.(null);
-  };
-
-  const hoverPoint =
-    hoverIdx !== null && !disabled
-      ? {
-          x: (hoverIdx / (samples.length - 1)) * width,
-          y: plotBottom - (samples[hoverIdx] / 100) * plotH,
-          flagged: samples[hoverIdx] >= clampedCutoff,
-        }
-      : null;
 
   return (
     <svg
@@ -486,8 +666,9 @@ export function BayerOscilloscope({
       className={`osc-svg${disabled ? " is-muted" : ""}`}
       role="img"
       aria-label={`24 hour peak activity with ${clampedCutoff} percent AI cutoff`}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerLeave={hideHover}
     >
       <defs>
         <clipPath id={clipAboveId}>
@@ -547,28 +728,28 @@ export function BayerOscilloscope({
         strokeWidth="1"
       />
 
-      {hoverPoint && (
-        <g pointerEvents="none">
-          <line
-            x1={hoverPoint.x}
-            y1={plotTop}
-            x2={hoverPoint.x}
-            y2={plotBottom}
-            stroke="oklch(0.967 0.003 265 / 0.45)"
-            strokeWidth="1"
-          />
-          <rect
-            x={hoverPoint.x - 2.5}
-            y={hoverPoint.y - 2.5}
-            width="5"
-            height="5"
-            rx="1"
-            fill={hoverPoint.flagged ? "var(--ai)" : "var(--hu)"}
-            stroke="var(--d-text)"
-            strokeWidth="1"
-          />
-        </g>
-      )}
+      <g ref={hoverGroupRef} pointerEvents="none" style={{ opacity: 0 }}>
+        <line
+          ref={hoverLineRef}
+          x1={0}
+          y1={plotTop}
+          x2={0}
+          y2={plotBottom}
+          stroke="oklch(0.967 0.003 265 / 0.45)"
+          strokeWidth="1"
+        />
+        <rect
+          ref={hoverDotRef}
+          x={-2.5}
+          y={plotBottom - 2.5}
+          width="5"
+          height="5"
+          rx="1"
+          fill="var(--hu)"
+          stroke="var(--d-text)"
+          strokeWidth="1"
+        />
+      </g>
 
       <text x={width - 2} y={Math.max(10, cutoffY - 5)} textAnchor="end" className="osc-cutoff-tag">
         {clampedCutoff}%
@@ -591,7 +772,6 @@ export function BayerOscilloscope({
 
 /**
  * 20-bucket Bayer-dithered score distribution histogram for the AI Cutoff panel.
- * Generous left/bottom clearance so 0/20/40 and 0/25/50/75/100 never touch the dither bars.
  */
 export function BayerHistogram({
   buckets,
