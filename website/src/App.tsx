@@ -1,0 +1,436 @@
+import { useState } from "react";
+import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { sweep } from "skullet";
+import { SkulletProvider } from "skullet/react";
+import {
+  DEFAULT_BADGE_PREFS,
+  SITE_LINKS,
+  type BadgePreferences,
+  type ScoringMode,
+} from "./data/content";
+import { TuringBadge } from "./components/BadgeAndBreakdown";
+import { CustomizeAndSelectionDemo } from "./components/CustomizeAndSelectionDemo";
+import { HeroFeedDemo, type DemoPlatform } from "./components/HeroFeedDemo";
+import {
+  BrandLockup,
+  ChromeIcon,
+  ExternalArrowIcon,
+  FirefoxIcon,
+  PlatformIcon,
+} from "./components/Icons";
+import { BayerDivider, BayerHorizonBackdrop } from "./components/BayerPageGraphics";
+import { PlatformShowcase } from "./components/PlatformShowcase";
+import { ToolbarDemo } from "./components/ToolbarDemo";
+
+const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
+
+const SKULLET_THEME = {
+  dark: {
+    base: "oklch(0.24 0.006 265)",
+    highlight: "oklch(0.32 0.006 265)",
+  },
+  animation: "shimmer" as const,
+  speed: "fast" as const,
+  radius: "6px",
+};
+
+const SKULLET_REVEAL = { ...sweep, hold: 0 };
+
+function readShouldPlayIntro(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const seen = window.sessionStorage.getItem("turing-eyes-seen-intro");
+    if (seen) return false;
+    window.sessionStorage.setItem("turing-eyes-seen-intro", "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function AppContent() {
+  const reducedMotion = useReducedMotion();
+  const [playIntro] = useState(readShouldPlayIntro);
+  const [cutoff, setCutoff] = useState(70);
+  const [mode, setMode] = useState<ScoringMode>("custom");
+  const [prefs, setPrefs] = useState<BadgePreferences>(DEFAULT_BADGE_PREFS);
+  const [heroPlatform, setHeroPlatform] = useState<DemoPlatform>("x");
+
+  const heroEnter = (step: number) =>
+    playIntro && !reducedMotion
+      ? {
+          initial: {
+            opacity: 0,
+            filter: "blur(2px)",
+            transform: "translateY(10px)",
+          },
+          animate: {
+            opacity: 1,
+            filter: "blur(0px)",
+            transform: "translateY(0px)",
+          },
+          transition: {
+            duration: 0.34,
+            delay: step * 0.06,
+            ease: EASE_OUT_STRONG,
+          },
+        }
+      : {
+          initial: false as const,
+        };
+
+  return (
+    <div className="site-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <header className="site-header">
+        <div className="container header-inner">
+          <a href="#top" className="brand-link" aria-label="Turing Eyes home">
+            <BrandLockup size="header" trackPointer />
+          </a>
+
+          <nav className="site-nav" aria-label="Primary">
+            <a href="#platforms">Platforms</a>
+            <a href="#toolbar">Toolbar</a>
+            <a href="#badges">Badges</a>
+            <a href="#requirements">Limits</a>
+            <a href="/privacy/">Privacy</a>
+          </nav>
+
+          <div className="header-actions">
+            <a
+              href={SITE_LINKS.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-header-icon"
+              aria-label="Turing Eyes on GitHub"
+            >
+              <PlatformIcon id="github" size={16} />
+            </a>
+            <a
+              href={SITE_LINKS.firefox}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-header-secondary"
+            >
+              <FirefoxIcon size={15} />
+              <span>Firefox</span>
+            </a>
+            <a
+              href={SITE_LINKS.chrome}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-header-install"
+            >
+              <ChromeIcon size={15} />
+              <span>Chrome</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <section id="top" className="hero-section">
+          <BayerHorizonBackdrop variant="hero" />
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <motion.h1 className="hero-title" {...heroEnter(0)}>
+                Spot signs of AI writing as you scroll.
+              </motion.h1>
+              <motion.p className="hero-lead" {...heroEnter(1)}>
+                Turing Eyes runs a local model in your browser to label posts on eleven
+                social and reading sites without sending any text off your device.
+              </motion.p>
+
+              <motion.div className="hero-actions" {...heroEnter(2)}>
+                <a
+                  href={SITE_LINKS.chrome}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                >
+                  <ChromeIcon size={16} />
+                  <span>Add to Chrome</span>
+                </a>
+                <a
+                  href={SITE_LINKS.firefox}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  <FirefoxIcon size={16} />
+                  <span>Add to Firefox</span>
+                </a>
+              </motion.div>
+
+              <motion.div className="hero-meta-links" {...heroEnter(3)}>
+                <a
+                  href={SITE_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-quiet-link"
+                >
+                  <PlatformIcon id="github" size={14} />
+                  <span>Source on GitHub</span>
+                  <ExternalArrowIcon size={11} />
+                </a>
+                <span className="meta-sep" aria-hidden="true">
+                  /
+                </span>
+                <a href="#requirements" className="hero-quiet-link">
+                  <span>2.93 GB local model</span>
+                </a>
+              </motion.div>
+
+              <motion.div
+                className="hero-legend"
+                aria-label="Badge categories"
+                {...heroEnter(4)}
+              >
+                <div className="hero-legend-row">
+                  <TuringBadge category="ai" score={80} prefs={prefs} asDisplay />
+                  <span>High AI writing score</span>
+                </div>
+                <div className="hero-legend-row">
+                  <TuringBadge category="assisted" score={73} prefs={prefs} asDisplay />
+                  <span>Mixed human and AI signals</span>
+                </div>
+                <div className="hero-legend-row">
+                  <TuringBadge category="human" score={9} prefs={prefs} asDisplay />
+                  <span>Low AI score on this post</span>
+                </div>
+              </motion.div>
+            </div>
+
+            <motion.div className="hero-demo-motion" {...heroEnter(2)}>
+              <HeroFeedDemo
+                prefs={prefs}
+                mode={mode}
+                cutoff={cutoff}
+                onModeChange={setMode}
+                activePlatform={heroPlatform}
+                onPlatformChange={setHeroPlatform}
+              />
+            </motion.div>
+          </div>
+        </section>
+
+        <BayerDivider />
+        <section id="platforms" className="platforms-section">
+          <div className="container">
+            <div className="platforms-head">
+              <h2 className="section-title">Eleven supported sites</h2>
+              <p className="section-copy">
+                Turing Eyes checks posts of 50 words or more on each site below, leaving
+                out account profiles, notification summaries, and cropped snippets.
+              </p>
+            </div>
+
+            <PlatformShowcase prefs={prefs} mode={mode} cutoff={cutoff} />
+          </div>
+        </section>
+
+        <BayerDivider />
+        <section id="toolbar" className="toolbar-section">
+          <div className="container toolbar-grid">
+            <div className="toolbar-copy">
+              <h2 className="section-title">Set your own cutoff.</h2>
+              <p className="section-copy">
+                Move the AI cutoff slider to choose when posts get flagged, scrub across
+                24 hours of peak readings, or toggle individual sites off. In custom
+                mode, AI and Assisted scores count together against your cutoff.
+              </p>
+              <p className="section-copy">
+                Turning Scan posts off pauses feed checks right away while keeping the
+                cached model loaded on your device.
+              </p>
+
+              <dl className="spec-list">
+                <div className="spec-row">
+                  <dt>50 words</dt>
+                  <dd>Minimum post length scored in feeds</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>Post only</dt>
+                  <dd>Scores attach to individual posts, never to people or profiles</dd>
+                </div>
+                <div className="spec-row">
+                  <dt>2.93 GB</dt>
+                  <dd>Cached once in browser storage for local WebGPU inference</dd>
+                </div>
+              </dl>
+            </div>
+
+            <ToolbarDemo
+              cutoff={cutoff}
+              mode={mode}
+              onCutoffChange={setCutoff}
+              onModeChange={setMode}
+              prefs={prefs}
+              onPrefsChange={setPrefs}
+            />
+          </div>
+        </section>
+
+        <BayerDivider />
+        <section id="badges" className="badges-section">
+          <div className="container">
+            <div className="badges-head">
+              <h2 className="section-title">
+                Customize badges and check selected text anywhere.
+              </h2>
+              <p className="section-copy">
+                Switch between CRT and Classic badges, pick a dithered, solid, or
+                borderless outline, or highlight 50 or more words on any page and score
+                the passage from the right-click menu.
+              </p>
+            </div>
+
+            <CustomizeAndSelectionDemo
+              prefs={prefs}
+              onPrefsChange={setPrefs}
+              mode={mode}
+              cutoff={cutoff}
+            />
+          </div>
+        </section>
+
+        <BayerDivider />
+        <section id="requirements" className="closing-section">
+          <BayerHorizonBackdrop variant="closing" />
+          <div className="container closing-grid">
+            <div className="closing-facts">
+              <h2 className="section-title">Requirements and limits</h2>
+
+              <div className="limit-blocks">
+                <div className="limit-item">
+                  <h3>2.93 GB local model download</h3>
+                  <p>
+                    Before scanning starts, Turing Eyes downloads its 2.93 GB model once
+                    into browser storage and runs inference locally over WebGPU. No post
+                    text leaves your machine. Read the{" "}
+                    <a href="/privacy/" className="inline-doc-link">
+                      privacy policy
+                    </a>{" "}
+                    for exact storage details.
+                  </p>
+                </div>
+
+                <div className="limit-item">
+                  <h3>Scores are not proof of authorship</h3>
+                  <p>
+                    Percentages report model scores rather than the share of a post
+                    written by AI. No detector can prove who wrote a text, so never use a
+                    result as the only evidence against anyone.
+                  </p>
+                </div>
+
+                <div className="limit-item">
+                  <h3>English-focused evaluation</h3>
+                  <p>
+                    Testing focused on English posts, so reliability varies on other
+                    languages, very short passages, and text heavily edited by hand.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <aside className="closing-install-panel" aria-label="Install Turing Eyes">
+              <div className="closing-install-inner">
+                <h3 className="closing-install-title">Install Turing Eyes</h3>
+                <p className="closing-install-copy">
+                  Runs in desktop Chrome, Chromium browsers, and Firefox with WebGPU
+                  enabled. Source code is open on GitHub.
+                </p>
+
+                <div className="closing-cta-stack">
+                  <a
+                    href={SITE_LINKS.chrome}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary btn-primary--full"
+                  >
+                    <ChromeIcon size={16} />
+                    <span>Add to Chrome</span>
+                  </a>
+                  <a
+                    href={SITE_LINKS.firefox}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary btn-primary--full"
+                  >
+                    <FirefoxIcon size={16} />
+                    <span>Add to Firefox</span>
+                  </a>
+                  <a
+                    href={SITE_LINKS.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="closing-github-link"
+                  >
+                    <PlatformIcon id="github" size={14} />
+                    <span>View source on GitHub</span>
+                    <ExternalArrowIcon size={11} />
+                  </a>
+                </div>
+
+                <dl className="closing-meta">
+                  <div>
+                    <dt>Browsers</dt>
+                    <dd>Chrome, Chromium, Firefox</dd>
+                  </div>
+                  <div>
+                    <dt>Runtime</dt>
+                    <dd>Local WebGPU</dd>
+                  </div>
+                  <div>
+                    <dt>Storage</dt>
+                    <dd>2.93 GB one-time cache</dd>
+                  </div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div className="footer-left">
+            <BrandLockup size="toolbar" />
+            <span className="footer-note">
+              Local browser extension for spotting signs of AI writing.
+            </span>
+          </div>
+          <div className="footer-right">
+            <a href={SITE_LINKS.chrome} target="_blank" rel="noopener noreferrer">
+              Chrome
+            </a>
+            <a href={SITE_LINKS.firefox} target="_blank" rel="noopener noreferrer">
+              Firefox
+            </a>
+            <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <a href="#requirements">Limits</a>
+            <a href="/privacy/">Privacy</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SkulletProvider mode="dark" theme={SKULLET_THEME} reveal={SKULLET_REVEAL}>
+        <AppContent />
+      </SkulletProvider>
+    </MotionConfig>
+  );
+}
+
+export default App;
