@@ -449,12 +449,6 @@ a {
   transition: color 150ms ease;
 }
 
-.meta-sep {
-  color: var(--d-muted);
-  font-size: 12px;
-  user-select: none;
-}
-
 /* Compact 3-category legend */
 .hero-legend {
   margin-top: 28px;
@@ -576,12 +570,6 @@ a {
 
 .hero-breakdown-col {
   min-width: 0;
-}
-
-.hero-demo-footnote {
-  margin: 0;
-  font-size: 13px;
-  color: var(--d-dim);
 }
 
 /* Native feed cards */

@@ -421,10 +421,6 @@ export function HeroFeedDemo({
           </AnimatePresence>
         </motion.div>
       </div>
-
-      <p className="hero-demo-footnote">
-        Fictional posts with illustrative scores. Select any badge to inspect or close its breakdown.
-      </p>
     </div>
   );
 }

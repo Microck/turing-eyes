@@ -145,7 +145,7 @@ function AppContent() {
           <div className="container hero-grid">
             <div className="hero-copy">
               <motion.h1 className="hero-title" {...heroEnter(0)}>
-                Spot signs of AI writing as you scroll.
+                Spot AI writing as you scroll.
               </motion.h1>
               <motion.p className="hero-lead" {...heroEnter(1)}>
                 Turing Eyes runs a local model in your browser to label posts on eleven
@@ -183,12 +183,6 @@ function AppContent() {
                   <PlatformIcon id="github" size={14} />
                   <span>Source on GitHub</span>
                   <ExternalArrowIcon size={11} />
-                </a>
-                <span className="meta-sep" aria-hidden="true">
-                  /
-                </span>
-                <a href="/#requirements" className="hero-quiet-link">
-                  <span>2.93 GB local model</span>
                 </a>
               </motion.div>
 
@@ -239,8 +233,7 @@ function AppContent() {
             <div className="platforms-head">
               <h2 className="section-title">Eleven supported sites</h2>
               <p className="section-copy">
-                Turing Eyes checks posts of 50 words or more on each site below, leaving
-                out account profiles, notification summaries, and cropped snippets.
+                Turing Eyes checks posts of 50 words or more on each site below.
               </p>
             </div>
 
@@ -420,7 +413,7 @@ function AppContent() {
           <div className="footer-left">
             <BrandLockup size="toolbar" />
             <span className="footer-note">
-              Local browser extension for spotting signs of AI writing.
+              Local browser extension for spotting AI writing.
             </span>
           </div>
           <div className="footer-right">

@@ -222,7 +222,7 @@ export function PrivacyPage() {
             <div className="footer-left">
               <BrandLockup size="toolbar" />
               <span className="footer-note">
-                Local browser extension for spotting signs of AI writing.
+                Local browser extension for spotting AI writing.
               </span>
             </div>
             <div className="footer-right">
