@@ -1,0 +1,151 @@
+const api = globalThis.browser ?? chrome
+let opening
+
+async function scan(text, tabId) {
+  // hasDocument() can turn true before the new page registers its listener.
+  opening ??= (async () => {
+    if (!(await api.offscreen.hasDocument()))
+      await api.offscreen.createDocument({
+        url: "engine.html",
+        reasons: ["WORKERS"],
+        justification: "Share one local WebGPU detector across feed tabs.",
+      })
+  })().finally(() => { opening = undefined })
+  await opening
+  return api.runtime.sendMessage({ target: "engine", text, tabId })
+}
+
+async function scanInBackground(text, tabId) {
+  // Firefox suspends an idle event page even when its worker is computing.
+  // Report slow scans in the toolbar until the shared queue drains.
+  if (!text) return runDetector(text, tabId)
+  if (!pending.length) {
+    const start = Date.now()
+    progress = setInterval(() => {
+      const seconds = Math.floor((Date.now() - start) / 1000)
+      api.action.setTitle({
+        title: `Turing Eyes · Checking locally (${seconds}s)`,
+      })
+    }, 15000)
+  }
+  try {
+    return await runDetector(text, tabId)
+  } finally {
+    if (!pending.length) clearInterval(progress)
+  }
+}
+
+// Keep a rolling 24-hour local score log for the Oscilloscope popup readout.
+const DAY_MS = 24 * 60 * 60 * 1000
+const MAX_LOG = 480
+let logQueue = Promise.resolve()
+function logScan(report) {
+  if (!report || report.error || !Array.isArray(report.probs)) return
+  const [human, ai, edited] = report.probs
+  const entry = {
+    t: Date.now(),
+    score: Math.floor(100 * (ai + edited)),
+    ai: Math.round(100 * ai),
+    ed: Math.round(100 * edited),
+    hu: Math.round(100 * human),
+    verdict: report.verdict,
+  }
+  logQueue = logQueue
+    .then(async () => {
+      const { scanLog = [] } = await api.storage.local.get({ scanLog: [] })
+      const cutoff = Date.now() - DAY_MS
+      const next = scanLog.filter((item) => item && item.t >= cutoff)
+      next.push(entry)
+      if (next.length > MAX_LOG) next.splice(0, next.length - MAX_LOG)
+      await api.storage.local.set({ scanLog: next })
+    })
+    .catch(() => {})
+}
+
+let scanTimer
+function updateStatus({ phase, percent, tabId }) {
+  if (tabId != null) {
+    // The tab may have navigated while the detector was starting.
+    api.tabs.sendMessage(tabId, { scanPhase: phase }).catch(() => {})
+  }
+  if (phase === "waiting") return
+  clearTimeout(scanTimer)
+  const save = () => api.storage.session.set({ engineStatus: { phase, percent } })
+  if (phase === "loading") {
+    if (percent === 0) {
+      api.action.setBadgeBackgroundColor({ color: "#efab42" })
+      api.action.setBadgeText({ text: "…" })
+    }
+    api.action.setTitle({ title: `Turing Eyes · Loading model ${percent}%` })
+  } else {
+    api.action.setBadgeText({ text: phase === "error" ? "!" : "" })
+    api.action.setTitle({ title: phase === "error" ? "Turing Eyes · Scan failed" : "Turing Eyes" })
+  }
+  if (phase === "scanning") scanTimer = setTimeout(save, 500)
+  else save()
+}
+
+let progress
+api.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message.target === "status") {
+    updateStatus(message.status)
+    reply()
+    return
+  }
+  if (!sender.tab || message.target || (!message.text && !message.warm)) return
+  const run = api.offscreen ? scan : scanInBackground
+  run(message.text, sender.tab.id).then(
+    (report) => {
+      logScan(report)
+      reply(report)
+    },
+    (error) => {
+      updateStatus({ phase: "error" })
+      reply({ error: error.message })
+    },
+  )
+  return true
+})
+
+async function stopDetector() {
+  if (!api.offscreen) return closeWorker()
+  await opening
+  if (await api.offscreen.hasDocument())
+    await api.runtime.sendMessage({ target: "engine", stop: true })
+  else updateStatus({ phase: "idle" })
+}
+
+const menuId = "check-selection"
+async function syncMenu() {
+  await api.contextMenus.removeAll()
+  const { selection } = await api.storage.local.get({ selection: false })
+  if (selection)
+    api.contextMenus.create({
+      id: menuId,
+      title: "Check selection with Turing Eyes",
+      contexts: ["selection"],
+      documentUrlPatterns: ["http://*/*", "https://*/*"],
+    })
+}
+api.runtime.onInstalled.addListener(syncMenu)
+api.runtime.onStartup.addListener(syncMenu)
+api.storage.local.onChanged.addListener((changes) => {
+  if (changes.selection) syncMenu()
+  if (changes.enabled?.newValue === false) stopDetector()
+})
+
+api.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== menuId) return
+  const target = { tabId: tab.id, frameIds: [info.frameId ?? 0] }
+  try {
+    await api.scripting.executeScript({ target, files: ["result.js"] })
+    await api.scripting.executeScript({
+      target,
+      func: (text) => globalThis.feedLens.checkSelection(text),
+      args: [info.selectionText],
+    })
+  } catch {
+    // Browsers prohibit injection on restricted pages and cross-origin frames.
+    await api.action.openPopup()
+  }
+})

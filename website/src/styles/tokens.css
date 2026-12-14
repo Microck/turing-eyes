@@ -1,0 +1,66 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Azeret Mono";
+  src: url("/fonts/azeret-mono-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Cool-charcoal neutral ramp anchored strictly on hue 265 (0 deg hue drift) */
+  --d-bg: oklch(0.165 0.006 265);
+  --d-well: oklch(0.19 0.006 265);
+  --d-control: oklch(0.235 0.006 265);
+  --d-hover: oklch(0.28 0.006 265);
+  --d-ring: oklch(1 0 0 / 0.085);
+  --d-ring-soft: oklch(1 0 0 / 0.055);
+  --d-ring-strong: oklch(1 0 0 / 0.16);
+  --d-ring-active: oklch(1 0 0 / 0.28);
+  --d-text: oklch(0.967 0.003 265);
+  --d-ink: oklch(0.17 0.006 265);
+  --d-sub: oklch(0.74 0.006 265);
+  --d-dim: oklch(0.69 0.006 265);
+  --d-muted: oklch(0.56 0.006 265);
+
+  /* Signal colors in OKLCH (sRGB exact matches to #f26d6b, #efab42, #34d399) */
+  --acc: oklch(0.706 0.169 22.1);
+  --ai: #f26d6b;
+  --ed: #efab42;
+  --hu: #34d399;
+
+  /* Light-surface signal tokens: same hues, lowered L only for >= 5:1 contrast on white and HN beige */
+  --ai-light: #c62c36;
+  --ed-light: #9b5800;
+  --hu-light: #11765f;
+
+  /* Skullet skeleton theme tokens aligned to hue 265 */
+  --skullet-base: oklch(0.24 0.006 265);
+  --skullet-highlight: oklch(0.32 0.006 265);
+  --skullet-radius: 6px;
+
+  /* Motion & layering */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --border-hairline: 1px;
+  --z-popover: 100;
+  --z-modal: 200;
+  --z-skip: 300;
+}
+
+@media only screen and (min-device-pixel-ratio: 2), only screen and (min-resolution: 192dpi) {
+  :root {
+    --border-hairline: 0.5px;
+  }
+}

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Turing Eyes</title>
+<style>
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Azeret Mono";
+    src: url("fonts/azeret-mono-latin.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: dark;
+    --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --d-bg: oklch(0.165 0.006 265);
+    --d-well: oklch(0.19 0.006 265);
+    --d-control: oklch(0.235 0.006 265);
+    --d-hover: oklch(0.28 0.006 265);
+    --d-ring: rgb(255 255 255 / 0.085);
+    --d-ring-soft: rgb(255 255 255 / 0.055);
+    --d-text: #f4f4f6;
+    --d-sub: oklch(0.74 0.006 265);
+    --d-dim: oklch(0.69 0.006 265);
+    --acc: #f26d6b;
+    --ai: #f26d6b;
+    --ed: #efab42;
+    --hu: #34d399;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--d-bg); color: var(--d-text);
+    font: 13px/1.35 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    width: 348px;
+  }
+
+  .sr-only {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+    opacity: 0; cursor: pointer; z-index: 1;
+  }
+
+  .popup {
+    width: 348px; padding: 6px;
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--d-bg); color: var(--d-text);
+  }
+  [hidden] { display: none !important; }
+
+  .well {
+    position: relative; border-radius: 6px; background: var(--d-well);
+    box-shadow: inset 0 0 0 1px var(--d-ring); overflow: hidden;
+  }
+
+  /* Header */
+  .os-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 32px; padding-inline: 6px 2px;
+  }
+  .os-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .os-brand.wordmark { gap: 6px; }
+  #brand-mark svg, #ob-hero-mark svg { display: block; }
+  .brand-title {
+    font-size: 13.5px; font-weight: 600; line-height: 1; letter-spacing: -0.015em;
+    color: var(--d-text);
+    text-box-trim: trim-both; text-box-edge: cap alphabetic;
+  }
+  .os-top-r { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+
+  .os-icon-btn {
+    position: relative; display: grid; place-items: center;
+    width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px;
+    background: var(--d-control); color: var(--d-sub);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); cursor: pointer;
+    transition: background-color 140ms ease-out, box-shadow 140ms ease-out, color 140ms ease-out, transform 120ms var(--ease-out);
+  }
+  .os-icon-btn:hover { color: var(--d-text); background: var(--d-hover); }
+  .os-icon-btn:active { transform: scale(0.95); }
+  .os-icon-btn:focus-visible { outline: 2px solid rgb(255 255 255 / 0.45); outline-offset: 2px; }
+
+  #view-monitor {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 0; border: 0; min-width: 0; margin: 0;
+  }
+  #view-monitor:disabled { opacity: 0.4; pointer-events: none; }
+  #view-monitor:enabled .os-sites:disabled { opacity: 0.5; }
+  .os-sites:disabled :is(label, input) { cursor: default; }
+
+  /* Hero KPI + 24-slice peak trace */
+  .os-hero { position: relative; }
+  .os-hero:has(#engine-status:not([hidden])) > :not(#engine-status) { visibility: hidden; }
+  #engine-status {
+    position: absolute; inset: 10px; display: grid; align-content: center; gap: 12px;
+    font: 600 14px/1.35 var(--font-ui);
+  }
+  #engine-status output { float: right; color: #efab42; font: 500 13px/1.4 var(--font-mono); }
+  #engine-status svg { display: block; width: 100%; }
+  .os-hero { padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 7px; }
+  .os-hero-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+  .os-kpi-blk { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+  .os-kpi-blk strong {
+    font: 600 30px/0.92 var(--font-ui); letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums; color: var(--d-text);
+  }
+  .os-kpi-sub { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .os-kpi-sub b { font-size: 12px; font-weight: 500; color: var(--d-text); }
+  .os-kpi-sub span { font: 500 10.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--d-sub); }
+  .os-trace-tip {
+    font: 500 10px/1 var(--font-mono); font-variant-numeric: tabular-nums;
+    color: var(--d-dim); text-align: right; white-space: nowrap;
+  }
+  .os-trace-wrap { position: relative; border-radius: 4px; overflow: hidden; cursor: crosshair; }
+  .os-trace-wrap svg { display: block; width: 100%; height: auto; }
+  .os-trace-axis {
+    position: relative; height: 11px;
+    font: 500 9.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--d-dim);
+  }
+  .os-trace-axis span { position: absolute; top: 0; }
+  .os-trace-axis span:nth-child(1) { left: 0; }
+  .os-trace-axis span:nth-child(2) { left: 25%; transform: translateX(-50%); }
+  .os-trace-axis span:nth-child(3) { left: 50%; transform: translateX(-50%); }
+  .os-trace-axis span:nth-child(4) { left: 75%; transform: translateX(-50%); }
+  .os-trace-axis span:nth-child(5) { right: 0; }
+
+  /* Distribution + threshold caliper */
+  .os-cal { padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .os-cal-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .os-cal-title { font-size: 12px; font-weight: 500; color: var(--d-text); }
+  .os-cal-r { display: inline-flex; align-items: center; gap: 8px; }
+  .os-cal-val {
+    font: 600 11.5px/1 var(--font-mono); font-variant-numeric: tabular-nums;
+    color: var(--d-text);
+  }
+  .os-cal-btn {
+    border: 0; background: var(--d-control); color: var(--d-sub);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    border-radius: 4px; padding: 3px 7px;
+    font: 500 10.5px/1.2 var(--font-ui); cursor: pointer;
+    transition: color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .os-cal-btn:hover { color: var(--d-text); background: var(--d-hover); }
+  .os-cal-btn:focus-visible { outline: 2px solid rgb(255 255 255 / 0.45); outline-offset: 2px; }
+
+  .os-hist-wrap { position: relative; }
+  .os-hist-wrap svg { display: block; width: 100%; height: auto; }
+  /* Align 12px thumb center travel (0..100%) exactly to histogram plot x=20..316 */
+  .os-range, .os-field input[type="range"] {
+    -webkit-appearance: none; appearance: none; margin: 0;
+    background: transparent; cursor: pointer; height: 16px;
+  }
+  .os-range { width: 308px; margin-left: 14px; margin-top: 2px; }
+  .os-range::-webkit-slider-runnable-track,
+  .os-field input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.14);
+  }
+  .os-range::-webkit-slider-thumb,
+  .os-field input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -4px;
+    border-radius: 2px; background: #f0f0f4; border: 1px solid var(--d-bg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+  .os-range::-moz-range-track,
+  .os-field input[type="range"]::-moz-range-track {
+    height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.14); border: 0;
+  }
+  .os-range::-moz-range-thumb,
+  .os-field input[type="range"]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 2px; background: #f0f0f4; border: 1px solid var(--d-bg);
+  }
+  .os-cal-hint {
+    margin: 0; font-size: 11px; line-height: 1.35; color: var(--d-sub);
+  }
+
+  /* Platforms wrapping logo chips (Option C: solid ON vs hollow struck-through OFF) */
+  .os-sites {
+    border: 0; margin: 0; padding: 8px;
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .os-site-tog {
+    position: relative; display: inline-flex; align-items: center; gap: 5px;
+    height: 26px; padding: 0 8px; border-radius: 5px;
+    background: transparent; color: var(--d-dim);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    font: 500 11px/1 var(--font-ui); cursor: pointer; user-select: none;
+    white-space: nowrap;
+    text-decoration: line-through;
+    text-decoration-color: rgb(255 255 255 / 0.22);
+    transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  .os-site-tog svg {
+    flex: none; width: 11px; height: 11px; display: block; color: var(--d-dim);
+    transition: color 140ms ease-out;
+  }
+  .os-site-tog:has(input:checked) {
+    background: var(--d-control); color: var(--d-text);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    text-decoration: none;
+  }
+  .os-site-tog:has(input:checked) svg {
+    color: #e4e4ec;
+  }
+  .os-site-tog:has(input:focus-visible) { outline: 2px solid rgb(255 255 255 / 0.45); outline-offset: 1px; }
+
+  .os-util {
+    position: relative;
+    padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font: 500 11.5px/1.2 var(--font-ui); color: var(--d-sub); cursor: pointer; user-select: none;
+  }
+  .os-set-body .os-util, .os-top .os-util { min-height: 26px; padding: 0; }
+  .os-util:has(input:disabled) { opacity: 0.5; }
+  .os-util:has(input:disabled), .os-util input:disabled { cursor: default; }
+  .os-util:has(input:checked) { color: var(--d-text); }
+  .os-util .os-sw {
+    width: 28px; height: 16px; border-radius: 999px; background: oklch(0.39 0.006 265);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); position: relative; flex: none;
+    transition: background-color 150ms ease-out;
+  }
+  .os-util .os-sw::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+    border-radius: 50%; background: #d4d4dc;
+    transition: transform 150ms var(--ease-out), background-color 150ms ease-out;
+  }
+  .os-util:has(input:checked) .os-sw { background: color-mix(in srgb, var(--hu) 28%, var(--d-bg)); }
+  .os-util:has(input:checked) .os-sw::after { transform: translateX(12px); background: var(--hu); }
+  .os-util:has(input:focus-visible) { outline: 2px solid rgb(255 255 255 / 0.45); outline-offset: 1px; }
+
+  /* First-run onboarding view (shown when local model is not yet cached/bundled) */
+  #ob-hero-mark svg { width: 44px; height: 28px; }
+  .os-ob-hero {
+    padding: 18px 14px 16px; display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 10px;
+  }
+  .os-ob-hero h1 {
+    margin: 2px 0 0; font: 600 16px/1.2 var(--font-ui); letter-spacing: -0.02em; color: var(--d-text);
+  }
+  .os-ob-hero p {
+    margin: 0; font-size: 12px; line-height: 1.45; color: var(--d-sub); max-width: 30ch; text-wrap: balance;
+  }
+  .os-ob-badges { max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 2px; }
+  #model-dl { display: grid; gap: 8px; padding: 6px; }
+  #dl-status { font-size: 11.5px; text-align: center; color: var(--d-sub); overflow-wrap: anywhere; }
+  #dl-status:empty { display: none; }
+  .os-ob-btn {
+    width: 100%; height: 34px; border: 0; border-radius: 6px; cursor: pointer;
+    background: #f4f4f6; color: var(--d-bg);
+    font: 600 12px/1 var(--font-ui); letter-spacing: -0.01em;
+    transition: opacity 130ms ease-out, transform 110ms var(--ease-out);
+  }
+  .os-ob-btn:hover { opacity: 0.92; }
+  .os-ob-btn:active { transform: scale(0.985); }
+  .os-ob-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .os-ob-skip {
+    border: 0; background: none; color: var(--d-sub); cursor: pointer;
+    font: 500 11.5px/1 var(--font-ui); padding: 7px 8px; align-self: center;
+  }
+  .os-ob-skip:hover { color: var(--d-text); }
+
+  .os-dl-bar {
+    height: 6px; border-radius: 2px; background: rgb(255 255 255 / 0.06); overflow: hidden;
+  }
+  .os-dl-bar i {
+    display: block; height: 100%; width: 0%; background: var(--hu);
+    mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+    transition: width 160ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after { transition: none !important; }
+  }
+
+  /* Settings view */
+  .os-badge-tabs {
+    padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .os-badge-tab {
+    flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 6px; border: 0; border-radius: 5px; background: var(--d-bg);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.055); cursor: pointer;
+    transition: background-color 140ms ease-out, box-shadow 140ms ease-out;
+  }
+  .os-badge-tab[aria-selected="true"] {
+    background: var(--d-hover);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+  }
+  .os-badge-tab small {
+    font: 500 9.5px/1 var(--font-mono); color: var(--d-dim); text-transform: uppercase;
+  }
+  .os-badge-tab[aria-selected="true"] small { color: var(--d-sub); }
+
+  /* Preview badge inside settings tabs */
+  .pv-badge {
+    max-width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 18px; padding: 0 5px;
+    font: 600 9px/1 var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase;
+    text-box-trim: trim-both; text-box-edge: cap alphabetic;
+  }
+  .pv-badge svg { flex: none; }
+  .pv-badge .lbl { margin-inline-end: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-badge.icon-only { width: 18px; padding: 0; }
+
+  .os-set-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .os-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .os-field label { flex: 0 0 54px; font: 500 11.5px/1 var(--ui, var(--font-ui)); color: var(--d-sub); }
+  .os-field output { font: 500 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--d-text); min-width: 34px; text-align: right; }
+  .os-txt-wrap { display: inline-flex; align-items: center; gap: 4px; flex: 1; max-width: 196px; }
+  .os-txt {
+    width: 100%; height: 26px; padding: 0 8px; border-radius: 5px; border: 0;
+    background: var(--d-control); color: var(--d-text);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    font: 500 11.5px/1 var(--font-mono);
+  }
+  .os-txt:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .os-mini-btn {
+    height: 26px; padding: 0 7px; border-radius: 5px; border: 0;
+    background: var(--d-control); color: var(--d-sub);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    font: 500 10.5px/1 var(--font-ui); cursor: pointer; white-space: nowrap;
+  }
+  .os-mini-btn:hover { color: var(--d-text); background: var(--d-hover); }
+
+  .os-seg {
+    display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px;
+    background: var(--d-bg); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  }
+  .os-seg button {
+    border: 0; background: none; color: var(--d-sub); border-radius: 4px;
+    padding: 4px 10px; font: 500 11px/1 var(--font-ui); cursor: pointer;
+  }
+  .os-seg button[aria-pressed="true"] { background: var(--d-hover); color: var(--d-text); }
+
+  .outline-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; font-size: 11.5px; }
+  .os-set-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px;
+  }
+  .os-reset {
+    border: 0; background: none; color: var(--d-sub);
+    font: 500 11px/1 var(--font-ui); cursor: pointer; padding: 4px 0;
+  }
+  .os-reset:disabled { opacity: 0.5; cursor: default; }
+  .os-reset:enabled:hover { color: var(--acc); }
+</style>
+</head>
+<body>
+  <div class="popup" id="view-main" hidden>
+    <header class="os-top">
+      <div class="os-brand wordmark">
+        <span id="brand-mark"></span>
+        <span class="brand-title">Turing Eyes</span>
+      </div>
+      <div class="os-top-r" id="monitor-actions" hidden>
+        <button type="button" class="os-icon-btn" id="open-settings" aria-label="Open settings" title="Settings">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 4h12M2 8h12M2 12h12"/>
+            <circle cx="5.5" cy="4" r="1.6" fill="var(--d-control)"/>
+            <circle cx="10.5" cy="8" r="1.6" fill="var(--d-control)"/>
+            <circle cx="7" cy="12" r="1.6" fill="var(--d-control)"/>
+          </svg>
+        </button>
+        <label class="os-util" for="enabled">
+          <span>Scan posts</span>
+          <input type="checkbox" role="switch" id="enabled" class="sr-only" disabled />
+          <i class="os-sw" aria-hidden="true"></i>
+        </label>
+      </div>
+    </header>
+
+    <section class="well os-ob-hero" id="view-onboard" hidden>
+      <div id="ob-hero-mark"></div>
+      <h1>Spot AI-written posts in your feed</h1>
+      <p>After a one-time download, scans run on your device.</p>
+      <div class="os-ob-badges" id="ob-badges"></div>
+      <p>Tested most extensively in English. Accuracy varies by language.</p>
+      <p>No detector can prove who wrote a text. Never use a result as the only evidence against anyone.</p>
+    </section>
+
+    <section id="model-dl" hidden>
+      <div id="dl-status" role="status"></div>
+      <div class="os-dl-bar" id="dl-bar" hidden><i id="dl-fill"></i></div>
+      <button type="button" class="os-ob-btn" id="ob-btn">Download &amp; start scanning (2.9 GB)</button>
+    </section>
+    <button type="button" class="os-ob-skip" id="ob-skip" hidden>Skip for now</button>
+
+    <fieldset id="view-monitor" disabled hidden>
+      <section class="well os-hero">
+        <div id="engine-status" role="status" hidden>
+          <div><output></output><span></span></div>
+          <div id="load-meter"></div>
+        </div>
+        <div class="os-hero-hd">
+          <div class="os-kpi-blk">
+            <strong id="kpi-flagged">0</strong>
+            <div class="os-kpi-sub">
+              <b>Flagged today</b>
+              <span id="kpi-sub">0 scanned</span>
+            </div>
+          </div>
+          <span class="os-trace-tip" id="trace-tip">24h peak</span>
+        </div>
+        <div class="os-trace-wrap" id="trace-wrap"></div>
+        <div class="os-trace-axis" aria-hidden="true">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+        </div>
+      </section>
+
+      <section class="well os-cal">
+        <div class="os-cal-hd">
+          <label class="os-cal-title" for="threshold">AI cutoff</label>
+          <div class="os-cal-r">
+            <output class="os-cal-val" for="threshold" id="threshold-out"></output>
+            <button type="button" class="os-cal-btn" id="mode">Customize</button>
+          </div>
+        </div>
+        <div class="os-hist-wrap" id="hist-wrap"></div>
+        <input type="range" class="os-range" id="threshold" min="0" max="100" step="1" hidden />
+        <p class="os-cal-hint" id="hint"></p>
+      </section>
+
+      <fieldset class="well os-sites" id="sites-fieldset" aria-label="Automatic scanning"></fieldset>
+    </fieldset>
+  </div>
+
+  <div class="popup" id="view-settings" hidden>
+    <header class="os-top">
+      <div class="os-brand">
+        <button type="button" class="os-icon-btn" id="close-settings" aria-label="Back to monitor" title="Back">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5 5.5 8 10 12.5"/>
+          </svg>
+        </button>
+        <span class="brand-title">Settings</span>
+      </div>
+      <div class="os-seg" role="group" aria-label="Icon style">
+        <button type="button" data-icon-style="crt" aria-pressed="true">CRT</button>
+        <button type="button" data-icon-style="classic" aria-pressed="false">Classic</button>
+      </div>
+    </header>
+
+    <div class="well os-badge-tabs" id="badge-tabs" role="tablist" aria-label="Select badge to edit"></div>
+
+    <div class="well os-set-body" id="badge-editor">
+      <label class="os-util" for="b-show">
+        <span>Show badge</span>
+        <input type="checkbox" role="switch" id="b-show" class="sr-only" />
+        <i class="os-sw" aria-hidden="true"></i>
+      </label>
+
+      <div class="os-field">
+        <label for="b-label">Label</label>
+        <div class="os-txt-wrap">
+          <input type="text" id="b-label" class="os-txt" maxlength="16" placeholder="Icon only" />
+          <button type="button" class="os-mini-btn" id="b-clear" title="Clear label to show icon only">Clear</button>
+        </div>
+      </div>
+
+      <label class="os-util" for="b-score">
+        <span>Show score</span>
+        <input type="checkbox" role="switch" id="b-score" class="sr-only" />
+        <i class="os-sw" aria-hidden="true"></i>
+      </label>
+
+      <div class="os-field">
+        <label for="b-opacity">Opacity</label>
+        <input type="range" id="b-opacity" min="35" max="100" step="5" style="flex:1" />
+        <output id="b-opacity-out">100%</output>
+      </div>
+
+      <div class="os-field">
+        <label for="b-tint">Fill tint</label>
+        <input type="range" id="b-tint" min="0" max="24" step="1" style="flex:1" />
+        <output id="b-tint-out">11%</output>
+      </div>
+    </div>
+
+    <div class="well outline-row">
+      <span>Badge outline</span>
+      <div class="os-seg" role="group" aria-label="Badge outline">
+        <button type="button" data-badge-outline="dither">Dither</button>
+        <button type="button" data-badge-outline="plain">Plain</button>
+        <button type="button" data-badge-outline="none">None</button>
+      </div>
+    </div>
+
+    <label class="well os-util" for="selection">
+      <span>Right-click to check selected text</span>
+      <input type="checkbox" role="switch" id="selection" class="sr-only" />
+      <i class="os-sw" aria-hidden="true"></i>
+    </label>
+
+    <div class="well os-set-foot">
+      <button type="button" class="os-reset" id="reset-badges">Reset badges</button>
+      <button type="button" class="os-reset" id="clear-model" hidden>Clear cached model</button>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
