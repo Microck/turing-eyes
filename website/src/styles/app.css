@@ -557,7 +557,7 @@ a {
 .hero-stage {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 288px;
   gap: 14px;
   align-items: start;
   min-height: 404px;
@@ -2960,8 +2960,7 @@ a {
 
   .te-breakdown--hero,
   .te-breakdown--inline {
-    width: 100%;
-    max-width: 348px;
+    margin-inline: auto;
   }
 
   .passage-lower {
