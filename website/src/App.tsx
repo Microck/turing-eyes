@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
-import { sweep } from "skullet";
-import { SkulletProvider, Skeleton } from "skullet/react";
+import { SkulletProvider, SkeletonBox } from "skullet/react";
 import {
   DEFAULT_BADGE_PREFS,
   previewScore,
@@ -33,12 +32,10 @@ const SKULLET_THEME = {
     base: "oklch(0.24 0.006 265)",
     highlight: "oklch(0.32 0.006 265)",
   },
-  animation: "shimmer" as const,
-  speed: "fast" as const,
+  animation: "pulse" as const,
+  speed: "slow" as const,
   radius: "6px",
 };
-
-const SKULLET_REVEAL = { ...sweep, hold: 0 };
 
 function readShouldPlayIntro(): boolean {
   if (typeof window === "undefined") return false;
@@ -216,7 +213,13 @@ function AppContent() {
             </div>
 
             <motion.div className="hero-demo-motion" {...heroEnter(2)}>
-              <Skeleton loading={preparing} label="Loading the feed preview">
+              {preparing ? (
+                <div className="feed-skeleton" role="status" aria-label="Loading the feed preview">
+                  <SkeletonBox width="45%" height={26} />
+                  <SkeletonBox width="100%" height={124} />
+                  <SkeletonBox width="100%" height={96} />
+                </div>
+              ) : (
                 <HeroFeedDemo
                   prefs={prefs}
                   mode={mode}
@@ -225,7 +228,7 @@ function AppContent() {
                   activePlatform={heroPlatform}
                   onPlatformChange={setHeroPlatform}
                 />
-              </Skeleton>
+              )}
             </motion.div>
           </div>
         </section>
@@ -443,7 +446,7 @@ function AppContent() {
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <SkulletProvider mode="dark" theme={SKULLET_THEME} reveal={SKULLET_REVEAL}>
+      <SkulletProvider mode="dark" theme={SKULLET_THEME}>
         <AppContent />
       </SkulletProvider>
     </MotionConfig>

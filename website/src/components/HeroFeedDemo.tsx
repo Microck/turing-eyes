@@ -153,7 +153,7 @@ export function HeroFeedDemo({
                 <div className="x-post-row">
                   <img
                     src={HERO_EXAMPLES.xMain.avatar}
-                    alt="Elena Vance portrait"
+                    alt=""
                     width={38}
                     height={38}
                     className="x-avatar"
@@ -195,7 +195,7 @@ export function HeroFeedDemo({
                         <div className="x-quote-author">
                           <img
                             src={HERO_EXAMPLES.xQuote.avatar}
-                            alt="Priya Nair portrait"
+                            alt=""
                             width={18}
                             height={18}
                             className="x-quote-avatar"
@@ -277,7 +277,7 @@ export function HeroFeedDemo({
                   <div className="li-author-wrap">
                     <img
                       src={HERO_EXAMPLES.linkedin.avatar}
-                      alt="David Okafor portrait"
+                      alt=""
                       width={44}
                       height={44}
                       className="li-avatar"

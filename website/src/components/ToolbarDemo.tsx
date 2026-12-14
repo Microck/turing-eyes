@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Skeleton } from "skullet/react";
+import { SkeletonBox } from "skullet/react";
 import {
   SCANNED_SCORES,
   SUPPORTED_PLATFORMS,
@@ -8,7 +8,7 @@ import {
   type ScoringMode,
 } from "../data/content";
 import { badgeSettings, kind } from "./BadgeAndBreakdown";
-import { BrandLockup, PlatformIcon, SlidersIcon } from "./Icons";
+import { BrandLockup, SlidersIcon } from "./Icons";
 
 export type ToolbarRuntimeState = "active" | "setup" | "loading" | "paused";
 
@@ -74,52 +74,21 @@ export function ExtensionSwitch({
   );
 }
 
-/**
- * Light-DOM layout matching the exact 348px 0.2.7 toolbar wells so Skullet
- * measures real KPI, oscilloscope, histogram, and site chip bones with zero CLS.
- */
-function ToolbarAnalyticsGhost() {
+function ToolbarSkeleton() {
   return (
-    <div className="te-popup-ghost" aria-hidden="true">
-      <div className="te-popup-ghost-well te-popup-ghost-hero">
-        <div className="te-popup-ghost-hd">
-          <div className="te-popup-ghost-kpi">
-            <span className="te-popup-ghost-num">19</span>
-            <div className="te-popup-ghost-kpi-sub">
-              <span>Flagged today</span>
-              <span>13% of 142 scanned</span>
-            </div>
-          </div>
-          <span className="te-popup-ghost-tip">24h peak</span>
-        </div>
-        <svg className="te-popup-ghost-trace" viewBox="0 0 316 58" width="316" height="58">
-          <rect width="316" height="58" rx="4" />
-        </svg>
-        <div className="te-popup-ghost-axis">
-          <span>00:00</span>
-          <span>06:00</span>
-          <span>12:00</span>
-          <span>18:00</span>
-          <span>24:00</span>
-        </div>
+    <div className="toolbar-skeleton" role="status" aria-label="Loading toolbar">
+      <div>
+        <SkeletonBox width="40%" height={26} />
+        <SkeletonBox width="100%" height={62} />
+        <SkeletonBox width="80%" height={10} />
       </div>
-
-      <div className="te-popup-ghost-well te-popup-ghost-cal">
-        <div className="te-popup-ghost-cal-hd">
-          <span>AI cutoff</span>
-          <span>Customize</span>
-        </div>
-        <svg className="te-popup-ghost-hist" viewBox="0 0 316 74" width="316" height="74">
-          <rect width="316" height="74" rx="4" />
-        </svg>
+      <div>
+        <SkeletonBox width="28%" height={14} />
+        <SkeletonBox width="100%" height={74} />
       </div>
-
-      <div className="te-popup-ghost-well te-popup-ghost-sites">
-        {SUPPORTED_PLATFORMS.map((p) => (
-          <span key={p.id} className="te-popup-ghost-chip">
-            <PlatformIcon id={p.id} size={11} />
-            <span>{p.name}</span>
-          </span>
+      <div>
+        {SUPPORTED_PLATFORMS.map(({ id, name }) => (
+          <SkeletonBox key={id} width={30 + name.length * 6} height={24} />
         ))}
       </div>
     </div>
@@ -348,15 +317,10 @@ function LiveExtensionPopup({
       t: Date.now() - ((i * 17) % 24) * 3600000,
       verdict: score >= 70 ? "ai" : "human",
     }));
-    const localListeners = new Set<(changes: Record<string, { newValue: unknown }>) => void>();
-    const sessionListeners = new Set<(changes: Record<string, { newValue: unknown }>) => void>();
-
+    // The preview has no external storage writers.
+    const onChanged = { addListener() {} };
     const local = {
-      onChanged: {
-        addListener(fn: (changes: Record<string, { newValue: unknown }>) => void) {
-          localListeners.add(fn);
-        },
-      },
+      onChanged,
       async get(defaults: object) {
         const { prefs: p, mode: m, cutoff: c, runtimeState: r } = current.current;
         return structuredClone({
@@ -383,8 +347,10 @@ function LiveExtensionPopup({
         }
         if ("enabled" in change) {
           const nextSt = change.enabled ? "active" : "paused";
+          const downloaded = state.runtimeState === "setup" && change.enabled;
           state.runtimeState = nextSt;
-          onRuntimeStateChange(nextSt);
+          if (downloaded) onDownloadComplete();
+          else onRuntimeStateChange(nextSt);
         }
         if (
           ["selection", "iconStyle", "badgeOutline", "badges"].some(
@@ -419,11 +385,7 @@ function LiveExtensionPopup({
     };
 
     const session = {
-      onChanged: {
-        addListener(fn: (changes: Record<string, { newValue: unknown }>) => void) {
-          sessionListeners.add(fn);
-        },
-      },
+      onChanged,
       async get() {
         return {};
       },
@@ -449,8 +411,6 @@ function LiveExtensionPopup({
             }
             progress({ cachedBytes: i * 146500000, totalBytes: 2930000000 });
           }
-          // Hand off to Skullet WebGPU loading shimmer, then reveal Active
-          onDownloadComplete();
         },
       },
     });
@@ -493,7 +453,7 @@ function LiveExtensionPopup({
   return (
     <>
       {!frameReady && <div className="frame-placeholder">
-        <Skeleton loading label="Loading the toolbar preview"><ToolbarAnalyticsGhost /></Skeleton>
+        <ToolbarSkeleton />
       </div>}
       <div className={`te-popup-frame-wrap${frameReady ? " is-ready" : ""}`}>
         <iframe ref={frameRef} title="Turing Eyes popup preview" />
@@ -697,29 +657,22 @@ export function ToolbarDemo({
           </div>
         )}
 
-        {/* Skullet measures the 3 real toolbar wells while WebGPU loads and sweep-reveals the live 0.2.7 popup */}
-        <Skeleton
-          loading={isLoading}
-          label="Loading local model into WebGPU"
-        >
-          {isLoading ? (
-            <ToolbarAnalyticsGhost />
-          ) : (
-            <LiveExtensionPopup
-              runtimeState={runtimeState}
-              prefs={prefs}
-              mode={mode}
-              cutoff={cutoff}
-              reducedMotion={Boolean(reducedMotion)}
-              savedRef={savedRef}
-              onCutoffChange={onCutoffChange}
-              onModeChange={onModeChange}
-              onPrefsChange={onPrefsChange}
-              onRuntimeStateChange={selectStateTab}
-              onDownloadComplete={handleDownloadComplete}
-            />
-          )}
-        </Skeleton>
+        {isLoading && <ToolbarSkeleton />}
+        <div className={isLoading ? "toolbar-standby" : undefined} inert={isLoading}>
+          <LiveExtensionPopup
+            runtimeState={runtimeState === "loading" ? "active" : runtimeState}
+            prefs={prefs}
+            mode={mode}
+            cutoff={cutoff}
+            reducedMotion={Boolean(reducedMotion)}
+            savedRef={savedRef}
+            onCutoffChange={onCutoffChange}
+            onModeChange={onModeChange}
+            onPrefsChange={onPrefsChange}
+            onRuntimeStateChange={selectStateTab}
+            onDownloadComplete={handleDownloadComplete}
+          />
+        </div>
       </div>
     </div>
   );

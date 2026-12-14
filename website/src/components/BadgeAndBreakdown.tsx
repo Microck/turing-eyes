@@ -196,8 +196,6 @@ export function BreakdownPopover({
       null
     );
 
-    // Adopt the real 0.2.7 <aside> into scoped light DOM so Skullet measures every
-    // real gauge well, readout, score bar, and note without Shadow DOM blindness.
     const panel = host.shadowRoot!.querySelector("aside")!;
     panel.removeAttribute("popover");
     panel.removeAttribute("role");
@@ -211,14 +209,7 @@ export function BreakdownPopover({
     const isSamePost = prev?.postKey === postKey;
     prevStateRef.current = { postKey, value: targetValue, ai, assisted, human };
 
-    // Inside Skullet's off-screen measurement ghost, or with reduced motion, keep
-    // final dimensions immediately so skeleton bones match exact resting geometry.
-    const inSkulletGhost = Boolean(
-      node.closest("[skullet-ghost], [skullet-loading]")
-    );
-    if (reducedMotion || inSkulletGhost) {
-      return;
-    }
+    if (reducedMotion) return;
 
     // Only skip the 0->target entrance sweep when dragging the cutoff slider on the same post.
     const fromZero = !isSamePost && (animateFromZero || prev !== null);

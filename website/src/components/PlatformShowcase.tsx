@@ -159,7 +159,7 @@ export function PlatformShowcase({
                   <div className="x-post-row">
                     <img
                       src={HERO_EXAMPLES.xMain.avatar}
-                      alt={`${HERO_EXAMPLES.xMain.author} portrait`}
+                      alt=""
                       width={40}
                       height={40}
                       className="x-avatar" loading="lazy" decoding="async"
@@ -188,7 +188,7 @@ export function PlatformShowcase({
                           <div className="x-author-line">
                             <img
                               src={HERO_EXAMPLES.xQuote.avatar}
-                              alt={`${HERO_EXAMPLES.xQuote.author} portrait`}
+                              alt=""
                               width={20}
                               height={20}
                               className="x-quote-avatar" loading="lazy" decoding="async"
@@ -221,7 +221,7 @@ export function PlatformShowcase({
                     <div className="li-author-wrap">
                       <img
                         src={HERO_EXAMPLES.linkedin.avatar}
-                        alt={`${HERO_EXAMPLES.linkedin.author} portrait`}
+                        alt=""
                         width={48}
                         height={48}
                         className="li-avatar" loading="lazy" decoding="async"
@@ -306,7 +306,7 @@ export function PlatformShowcase({
                   <div className="bsky-row">
                     <img
                       src={EXTRA_PLATFORM_EXAMPLES.bluesky.avatar}
-                      alt={`${EXTRA_PLATFORM_EXAMPLES.bluesky.author} portrait`}
+                      alt=""
                       width={42}
                       height={42}
                       className="bsky-avatar" loading="lazy" decoding="async"
@@ -358,7 +358,7 @@ export function PlatformShowcase({
                     <div className="th-rail">
                       <img
                         src={EXTRA_PLATFORM_EXAMPLES.threads.avatar}
-                        alt={`${EXTRA_PLATFORM_EXAMPLES.threads.author} portrait`}
+                        alt=""
                         width={36}
                         height={36}
                         className="th-avatar" loading="lazy" decoding="async"
@@ -429,7 +429,7 @@ export function PlatformShowcase({
                     <div className="sub-author-wrap">
                       <img
                         src={EXTRA_PLATFORM_EXAMPLES.substack.avatar}
-                        alt={`${EXTRA_PLATFORM_EXAMPLES.substack.author} portrait`}
+                        alt=""
                         width={40}
                         height={40}
                         className="sub-avatar" loading="lazy" decoding="async"
@@ -472,7 +472,7 @@ export function PlatformShowcase({
                   <div className="gh-thread-row">
                     <img
                       src={EXTRA_PLATFORM_EXAMPLES.github.avatar}
-                      alt={`${EXTRA_PLATFORM_EXAMPLES.github.author} portrait`}
+                      alt=""
                       width={40}
                       height={40}
                       className="gh-avatar" loading="lazy" decoding="async"
@@ -511,7 +511,7 @@ export function PlatformShowcase({
                     <div className="med-author-wrap">
                       <img
                         src={EXTRA_PLATFORM_EXAMPLES.medium.avatar}
-                        alt={`${EXTRA_PLATFORM_EXAMPLES.medium.author} portrait`}
+                        alt=""
                         width={28}
                         height={28}
                         className="med-avatar" loading="lazy" decoding="async"
@@ -549,7 +549,7 @@ export function PlatformShowcase({
                   <div className="yt-row">
                     <img
                       src={EXTRA_PLATFORM_EXAMPLES.youtube.avatar}
-                      alt={`${EXTRA_PLATFORM_EXAMPLES.youtube.handle} portrait`}
+                      alt=""
                       width={40}
                       height={40}
                       className="yt-avatar" loading="lazy" decoding="async"
@@ -591,7 +591,7 @@ export function PlatformShowcase({
                     <div className="qr-author-wrap">
                       <img
                         src={EXTRA_PLATFORM_EXAMPLES.quora.avatar}
-                        alt={`${EXTRA_PLATFORM_EXAMPLES.quora.author} portrait`}
+                        alt=""
                         width={36}
                         height={36}
                         className="qr-avatar" loading="lazy" decoding="async"

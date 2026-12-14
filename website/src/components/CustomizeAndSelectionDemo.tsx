@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Skeleton } from "skullet/react";
+import { SkeletonBox } from "skullet/react";
 import {
   DEFAULT_BADGE_PREFS,
   previewScore,
@@ -236,7 +236,7 @@ export function CustomizeAndSelectionDemo({
           <div className="passage-head">
             <img
               src={sample.avatar}
-              alt={`${sample.sender} portrait`}
+              alt=""
               width={36}
               height={36}
               className="passage-avatar"
@@ -309,20 +309,21 @@ export function CustomizeAndSelectionDemo({
             <AnimatePresence initial={false}>
               {checkedOpen && prefs.rightClickEnabled && (
                 <div className="selection-popover-shell">
-                  <Skeleton
-                    loading={isChecking}
-                    id="selection-breakdown"
-                    label="Checking selected passage locally"
-                  >
+                  {isChecking ? (
+                    <div className="selection-skeleton" role="status" aria-label="Checking selected text">
+                      <SkeletonBox width="100%" height={164} />
+                      {[80, 55, 35].map(width => <SkeletonBox key={width} width={`${width}%`} height={10} />)}
+                      <SkeletonBox width="100%" height={36} />
+                    </div>
+                  ) : (
                     <BreakdownPopover
-                      key={`selection-breakdown-${sample.id}-${scanRun}`}
                       scores={sample.scores}
                       mode={mode}
                       cutoff={cutoff}
                       onClose={() => setCheckedOpen(false)}
                       className="te-breakdown--inline"
                     />
-                  </Skeleton>
+                  )}
                 </div>
               )}
             </AnimatePresence>
