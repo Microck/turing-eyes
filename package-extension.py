@@ -12,6 +12,7 @@ def package(suffix):
     path = dist / f"turing-eyes-{manifest['version']}{suffix}.zip"
     with ZipFile(path, "w", ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, indent=2))
+        archive.write("LICENSE")
         archive.write("ATTRIBUTION.md", "attribution.md")
         for pattern in ("licenses/*.txt", "*.js", "*.mjs", "*.html", "*.txt", "icons/*.png", "fonts/*.woff2"):
             for file in sorted(source.glob(pattern)):

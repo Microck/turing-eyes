@@ -1,0 +1,80 @@
+name: extension
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check release version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(jq -er .version extension/manifest.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Release tag must match the extension manifest (v$version)"
+            exit 1
+          fi
+      - name: Check JavaScript syntax
+        run: |
+          for file in extension/*.js extension/*.mjs; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Package Chrome and Firefox
+        run: python3 package-extension.py
+      - name: Verify both archives
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          source = Path("extension")
+          version = json.loads((source / "manifest.json").read_text())["version"]
+          expected = {p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()}
+          expected.update({"LICENSE", "attribution.md"})
+          for suffix in ("", "-firefox"):
+              with ZipFile(f"dist/turing-eyes-{version}{suffix}.zip") as archive:
+                  assert archive.testzip() is None
+                  assert set(archive.namelist()) == expected, expected.symmetric_difference(archive.namelist())
+                  manifest = json.loads(archive.read("manifest.json"))
+                  assert manifest["version"] == version
+                  if suffix:
+                      assert manifest["background"] == {"scripts": ["engine.js", "background.js"]}
+                      assert "offscreen" not in manifest["permissions"]
+                  else:
+                      assert manifest["background"] == {"service_worker": "background.js"}
+                      assert "offscreen" in manifest["permissions"]
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension
+          path: dist
+      - name: Publish verified archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Turing Eyes $GITHUB_REF_NAME" --generate-notes

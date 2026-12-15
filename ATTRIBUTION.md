@@ -9,4 +9,4 @@ Turing Eyes runs an INT4 WebGPU quantization of **Mesmer AI Detector 4B** (`mesm
 - **Typography**: `Plus Jakarta Sans` and `Azeret Mono` (SIL Open Font License 1.1).
 - The benchmark table uses the publisher marks from [Pangram](https://huggingface.co/pangram), [Hello-SimpleAI](https://huggingface.co/Hello-SimpleAI) and [OpenAI](https://huggingface.co/openai).
 
-The original extension and website code are licensed under [AGPL-3.0-only](LICENSE). Third-party code, fonts, model weights and trademarks retain their respective terms. The source distribution does not include model weights.
+The [original extension and website source](https://github.com/Microck/turing-eyes) is licensed under [AGPL-3.0-only](LICENSE). Third-party code, fonts, model weights and trademarks retain their respective terms. The source distribution does not include model weights.
