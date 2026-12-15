@@ -1,0 +1,118 @@
+# Turing Eyes - Full Documentation
+
+Last updated: 2026-12-15
+Canonical URL: https://turing.micr.dev/
+Repository: https://github.com/Microck/turing-eyes
+Chrome Web Store: https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj
+Firefox Setup: https://github.com/Microck/turing-eyes#firefox
+Model Card: https://huggingface.co/Microck/turing-eyes-int4
+
+## Overview
+
+Turing Eyes is a free, open-source browser extension (v0.2.7) that runs a local INT4 WebGPU model in your browser to label posts on eleven social and reading sites without sending any text off your device.
+
+Every scored post of 50 words or more receives one of three badges:
+- **AI**: High AI writing score.
+- **Assisted**: Mixed human and AI signals.
+- **Human**: Low AI score on this post.
+
+Clicking any badge opens a tri-class score breakdown. Scores attach to individual posts, never to people or profiles.
+
+## Supported Sites (11)
+
+Automatic scanning works on posts of 50 words or more across:
+1. X (x.com)
+2. LinkedIn
+3. Reddit (including Old Reddit)
+4. Bluesky
+5. Threads
+6. Hacker News
+7. Substack
+8. GitHub
+9. Medium
+10. YouTube
+11. Quora
+
+You can also highlight 50 or more words on any web page and score the passage from the right-click menu.
+
+## Controls and Customization
+
+- **Automatic and Custom modes**: In Customize mode, move the AI cutoff slider to choose when posts get flagged. In custom mode, AI and Assisted scores count together against your cutoff.
+- **24-hour reading log**: Scrub across 24 hours of peak readings stored locally without text, URLs, or author names.
+- **Per-site toggles and global pause**: Toggle individual sites off, or turn Scan posts off to pause feed checks immediately while keeping the downloaded model cached on your device.
+- **Badge styles**: Switch between CRT and Classic badges, pick a dithered, solid, or borderless outline, and toggle visibility or score display per verdict category.
+
+## DetectRL Benchmarks
+
+Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL test splits. Recall shows how much AI writing each detector caught while flagging at most 5% of human writing. AUROC measures how often AI writing scores higher than human writing.
+
+### All splits (32,204 labeled examples)
+
+| Detector | Model | AUROC | Recall (at <=5% FPR) |
+| --- | --- | ---: | ---: |
+| Turing Eyes | INT4 WebGPU (`Microck/turing-eyes-int4`) | 98.16% | 93.64% |
+| Open Pangram | EditLens Llama 3.2 3B NF4 (`pangram/editlens_Llama-3.2-3B`) | 97.90% | 92.24% |
+| Open Pangram | EditLens RoBERTa-large (`pangram/editlens_roberta-large`) | 92.16% | 70.20% |
+| HC3 | RoBERTa (`Hello-SimpleAI/chatgpt-detector-roberta`) | 76.17% | 20.95% |
+| OpenAI | GPT-2 detector (`openai-community/roberta-base-openai-detector`) | 74.21% | 31.53% |
+
+### Domains (8,032 labeled examples)
+
+| Detector | AUROC | Recall (at <=5% FPR) |
+| --- | ---: | ---: |
+| Turing Eyes (INT4 WebGPU) | 99.80% | 98.91% |
+| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.32% | 96.85% |
+| Open Pangram (EditLens RoBERTa-large) | 93.92% | 77.58% |
+| OpenAI (GPT-2 detector) | 76.75% | 39.66% |
+| HC3 (RoBERTa) | 75.55% | 19.02% |
+
+### Generators (8,032 labeled examples)
+
+| Detector | AUROC | Recall (at <=5% FPR) |
+| --- | ---: | ---: |
+| Turing Eyes (INT4 WebGPU) | 99.77% | 98.93% |
+| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.38% | 97.30% |
+| Open Pangram (EditLens RoBERTa-large) | 94.25% | 78.05% |
+| OpenAI (GPT-2 detector) | 77.22% | 39.58% |
+| HC3 (RoBERTa) | 75.15% | 17.81% |
+
+### Attacks (10,096 labeled examples)
+
+| Detector | AUROC | Recall (at <=5% FPR) |
+| --- | ---: | ---: |
+| Turing Eyes (INT4 WebGPU) | 99.64% | 98.34% |
+| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.22% | 96.97% |
+| Open Pangram (EditLens RoBERTa-large) | 93.63% | 76.48% |
+| OpenAI (GPT-2 detector) | 76.91% | 41.38% |
+| HC3 (RoBERTa) | 76.62% | 20.79% |
+
+### Human writing (6,044 labeled examples)
+
+| Detector | AUROC | Recall (at <=5% FPR) |
+| --- | ---: | ---: |
+| Turing Eyes (INT4 WebGPU) | 94.24% | 59.41% |
+| Open Pangram (EditLens Llama 3.2 3B NF4) | 94.23% | 62.72% |
+| Open Pangram (EditLens RoBERTa-large) | 86.36% | 45.00% |
+| HC3 (RoBERTa) | 78.77% | 25.61% |
+| OpenAI (GPT-2 detector) | 63.63% | 10.47% |
+
+### Benchmark Notes
+
+- **Default settings:** Turing Eyes 0.2.6 flagged 15,208 of 16,138 AI examples and 799 of 16,066 human examples by default. The benchmark table combines AI and Assisted scores.
+- **Repeated texts:** The 16 DetectRL splits reuse some of the 21,843 distinct texts. All 32,204 labels count, including conflicting labels for 33 texts.
+- **Individual posts:** Short or edited posts are harder to classify. Testing focused on English. A score alone cannot prove who wrote a post.
+
+## Requirements and Limits
+
+- **Browsers and runtime:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
+- **2.93 GB local model download:** Downloaded once from Hugging Face into browser storage for local WebGPU inference. No post text leaves your machine.
+- **Scores are not proof of authorship:** Percentages report model scores rather than the share of a post written by AI. No detector can prove who wrote a text, so never use a result as the only evidence against anyone.
+- **English-focused evaluation:** Testing focused on English posts, so reliability varies on other languages, very short passages, and text heavily edited by hand.
+
+## Privacy Policy Summary (Updated December 14, 2026)
+
+- **0 bytes** of post text, comments, selected text, or scan results are sent off your device. No ads, analytics, or tracking.
+- **100 recent inputs in RAM:** Kept in memory only to avoid repeating scans; cleared when scanning is turned off or after 15 minutes without a request. Post text is never written to disk.
+- **480 local scan records:** Browser storage keeps preferences and up to 480 recent scan records containing only timestamps, scores, and verdicts (no text, page addresses, or author names).
+- **Model downloads:** Fetching the ~2.9 GB model files from Hugging Face omits account cookies and scanned text. Clear the cached model anytime via Settings -> Clear cached model.
+- **Compliance:** Complies with the Limited Use restrictions in the Chrome Web Store User Data Policy.

@@ -1,0 +1,31 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+
+// Stub CSS imports during Node/Bun SSR so Vite's built stylesheet links remain untouched.
+Bun.plugin({
+  name: "css-stub",
+  setup(build) {
+    build.onLoad({ filter: /\.css$/ }, () => ({ contents: "", loader: "js" }));
+  },
+});
+
+const { App } = await import("../src/App.tsx");
+const { PrivacyPage } = await import("../src/components/PrivacyPage.tsx");
+
+const pages: Array<{ file: string; html: string }> = [
+  { file: "dist/index.html", html: renderToString(createElement(App, { detailed: false })) },
+  { file: "dist/benchmarks/index.html", html: renderToString(createElement(App, { detailed: true })) },
+  { file: "dist/privacy/index.html", html: renderToString(createElement(PrivacyPage)) },
+];
+
+for (const { file, html } of pages) {
+  const source = readFileSync(file, "utf8");
+  const marker = '<div id="root"></div>';
+  if (!source.includes(marker)) {
+    throw new Error(`Missing ${marker} in ${file}`);
+  }
+  const updated = source.replace(marker, `<div id="root">${html}</div>`);
+  writeFileSync(file, updated);
+  console.log(`Prerendered ${file} (${html.length} chars)`);
+}

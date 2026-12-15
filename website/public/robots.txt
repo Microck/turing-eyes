@@ -1,4 +1,37 @@
 User-agent: *
 Allow: /
 Disallow: /demo/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /demo/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /demo/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /demo/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /demo/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /demo/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /demo/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /demo/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /demo/
+
 Sitemap: https://turing.micr.dev/sitemap.xml

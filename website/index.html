@@ -26,6 +26,93 @@
     <meta name="theme-color" content="#131417" />
     <link rel="icon" type="image/png" href="/brand/icon-128.png" />
     <link rel="icon" type="image/svg+xml" href="/brand/app-mark.svg" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Turing Eyes LLM summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://turing.micr.dev/#website",
+            "url": "https://turing.micr.dev/",
+            "name": "Turing Eyes",
+            "description": "Local WebGPU browser extension that labels AI writing across eleven social and reading sites without sending post text off your device.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://turing.micr.dev/#app",
+            "name": "Turing Eyes",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome, Chromium, Firefox",
+            "softwareVersion": "0.2.7",
+            "url": "https://turing.micr.dev/",
+            "downloadUrl": "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
+            "installUrl": "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
+            "softwareHelp": "https://github.com/Microck/turing-eyes#readme",
+            "screenshot": "https://turing.micr.dev/brand/turing-eyes.png",
+            "license": "https://github.com/Microck/turing-eyes/blob/main/LICENSE",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Microck",
+              "url": "https://github.com/Microck"
+            },
+            "description": "Free open-source browser extension that runs a local INT4 WebGPU model to label AI, AI-assisted, and human writing on eleven feeds and any selected text with zero cloud calls.",
+            "featureList": [
+              "100% local WebGPU inference with no external API calls",
+              "Automatic feed badges on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora",
+              "Right-click selection checking on any web page for passages of 50 words or more",
+              "Customizable CRT and Classic badges with dithered, solid, or borderless outlines",
+              "Custom AI cutoff slider and 24-hour local scan reading history"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://turing.micr.dev/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Turing Eyes send posts or selected text to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Turing Eyes runs its INT4 WebGPU model locally in your browser. Zero bytes of post text, comments, selected text, or scan results leave your device, and there are no ads, analytics, or tracking."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Turing Eyes download 2.93 GB on first run?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Before scanning starts, Turing Eyes downloads its 2.93 GB local model once from Hugging Face into browser storage so inference runs locally over WebGPU. You can remove the cached model anytime from Settings."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which sites and browsers does Turing Eyes support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Turing Eyes runs in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora, plus any highlighted passage via the right-click menu."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are Turing Eyes scores proof of authorship?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Percentages report model scores rather than the share of a post written by AI. Testing focused on English posts, and no detector can prove who wrote a text, so a score should never be used as the only evidence against anyone."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link
       rel="preload"
       href="/fonts/plus-jakarta-sans-latin.woff2"

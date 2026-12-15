@@ -1,0 +1,29 @@
+# Turing Eyes
+
+> Free open-source browser extension that spots AI writing as you scroll across eleven feeds using a local INT4 WebGPU model, so no text leaves your device.
+
+Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more as Human, Assisted, or AI with a click-to-open score breakdown, customizable CRT and Classic badges, a custom AI cutoff slider, and an optional right-click "Check selection" command for any web page.
+
+## Pages
+
+- [Home](https://turing.micr.dev/): Product overview, interactive feed and toolbar demos, badge customization, and requirements.
+- [DetectRL Benchmarks](https://turing.micr.dev/benchmarks/): Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL splits.
+- [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, and one-time Hugging Face model download.
+- [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
+
+## Key Facts
+
+- **Price:** Free and open source (AGPL-3.0 code; upstream model weights CC BY-NC-SA 4.0).
+- **Version:** 0.2.7.
+- **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
+- **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora, plus any page via right-click selection.
+- **Minimum length:** 50 words per post or selection.
+- **Local model:** 2.93 GB one-time download from Hugging Face cached in browser storage. Zero post text or scan results leave your device.
+- **DetectRL overall (32,204 examples):** 98.16% AUROC, 93.64% recall at <=5% false positive rate.
+
+## Links
+
+- [Chrome Web Store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj)
+- [Firefox Setup](https://github.com/Microck/turing-eyes#firefox)
+- [GitHub Repository](https://github.com/Microck/turing-eyes)
+- [Model Card on Hugging Face](https://huggingface.co/Microck/turing-eyes-int4)

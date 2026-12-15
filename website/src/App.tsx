@@ -24,7 +24,6 @@ import { ToolbarDemo } from "./components/ToolbarDemo";
 
 import { Benchmarks } from "./components/Benchmarks";
 
-const detailed = location.pathname.startsWith("/benchmarks/");
 const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
 
 const SKULLET_THEME = {
@@ -49,10 +48,10 @@ function readShouldPlayIntro(): boolean {
   }
 }
 
-function AppContent() {
+function AppContent({ detailed }: { detailed: boolean }) {
   const reducedMotion = useReducedMotion();
   const [playIntro] = useState(() => !detailed && readShouldPlayIntro());
-  const [preparing, setPreparing] = useState(!detailed);
+  const [preparing, setPreparing] = useState(() => typeof window !== "undefined" && !detailed);
   useEffect(() => {
     if (detailed) return;
     const finish = () => setPreparing(false);
@@ -436,11 +435,13 @@ function AppContent() {
   );
 }
 
-export function App() {
+export function App({ detailed }: { detailed?: boolean } = {}) {
+  const isDetailed =
+    detailed ?? (typeof location !== "undefined" && location.pathname.startsWith("/benchmarks/"));
   return (
     <MotionConfig reducedMotion="user">
       <SkulletProvider mode="dark" theme={SKULLET_THEME}>
-        <AppContent />
+        <AppContent detailed={isDetailed} />
       </SkulletProvider>
     </MotionConfig>
   );
