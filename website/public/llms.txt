@@ -8,6 +8,9 @@ Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome
 
 - [Home](https://turing.micr.dev/): Product overview, interactive feed and toolbar demos, badge customization, and requirements.
 - [DetectRL Benchmarks](https://turing.micr.dev/benchmarks/): Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL splits.
+- [Pricing](https://turing.micr.dev/pricing/): Free ($0 forever) and open source (AGPL-3.0 code, CC BY-NC-SA 4.0 weights), with no account or word limits.
+- [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including DetectRL scores and where each tool fits best.
+- [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs a 4B INT4 AI text detector locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
 - [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, and one-time Hugging Face model download.
 - [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
 

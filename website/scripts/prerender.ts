@@ -12,11 +12,17 @@ Bun.plugin({
 
 const { App } = await import("../src/App.tsx");
 const { PrivacyPage } = await import("../src/components/PrivacyPage.tsx");
+const { PricingPage } = await import("../src/components/PricingPage.tsx");
+const { VsPangramPage } = await import("../src/components/VsPangramPage.tsx");
+const { WebGpuGuidePage } = await import("../src/components/WebGpuGuidePage.tsx");
 
 const pages: Array<{ file: string; html: string }> = [
   { file: "dist/index.html", html: renderToString(createElement(App, { detailed: false })) },
   { file: "dist/benchmarks/index.html", html: renderToString(createElement(App, { detailed: true })) },
   { file: "dist/privacy/index.html", html: renderToString(createElement(PrivacyPage)) },
+  { file: "dist/pricing/index.html", html: renderToString(createElement(PricingPage)) },
+  { file: "dist/vs/pangram/index.html", html: renderToString(createElement(VsPangramPage)) },
+  { file: "dist/webgpu/index.html", html: renderToString(createElement(WebGpuGuidePage)) },
 ];
 
 for (const { file, html } of pages) {

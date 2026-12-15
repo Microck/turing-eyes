@@ -227,6 +227,9 @@ export function PrivacyPage() {
             </div>
             <div className="footer-right">
               <a href="/benchmarks/">Benchmarks</a>
+              <a href="/vs/pangram/">vs Pangram</a>
+              <a href="/webgpu/">WebGPU</a>
+              <a href="/pricing/">Pricing</a>
               <a href="/">Home</a>
               <a href={SITE_LINKS.chrome} target="_blank" rel="noopener noreferrer">
                 Chrome

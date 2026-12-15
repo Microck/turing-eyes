@@ -427,6 +427,9 @@ function AppContent({ detailed }: { detailed: boolean }) {
               GitHub
             </a>
             <a href="/benchmarks/" aria-current={detailed ? "page" : undefined}>Benchmarks</a>
+            <a href="/vs/pangram/">vs Pangram</a>
+            <a href="/webgpu/">WebGPU</a>
+            <a href="/pricing/">Pricing</a>
             <a href="/privacy/">Privacy</a>
           </div>
         </div>
