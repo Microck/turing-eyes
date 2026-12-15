@@ -4,16 +4,28 @@
     <img src="website/public/brand/turing-eyes-mark-dark.svg" width="136" alt="turing eyes">
   </picture>
   <h1>turing eyes</h1>
+  <p>turing eyes checks posts and comments for signs of ai writing in your browser.</p>
   <p>
-    <a href="https://turing.micr.dev"><img src="https://img.shields.io/badge/website-turing.micr.dev-303238" alt="website"></a>
-    <a href="https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj"><img src="https://img.shields.io/chrome-web-store/v/npokhclheibgaabmcbcgpiaaibbhodpj?label=chrome" alt="chrome web store"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/code-agpl--3.0--only-303238" alt="agpl-3.0-only"></a>
+    <a href="https://github.com/Microck/turing-eyes/actions/workflows/extension.yml">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=dark">
+        <img src="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=light" alt="extension CI">
+      </picture>
+    </a>
+    <a href="LICENSE">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark">
+        <img src="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="AGPL-3.0-only license">
+      </picture>
+    </a>
+  </p>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj"><img src="docs/assets/chrome.svg" alt="Install for Google Chrome"></a>
+    <a href="#firefox"><img src="docs/assets/firefox.svg" alt="Temporary Firefox setup"></a>
   </p>
 </div>
 
-turing eyes checks visible posts and comments for signs of ai writing in your desktop browser. you choose which of the 11 supported sites to scan.
-
-click a badge to see the **Human**, **Assisted** and **AI** scores. these estimates describe the text, never the author. testing focused on english, and accuracy varies by language. never use a result as the only evidence against someone.
+you choose which of the 11 supported sites to scan. click a badge to see the **Human**, **Assisted** and **AI** scores. these estimates describe the text, never the author. testing focused on english, and accuracy varies by language. never use a result as the only evidence against someone.
 
 ## get started
 
@@ -29,11 +41,13 @@ on other pages that allow extensions, enable **Right-click to check selected tex
 
 ## firefox
 
-run `python3 package-extension.py` from the repository root. in `dist/`, extract the zip ending in `-firefox.zip`. open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select the extracted `manifest.json`. firefox removes it on exit.
+download the zip ending in `-firefox.zip` from the [latest release](https://github.com/Microck/turing-eyes/releases/latest) and extract it. open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select the extracted `manifest.json`. firefox removes it on exit.
+
+to build the zip yourself, run `python3 package-extension.py` from the repository root. both browser packages appear in `dist/`.
 
 ## links and licenses
 
-[privacy policy](PRIVACY.md) · [benchmarks](https://turing.micr.dev/benchmarks/) · [report an issue](https://github.com/Microck/turing-eyes/issues/new)
+[website](https://turing.micr.dev) · [privacy policy](PRIVACY.md) · [benchmarks](https://turing.micr.dev/benchmarks/) · [report an issue](https://github.com/Microck/turing-eyes/issues/new)
 
 leave private text and account details out of public reports.
 
