@@ -25,7 +25,7 @@ your browser runs [mesmer ai detector 4b int4](https://huggingface.co/Microck/tu
 
 ## if a badge is missing
 
-check that **Scan posts** and the site switch are on. refresh the page, expand the post and wait for the model to load. posts need at least 50 words.
+check that **Scan posts** and the site switch are on. refresh the page, expand the post and wait for the model to load. posts need at least 50 words. on X, badges stay visible behind transparent menu backdrops. Turing Eyes scans the full text of collapsed X posts when X has loaded it. otherwise it waits for expansion.
 
 on other pages that allow extensions, enable **Right-click to check selected text** in settings. select at least 50 words, right-click and choose **Check selection with Turing Eyes**.
 

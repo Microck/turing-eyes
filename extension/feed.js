@@ -65,12 +65,11 @@ function placement({ anchor, node, width }) {
   const line = (anchor ? lines[0] : lines.at(-1)) ?? box
   const y = (line.top + line.bottom) / 2
   if (y < 8 || y > innerHeight - 8) return
-  const front = document.elementFromPoint(
-    line.left + Math.min(5, line.width / 2),
-    y,
-  )
-  if (front && !target.contains(front) && !front.contains(target)) return
   const alignRight = site.id === "x" && !!anchor && !!node
+  if (!alignRight) {
+    const front = document.elementFromPoint(line.left + Math.min(5, line.width / 2), y)
+    if (front && !target.contains(front) && !front.contains(target)) return
+  }
   let row = alignRight
     ? node.closest('[role="link"], article')
     : target.closest(containerSelector) ?? target
@@ -126,9 +125,24 @@ function placement({ anchor, node, width }) {
       right = end
       gap = end - start
     }
-    if (gap >= width) return { x: right - width, y }
-    if (gap >= 18) return { x: right - 18, y, compact: true }
-    return
+    const compact = gap < width
+    if (compact && gap < 18) return
+    const x = right - (compact ? 18 : width)
+    // Test the badge location, since a menu may cover only the author.
+    const front = document.elementsFromPoint((x + right) / 2, y)
+      .find((el) => el.localName !== "feed-lens-result")
+    if (front && !row.contains(front) && !front.contains(row)) {
+      // X puts a transparent click target across the viewport behind menus.
+      const rect = front.getBoundingClientRect()
+      const style = getComputedStyle(front)
+      if (
+        rect.width < document.body.clientWidth ||
+        rect.height < innerHeight ||
+        style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+        style.backgroundImage !== "none"
+      ) return
+    }
+    return { x, y, compact }
   }
   let x = line.right + 6
   let compact
@@ -267,6 +281,9 @@ function visibleText(node, card) {
       el.scrollHeight > height + 1 &&
       ["hidden", "clip"].includes(getComputedStyle(el).overflowY)
     ) {
+      // A line clamp on X leaves the complete text in the DOM.
+      if (el === node && site.id === "x" && getComputedStyle(el).webkitLineClamp !== "none")
+        continue
       if (el === node) return ""
       // A card can crop media below a fully visible post.
       const top = el.getBoundingClientRect().top + el.clientTop

@@ -33,22 +33,47 @@ function githubText(node) {
   return copy.textContent.trim()
 }
 
+const xPostSelector = 'article [data-testid="tweetText"], article div[dir="auto"][lang]'
+
 const feedLensSites = [
   {
     id: "x",
     label: "X",
     hosts: ["x.com"],
     skipPath: /^\/(messages|i\/chat)(?:\/|$)/,
-    postSelector:
-      'article [data-testid="tweetText"], article div[dir="auto"][lang]',
+    postSelector: xPostSelector,
     containerSelector: "article",
+    extractText(node) {
+      let fullText
+      function receive(event) {
+        if (typeof event.detail === "string") fullText = event.detail
+      }
+      node.addEventListener("turing-eyes:post", receive)
+      node.dispatchEvent(new Event("turing-eyes:read"))
+      node.removeEventListener("turing-eyes:post", receive)
+      if (fullText) return fullText.trim()
+
+      if (node.querySelector(":scope > button[lang]")) return ""
+      const post = node.closest('[role="link"], article')
+      for (const more of post.querySelectorAll('[data-testid="tweet-text-show-more-link"]')) {
+        if (!more.getClientRects().length) continue
+        // A link wrapping only the expansion control is not a quoted post.
+        let owner = more.closest('[role="link"], article')
+        while (owner !== post) {
+          const text = owner.querySelector(xPostSelector)
+          if (text && !text.contains(more)) break
+          owner = owner.parentElement.closest('[role="link"], article')
+        }
+        if (owner === post) return ""
+      }
+      return node.innerText.trim()
+    },
     eligible(card, node) {
       if (card.matches('[data-testid="notification"]')) return false
-      if (node.parentElement.querySelector(':scope > [data-testid="tweet-text-show-more-link"]'))
-        return false
       if (/^\/notifications(?:\/|$)/.test(location.pathname))
         return card.matches('[data-testid="tweet"]') && node.matches('[data-testid="tweetText"]')
       return node.matches('[data-testid="tweetText"]') ||
+        !!node.closest('[data-href*="/status/"]') ||
         !!card.querySelector('a[href*="/status/"]')
     },
     byline(card, node) {
