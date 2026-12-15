@@ -6,22 +6,12 @@
   <h1>turing eyes</h1>
   <p>turing eyes checks posts and comments for signs of ai writing in your browser.</p>
   <p>
-    <a href="https://github.com/Microck/turing-eyes/actions/workflows/extension.yml">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=dark">
-        <img src="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=light" alt="extension CI">
-      </picture>
-    </a>
-    <a href="LICENSE">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark">
-        <img src="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="AGPL-3.0-only license">
-      </picture>
-    </a>
+    <a href="https://github.com/Microck/turing-eyes/actions/workflows/extension.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=dark"><img src="https://shieldcn.dev/github/ci/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;workflow=extension.yml&amp;branch=main&amp;mode=light" alt="extension CI"></picture></a>
+    <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/license/Microck/turing-eyes.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="AGPL-3.0-only license"></picture></a>
   </p>
   <p>
-    <a href="https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj"><img src="docs/assets/chrome.svg" alt="Install for Google Chrome"></a>
-    <a href="#firefox"><img src="docs/assets/firefox.svg" alt="Temporary Firefox setup"></a>
+    <a href="https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/chrome-dark.svg"><img src="docs/assets/chrome.svg" alt="Install for Google Chrome"></picture></a>
+    <a href="#firefox"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/firefox-dark.svg"><img src="docs/assets/firefox.svg" alt="Temporary Firefox setup"></picture></a>
   </p>
 </div>
 
