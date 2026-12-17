@@ -62,6 +62,10 @@ export async function getModelStatus() {
 }
 
 export async function downloadAllWeights(onProgress, { signal } = {}) {
+  // The 2.9 GB cache is "best-effort" storage by default, so the browser evicts
+  // it whole when disk space runs low. The unlimitedStorage permission exempts
+  // it from quota eviction; persist() asks for durable storage as well.
+  await navigator.storage.persist()
   const manifest = await getManifest({ signal })
   const cache = await caches.open(CACHE_NAME)
   const keys = new Set((await cache.keys()).map((r) => r.url))

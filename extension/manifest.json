@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Turing Eyes",
   "description": "Detect signs of AI writing in your feed or selected text. Everything runs locally in your browser.",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "incognito": "not_allowed",
   "icons": {
     "16": "icons/icon-16.png",
@@ -15,7 +15,8 @@
     "offscreen",
     "contextMenus",
     "activeTab",
-    "scripting"
+    "scripting",
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://huggingface.co/*",
