@@ -109,10 +109,11 @@ Comparison of five AI writing detectors on 32,204 labeled examples across 16 Det
 - **Scores are not proof of authorship:** Percentages report model scores rather than the share of a post written by AI. No detector can prove who wrote a text, so never use a result as the only evidence against anyone.
 - **English-focused evaluation:** Testing focused on English posts, so reliability varies on other languages, very short passages, and text heavily edited by hand.
 
-## Privacy Policy Summary (Updated December 14, 2026)
+## Privacy Policy Summary (Updated December 17, 2026)
 
 - **0 bytes** of post text, comments, selected text, or scan results are sent off your device. No ads, analytics, or tracking.
 - **100 recent inputs in RAM:** Kept in memory only to avoid repeating scans; cleared when scanning is turned off or after 15 minutes without a request. Post text is never written to disk.
 - **480 local scan records:** Browser storage keeps preferences and up to 480 recent scan records containing only timestamps, scores, and verdicts (no text, page addresses, or author names).
 - **Model downloads:** Fetching the ~2.9 GB model files from Hugging Face omits account cookies and scanned text. Clear the cached model anytime via Settings -> Clear cached model.
 - **Compliance:** Complies with the Limited Use restrictions in the Chrome Web Store User Data Policy.
+- **Heimdall Eyes (optional paid video plan, launching soon):** Sends only the YouTube video ID and your license key to the API. Transcripts and results are stored per video, not per person. Polar handles payment and never shares card details.

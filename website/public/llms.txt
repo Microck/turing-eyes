@@ -8,15 +8,15 @@ Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome
 
 - [Home](https://turing.micr.dev/): Product overview, interactive feed and toolbar demos, badge customization, and requirements.
 - [DetectRL Benchmarks](https://turing.micr.dev/benchmarks/): Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL splits.
-- [Pricing](https://turing.micr.dev/pricing/): Free ($0 forever) and open source (AGPL-3.0 code, CC BY-NC-SA 4.0 weights), with no account or word limits.
+- [Pricing](https://turing.micr.dev/pricing/): The extension is free and open source (AGPL-3.0 code, CC BY-NC-SA 4.0 weights) with no account or word limits. Heimdall Eyes, launching soon, adds server-side AI checks for YouTube videos at $8 or €8 a month with a 7-day free trial.
 - [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including DetectRL scores and where each tool fits best.
 - [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs a 4B INT4 AI text detector locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
-- [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, and one-time Hugging Face model download.
+- [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, one-time Hugging Face model download, and what the optional Heimdall Eyes video plan sends to the server.
 - [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
 
 ## Key Facts
 
-- **Price:** Free and open source (AGPL-3.0 code; upstream model weights CC BY-NC-SA 4.0).
+- **Price:** Free and open source (AGPL-3.0 code; upstream model weights CC BY-NC-SA 4.0). Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
 - **Version:** 0.2.7.
 - **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
 - **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora, plus any page via right-click selection.

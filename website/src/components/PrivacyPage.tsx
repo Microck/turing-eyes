@@ -74,12 +74,14 @@ export function PrivacyPage() {
               </a>
 
               <h1 className="privacy-title">Turing Eyes privacy policy</h1>
-              <p className="privacy-updated">Updated December 14, 2026</p>
+              <p className="privacy-updated">Updated December 17, 2026</p>
 
               <p className="privacy-lead">
                 Turing Eyes checks text for signs of AI writing on your device. It does
                 not send posts, comments, selected text, or scan results to a server. It
-                has no ads, analytics, or tracking.
+                has no ads, analytics, or tracking. The only exception is Heimdall Eyes,
+                the optional paid video plan, which sends the YouTube videos you choose
+                to our servers as described below.
               </p>
 
               <dl className="privacy-facts" aria-label="Privacy summary">
@@ -177,6 +179,41 @@ export function PrivacyPage() {
                 </article>
 
                 <article className="privacy-block">
+                  <h2>Heimdall Eyes video checks</h2>
+                  <p>
+                    Heimdall Eyes is an optional paid plan that is launching soon. When you
+                    check a video with it, the extension sends the YouTube video ID and your
+                    license key to our API. It never sends post text, your browsing history,
+                    or anything else from the page.
+                  </p>
+                  <p>
+                    Our servers fetch the video&apos;s audio through a conversion service,
+                    transcribe it, and score the transcript on a GPU. We store the transcript
+                    and the result under the video ID so that the next person who checks the
+                    same video gets the answer straight away. These records describe public
+                    videos and are not linked to you. For each subscription we also store how
+                    many new videos it has checked in the current billing period, so the
+                    monthly limit can be applied. To check a license key, we keep a hash of
+                    it alongside its subscription ID for up to 24 hours. Your IP address is
+                    used to slow down repeated failed attempts, and we do not store it.
+                  </p>
+                  <p>
+                    The service runs on Cloudflare, Neon, and Modal, and SaveNow converts the
+                    audio.{" "}
+                    <a
+                      href="https://polar.sh/legal/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Polar
+                      <ExternalArrowIcon size={11} />
+                    </a>{" "}
+                    handles checkout, payment details, and the email address you buy with, and
+                    issues your license key. We never see your card details.
+                  </p>
+                </article>
+
+                <article className="privacy-block">
                   <h2>How data is used</h2>
                   <p>
                     Turing Eyes uses browser data only to provide the scanning, badge, and
@@ -198,9 +235,10 @@ export function PrivacyPage() {
                 <article className="privacy-block">
                   <h2>Contact</h2>
                   <p>
-                    For privacy questions, use the developer contact on the Turing Eyes
-                    store listing. Please leave private text and account details out of
-                    reports. For general technical bugs,{" "}
+                    For privacy or billing questions, write to{" "}
+                    <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a>. Please
+                    leave private text and account details out of reports. For general
+                    technical bugs,{" "}
                     <a
                       href="https://github.com/Microck/turing-eyes/issues/new"
                       target="_blank"

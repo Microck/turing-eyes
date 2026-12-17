@@ -73,31 +73,32 @@ export function PricingPage() {
               <span>Back to Turing Eyes</span>
             </a>
 
-            <h1 className="privacy-title">Turing Eyes pricing: free and open source</h1>
-            <p className="privacy-updated">Updated December 15, 2026</p>
+            <h1 className="privacy-title">Turing Eyes pricing: free extension, paid video checks</h1>
+            <p className="privacy-updated">Updated December 17, 2026</p>
 
             <p className="privacy-lead">
-              Turing Eyes costs $0 forever. There is no subscription, no account, no API key,
-              and no daily scan or word limit because the detector runs locally on your GPU
-              over WebGPU.
+              Checking posts for AI writing costs nothing and always will, because the detector
+              runs locally on your GPU. Heimdall Eyes is an optional plan that checks the speech
+              in YouTube videos on our servers for $8 or €8 a month, and it starts with a 7-day
+              free trial.
             </p>
 
             <dl className="privacy-facts" aria-label="Pricing summary">
               <div className="privacy-fact-card">
                 <dt>$0 / forever</dt>
-                <dd>No monthly plan, credit packs, or paid tiers</dd>
+                <dd>Unlimited local checks of posts, with no account or sign-up</dd>
               </div>
               <div className="privacy-fact-card">
-                <dt>Unlimited</dt>
-                <dd>No daily scan caps or monthly word limits on 50+ word posts</dd>
+                <dt>$8 or €8 / month</dt>
+                <dd>Heimdall Eyes video checks, with VAT included</dd>
               </div>
               <div className="privacy-fact-card">
-                <dt>0 accounts</dt>
-                <dd>No sign-up, login, or tracking required to install and scan</dd>
+                <dt>7-day trial</dt>
+                <dd>Free for 7 days or 40 videos, whichever comes first</dd>
               </div>
               <div className="privacy-fact-card">
-                <dt>2.93 GB once</dt>
-                <dd>Cached in browser storage for local WebGPU inference</dd>
+                <dt>200 videos</dt>
+                <dd>New videos checked each month on Heimdall Eyes</dd>
               </div>
             </dl>
           </div>
@@ -111,7 +112,7 @@ export function PricingPage() {
               <article className="privacy-block">
                 <h2>What is included for free</h2>
                 <p>
-                  Every feature in Turing Eyes is included at $0: automatic feed badges on eleven
+                  Every feature of the extension itself is included at $0: automatic feed badges on eleven
                   supported sites (X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack,
                   GitHub, Medium, YouTube, and Quora), right-click selection checks on any page,
                   tri-class Human / Assisted / AI breakdowns, customizable CRT and Classic badges,
@@ -120,12 +121,45 @@ export function PricingPage() {
               </article>
 
               <article className="privacy-block">
-                <h2>Why there is no subscription</h2>
+                <h2>Why post checks stay free</h2>
                 <p>
                   Cloud AI detectors charge monthly fees or per-word credits because they run
                   inference on remote servers for every post you scan. Turing Eyes downloads its
                   quantized 4B-parameter INT4 model once from Hugging Face and runs all inference
                   on your own desktop GPU over WebGPU, so there is no per-scan server cost.
+                </p>
+              </article>
+
+              <article className="privacy-block">
+                <h2>Heimdall Eyes video checks</h2>
+                <p>
+                  Heimdall Eyes is launching soon. It checks whether the speech in a YouTube video
+                  sounds human, written by AI, or edited by AI. A video is too large to analyse in
+                  your browser, so our servers transcribe its audio and score the transcript on a
+                  GPU, which is why this part is a paid plan.
+                </p>
+                <p>
+                  The plan costs $8 a month, or €8 a month in the EU, with VAT included. Each
+                  month covers 200 new videos. A video that anyone has already checked returns the
+                  stored result instantly and does not count, and a check that fails is not
+                  counted either.
+                </p>
+                <p>
+                  Every subscription starts with a free trial that lasts 7 days or 40 videos,
+                  whichever comes first. You add a card when you start the trial, and the first
+                  charge happens when the 7 days end. If you reach 40 videos sooner, checks pause
+                  until the trial ends, and you can start paying early to unlock the full 200.
+                  Each person gets one trial.
+                </p>
+                <p>
+                  <a href="https://polar.sh" target="_blank" rel="noopener noreferrer">
+                    Polar
+                    <ExternalArrowIcon size={11} />
+                  </a>{" "}
+                  is the merchant of record, so it handles checkout, tax, invoices, and your
+                  license key, and you can cancel at any time from Polar&apos;s customer portal.
+                  For billing questions, write to{" "}
+                  <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a>.
                 </p>
               </article>
 
@@ -151,7 +185,8 @@ export function PricingPage() {
                     <ExternalArrowIcon size={11} />
                   </a>{" "}
                   are derived from Mesmertech&apos;s Mesmer AI Detector 4B under{" "}
-                  <strong>CC BY-NC-SA 4.0</strong> (non-commercial use only). If you need a
+                  <strong>CC BY-NC-SA 4.0</strong> (non-commercial use only), and they run only
+                  on your device. If you need a
                   commercial SLA, enterprise API, or institutional plagiarism workflow, a paid
                   cloud detector such as Pangram or GPTZero is a better fit. See{" "}
                   <a href="/vs/pangram/">Turing Eyes vs Pangram and GPTZero</a>.
