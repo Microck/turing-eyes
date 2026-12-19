@@ -168,7 +168,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
                   className="btn-secondary"
                 >
                   <FirefoxIcon size={16} />
-                  <span>Firefox setup</span>
+                  <span>Add to Firefox</span>
                 </a>
               </motion.div>
 
@@ -372,7 +372,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
                     className="btn-secondary btn-primary--full"
                   >
                     <FirefoxIcon size={16} />
-                    <span>Firefox setup</span>
+                    <span>Add to Firefox</span>
                   </a>
                   <a
                     href={SITE_LINKS.github}

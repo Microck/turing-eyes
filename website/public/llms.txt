@@ -27,6 +27,6 @@ Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome
 ## Links
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj)
-- [Firefox Setup](https://github.com/Microck/turing-eyes#firefox)
+- [Firefox Add-ons](https://addons.mozilla.org/addon/turing-eyes/)
 - [GitHub Repository](https://github.com/Microck/turing-eyes)
 - [Model Card on Hugging Face](https://huggingface.co/Microck/turing-eyes-int4)

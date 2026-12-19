@@ -11,7 +11,7 @@
   </p>
   <p>
     <a href="https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/chrome-dark.svg"><img src="docs/assets/chrome.svg" alt="Install for Google Chrome"></picture></a>
-    <a href="#firefox"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/firefox-dark.svg"><img src="docs/assets/firefox.svg" alt="Temporary Firefox setup"></picture></a>
+    <a href="https://addons.mozilla.org/addon/turing-eyes/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/firefox-dark.svg"><img src="docs/assets/firefox.svg" alt="Install for Firefox"></picture></a>
   </p>
 </div>
 
@@ -19,7 +19,7 @@ you choose which of the 11 supported sites to scan. click a badge to see the **H
 
 ## get started
 
-[install from the chrome web store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj) in a browser with webgpu and hardware acceleration enabled. open the extension, choose **Download & start scanning (2.9 GB)** and keep the popup open until the download finishes.
+install from the [chrome web store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj) or [firefox add-ons](https://addons.mozilla.org/addon/turing-eyes/) in a browser with webgpu and hardware acceleration enabled. open the extension, choose **Download & start scanning (2.9 GB)** and keep the popup open until the download finishes.
 
 your browser runs [mesmer ai detector 4b int4](https://huggingface.co/Microck/turing-eyes-int4) locally. posts, selected text and results stay on your device. choose **Clear cached model** in settings to free up space and stop scanning.
 
@@ -29,9 +29,7 @@ check that **Scan posts** and the site switch are on. refresh the page, expand t
 
 on other pages that allow extensions, enable **Right-click to check selected text** in settings. select at least 50 words, right-click and choose **Check selection with Turing Eyes**.
 
-## firefox
-
-download the zip ending in `-firefox.zip` from the [latest release](https://github.com/Microck/turing-eyes/releases/latest) and extract it. open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select the extracted `manifest.json`. firefox removes it on exit.
+## build from source
 
 to build the zip yourself, run `python3 package-extension.py` from the repository root. both browser packages appear in `dist/`.
 

@@ -4,7 +4,7 @@ Last updated: 2026-12-15
 Canonical URL: https://turing.micr.dev/
 Repository: https://github.com/Microck/turing-eyes
 Chrome Web Store: https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj
-Firefox Setup: https://github.com/Microck/turing-eyes#firefox
+Firefox Add-ons: https://addons.mozilla.org/addon/turing-eyes/
 Model Card: https://huggingface.co/Microck/turing-eyes-int4
 
 ## Overview

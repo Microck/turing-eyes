@@ -20,7 +20,7 @@ export type PlatformId =
  */
 export const SITE_LINKS = {
   chrome: "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
-  firefox: "https://github.com/Microck/turing-eyes#firefox",
+  firefox: "https://addons.mozilla.org/addon/turing-eyes/",
   github: "https://github.com/Microck/turing-eyes",
 } as const;
 

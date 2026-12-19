@@ -13,4 +13,4 @@ bun run preview
 
 ## Store links
 
-Chrome Web Store, Firefox Add-ons, and GitHub links live in `src/data/content.ts` (`SITE_LINKS`). Firefox links to the source installation instructions until a public listing is available.
+Chrome Web Store, Firefox Add-ons, and GitHub links live in `src/data/content.ts` (`SITE_LINKS`).
