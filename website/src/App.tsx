@@ -147,8 +147,9 @@ function AppContent({ detailed }: { detailed: boolean }) {
                 Spot AI writing as you scroll.
               </motion.h1>
               <motion.p className="hero-lead" {...heroEnter(1)}>
-                Turing Eyes runs a local model in your browser to label posts on eleven
-                social and reading sites without sending any text off your device.
+                Turing Eyes is a free, open-source browser extension that detects AI
+                writing on eleven social and reading sites. The model runs on your
+                device, so no text leaves it.
               </motion.p>
 
               <motion.div className="hero-actions" {...heroEnter(2)}>
@@ -232,7 +233,8 @@ function AppContent({ detailed }: { detailed: boolean }) {
             <div className="platforms-head">
               <h2 className="section-title">Eleven supported sites</h2>
               <p className="section-copy">
-                Turing Eyes checks posts of 50 words or more on each site below.
+                Turing Eyes checks posts of 50 words or more on each site below. On
+                YouTube, it checks comments.
               </p>
             </div>
 
@@ -261,8 +263,8 @@ function AppContent({ detailed }: { detailed: boolean }) {
                   <dd>Minimum post length scored in feeds</dd>
                 </div>
                 <div className="spec-row">
-                  <dt>Post only</dt>
-                  <dd>Scores attach to individual posts, never to people or profiles</dd>
+                  <dt>Text only</dt>
+                  <dd>Scores describe the writing, never the author. Supported profile pages show a summary of the posts scanned</dd>
                 </div>
                 <div className="spec-row">
                   <dt>2.93 GB</dt>
@@ -291,8 +293,8 @@ function AppContent({ detailed }: { detailed: boolean }) {
               </h2>
               <p className="section-copy">
                 Switch between CRT and Classic badges, pick a dithered, solid, or
-                borderless outline, or highlight 50 or more words on any page and score
-                the passage from the right-click menu.
+                borderless outline. Turn on right-click checks in settings to score 50 or
+                more highlighted words on other pages.
               </p>
             </div>
 

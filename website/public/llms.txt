@@ -17,9 +17,9 @@ Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome
 ## Key Facts
 
 - **Price:** Free and open source (AGPL-3.0 code; upstream model weights CC BY-NC-SA 4.0). Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
-- **Version:** 0.2.7.
+- **Version:** 0.2.8.
 - **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
-- **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora, plus any page via right-click selection.
+- **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora, plus other pages through the optional right-click check.
 - **Minimum length:** 50 words per post or selection.
 - **Local model:** 2.93 GB one-time download from Hugging Face cached in browser storage. Zero post text or scan results leave your device.
 - **DetectRL overall (32,204 examples):** 98.16% AUROC, 93.64% recall at <=5% false positive rate.
