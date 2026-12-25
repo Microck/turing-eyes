@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Turing Eyes | Local AI writing checks in your browser</title>
+    <title>Turing Eyes | AI writing detector for Chrome and Firefox</title>
     <meta
       name="description"
-      content="Spot AI writing as you scroll across eleven feeds. Turing Eyes runs a local WebGPU model in your browser so no text leaves your device."
+      content="Free, open-source browser extension that labels AI writing on X, LinkedIn, Reddit and eight more sites. It runs on your own device, so no text leaves it."
     />
     <link rel="canonical" href="https://turing.micr.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Turing Eyes" />
-    <meta property="og:title" content="Turing Eyes | Local AI writing checks in your browser" />
-    <meta property="og:description" content="Spot AI writing as you scroll across eleven feeds. Turing Eyes runs a local WebGPU model in your browser so no text leaves your device." />
+    <meta property="og:title" content="Turing Eyes | AI writing detector for Chrome and Firefox" />
+    <meta property="og:description" content="Free, open-source browser extension that labels AI writing on X, LinkedIn, Reddit and eight more sites. It runs on your own device, so no text leaves it." />
     <meta property="og:url" content="https://turing.micr.dev/" />
     <meta property="og:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Turing Eyes · Local AI writing checks" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Turing Eyes | Local AI writing checks in your browser" />
-    <meta name="twitter:description" content="Spot AI writing as you scroll across eleven feeds. Turing Eyes runs a local WebGPU model in your browser so no text leaves your device." />
+    <meta name="twitter:title" content="Turing Eyes | AI writing detector for Chrome and Firefox" />
+    <meta name="twitter:description" content="Free, open-source browser extension that labels AI writing on X, LinkedIn, Reddit and eight more sites. It runs on your own device, so no text leaves it." />
     <meta name="twitter:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=3" />
     <meta name="twitter:image:alt" content="Turing Eyes · Local AI writing checks" />
     <meta name="theme-color" content="#131417" />
@@ -45,7 +45,7 @@
             "name": "Turing Eyes",
             "applicationCategory": "BrowserApplication",
             "operatingSystem": "Chrome, Chromium, Firefox",
-            "softwareVersion": "0.2.7",
+            "softwareVersion": "0.2.8",
             "url": "https://turing.micr.dev/",
             "downloadUrl": [
               "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
@@ -72,48 +72,10 @@
             "description": "Free open-source browser extension that runs a local INT4 WebGPU model to label AI, AI-assisted, and human writing on eleven feeds and any selected text with zero cloud calls.",
             "featureList": [
               "100% local WebGPU inference with no external API calls",
-              "Automatic feed badges on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora",
-              "Right-click selection checking on any web page for passages of 50 words or more",
+              "Automatic feed badges on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora",
+              "Optional right-click checks for selected passages of 50 words or more on other web pages",
               "Customizable CRT and Classic badges with dithered, solid, or borderless outlines",
               "Custom AI cutoff slider and 24-hour local scan reading history"
-            ]
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://turing.micr.dev/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Does Turing Eyes send posts or selected text to a server?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Turing Eyes runs its INT4 WebGPU model locally in your browser. Zero bytes of post text, comments, selected text, or scan results leave your device, and there are no ads, analytics, or tracking."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Why does Turing Eyes download 2.93 GB on first run?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Before scanning starts, Turing Eyes downloads its 2.93 GB local model once from Hugging Face into browser storage so inference runs locally over WebGPU. You can remove the cached model anytime from Settings."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which sites and browsers does Turing Eyes support?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Turing Eyes runs in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube, and Quora, plus any highlighted passage via the right-click menu."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Are Turing Eyes scores proof of authorship?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Percentages report model scores rather than the share of a post written by AI. Testing focused on English posts, and no detector can prove who wrote a text, so a score should never be used as the only evidence against anyone."
-                }
-              }
             ]
           }
         ]

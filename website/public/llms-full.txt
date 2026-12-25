@@ -1,6 +1,6 @@
 # Turing Eyes - Full Documentation
 
-Last updated: 2026-12-15
+Last updated: 2026-12-25
 Canonical URL: https://turing.micr.dev/
 Repository: https://github.com/Microck/turing-eyes
 Chrome Web Store: https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj
@@ -9,14 +9,14 @@ Model Card: https://huggingface.co/Microck/turing-eyes-int4
 
 ## Overview
 
-Turing Eyes is a free, open-source browser extension (v0.2.7) that runs a local INT4 WebGPU model in your browser to label posts on eleven social and reading sites without sending any text off your device.
+Turing Eyes is a free, open-source browser extension (v0.2.8) that runs a local INT4 WebGPU model in your browser to label posts on eleven social and reading sites without sending any text off your device.
 
 Every scored post of 50 words or more receives one of three badges:
 - **AI**: High AI writing score.
 - **Assisted**: Mixed human and AI signals.
 - **Human**: Low AI score on this post.
 
-Clicking any badge opens a tri-class score breakdown. Scores attach to individual posts, never to people or profiles.
+Clicking any badge opens a tri-class score breakdown. Scores describe the writing, never the author. Supported profile pages show a summary of the posts scanned.
 
 ## Supported Sites (11)
 
@@ -30,10 +30,10 @@ Automatic scanning works on posts of 50 words or more across:
 7. Substack
 8. GitHub
 9. Medium
-10. YouTube
+10. YouTube (comments)
 11. Quora
 
-You can also highlight 50 or more words on any web page and score the passage from the right-click menu.
+You can also turn on right-click checks in settings, then highlight 50 or more words on another page and score the passage.
 
 ## Controls and Customization
 
