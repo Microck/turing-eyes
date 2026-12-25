@@ -49,7 +49,7 @@ export function Benchmarks({ detailed = false }: { detailed?: boolean }) {
             </td>)}
           </tr>)}</tbody>
       </table>
-      <p className="bench-note">AUROC measures how often AI writing scores higher than human writing. Each detector’s recall threshold was set on the examples shown.</p>
+      <p className="bench-note">AUROC measures how often AI writing scores higher than human writing. Each detector’s recall threshold was set on the examples shown. The Open Pangram rows test its public checkpoints, not its commercial product. <a href="/vs/pangram/" className="inline-doc-link">Compare Turing Eyes with Pangram and GPTZero</a>.</p>
       {detailed && <>
         <BayerDivider />
         <div className="bench-method">

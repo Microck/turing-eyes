@@ -3311,7 +3311,10 @@ a {
 @media (min-width: 761px) and (max-width: 1040px) {
   .site-nav { gap: 10px; }
   .site-nav a { font-size: 13px; }
-  .site-nav a[href$="#badges"], .site-nav a[href$="#toolbar"] { display: none; }
+}
+/* All six links do not fit here. The footer still has Privacy, and Platforms is a homepage section. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .site-nav a[href$="#platforms"], .site-nav a[href="/privacy/"] { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .privacy-title { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }

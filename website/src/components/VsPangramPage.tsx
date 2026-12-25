@@ -28,6 +28,7 @@ export function VsPangramPage() {
             <a href="/vs/pangram/" aria-current="page" className="is-current">
               vs Pangram
             </a>
+            <a href="/webgpu/">WebGPU</a>
             <a href="/pricing/">Pricing</a>
             <a href="/privacy/">Privacy</a>
           </nav>
@@ -212,7 +213,9 @@ export function VsPangramPage() {
                   Pick <strong>Turing Eyes</strong> if you read X, Reddit, LinkedIn, Bluesky,
                   Hacker News, Substack, or GitHub every day, want automatic in-feed badges without
                   sending everything you read to a third-party server, want unlimited free scans
-                  with no account, and have a desktop browser with WebGPU enabled. Inspect the{" "}
+                  with no account, and have a desktop browser with WebGPU enabled. Read{" "}
+                  <a href="/webgpu/">how the model runs in your browser</a>, see{" "}
+                  <a href="/pricing/">what the free extension includes</a>, or inspect the{" "}
                   <a
                     href={SITE_LINKS.github}
                     target="_blank"
