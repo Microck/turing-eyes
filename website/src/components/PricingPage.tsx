@@ -26,6 +26,7 @@ export function PricingPage() {
             <a href="/#platforms">Platforms</a>
             <a href="/benchmarks/">Benchmarks</a>
             <a href="/vs/pangram/">vs Pangram</a>
+            <a href="/webgpu/">WebGPU</a>
             <a href="/pricing/" aria-current="page" className="is-current">
               Pricing
             </a>

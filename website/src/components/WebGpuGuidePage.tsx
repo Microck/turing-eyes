@@ -26,6 +26,9 @@ export function WebGpuGuidePage() {
             <a href="/#platforms">Platforms</a>
             <a href="/benchmarks/">Benchmarks</a>
             <a href="/vs/pangram/">vs Pangram</a>
+            <a href="/webgpu/" aria-current="page" className="is-current">
+              WebGPU
+            </a>
             <a href="/pricing/">Pricing</a>
             <a href="/privacy/">Privacy</a>
           </nav>
@@ -162,7 +165,8 @@ export function WebGpuGuidePage() {
                     INT4 weights on Hugging Face
                     <ExternalArrowIcon size={11} />
                   </a>
-                  .
+                  . If you have no suitable GPU, a cloud detector may fit better: see{" "}
+                  <a href="/vs/pangram/">how Turing Eyes compares with Pangram and GPTZero</a>.
                 </p>
               </article>
             </div>

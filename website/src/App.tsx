@@ -99,9 +99,10 @@ function AppContent({ detailed }: { detailed: boolean }) {
 
           <nav className="site-nav" aria-label="Primary">
             <a href="/#platforms">Platforms</a>
-            <a href="/#toolbar">Toolbar</a>
-            <a href="/#badges">Badges</a>
             <a href="/benchmarks/" aria-current={detailed ? "page" : undefined}>Benchmarks</a>
+            <a href="/vs/pangram/">vs Pangram</a>
+            <a href="/webgpu/">WebGPU</a>
+            <a href="/pricing/">Pricing</a>
             <a href="/privacy/">Privacy</a>
           </nav>
 
@@ -321,8 +322,11 @@ function AppContent({ detailed }: { detailed: boolean }) {
                   <h3>2.93 GB local model download</h3>
                   <p>
                     Before scanning starts, Turing Eyes downloads its 2.93 GB model once
-                    into browser storage and runs inference locally over WebGPU. No post
-                    text leaves your machine. Read the{" "}
+                    into browser storage and runs inference{" "}
+                    <a href="/webgpu/" className="inline-doc-link">
+                      locally over WebGPU
+                    </a>
+                    . No post text leaves your machine. Read the{" "}
                     <a href="/privacy/" className="inline-doc-link">
                       privacy policy
                     </a>{" "}
@@ -354,7 +358,11 @@ function AppContent({ detailed }: { detailed: boolean }) {
                 <h3 className="closing-install-title">Install Turing Eyes</h3>
                 <p className="closing-install-copy">
                   Runs in desktop Chrome, Chromium browsers, and Firefox with WebGPU
-                  enabled. Source code is open on GitHub.
+                  enabled. The extension is free. See{" "}
+                  <a href="/pricing/" className="inline-doc-link">
+                    what is included
+                  </a>
+                  .
                 </p>
 
                 <div className="closing-cta-stack">
