@@ -77,22 +77,22 @@ export function WebGpuGuidePage() {
             <h1 className="privacy-title">
               Run an AI text detector locally in your browser with WebGPU
             </h1>
-            <p className="privacy-updated">Updated December 15, 2026</p>
+            <p className="privacy-updated">Updated December 30, 2026</p>
 
             <p className="privacy-lead">
               You can run a 4-billion-parameter AI writing detector completely locally inside
               desktop Chrome, Chromium, or Firefox over WebGPU without sending any text to a
-              server. Turing Eyes downloads a 2.93 GB INT4 model once into browser storage and
+              server. Turing Eyes downloads a 2.90 GB INT4 model once into browser storage and
               runs inference directly on your GPU using custom WGSL shaders.
             </p>
 
             <dl className="privacy-facts" aria-label="WebGPU runtime specs">
               <div className="privacy-fact-card">
                 <dt>4B INT4</dt>
-                <dd>Quantized Mesmer AI Detector 4B (Qwen3.5-4B backbone)</dd>
+                <dd>Turing 4B INT4 (clean-room Qwen3.5-4B-Base backbone)</dd>
               </div>
               <div className="privacy-fact-card">
-                <dt>2.93 GB</dt>
+                <dt>2.90 GB</dt>
                 <dd>98 cached files downloaded once from Hugging Face</dd>
               </div>
               <div className="privacy-fact-card">
@@ -146,7 +146,7 @@ export function WebGpuGuidePage() {
                   Transformers.js with an ONNX classifier over WebGPU. If you want an audited,
                   ready-to-use extension with feed badges across 11 sites, right-click checks on
                   any page, and published{" "}
-                  <a href="/benchmarks/">32,204-example DetectRL benchmarks</a>, install Turing
+                  <a href="/benchmarks/">benchmarks</a>, install Turing
                   Eyes directly or inspect the{" "}
                   <a
                     href={SITE_LINKS.github}
@@ -158,11 +158,11 @@ export function WebGpuGuidePage() {
                   </a>{" "}
                   and{" "}
                   <a
-                    href="https://huggingface.co/Microck/turing-eyes-int4"
+                    href="https://huggingface.co/Microck/turing-4b-int4"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    INT4 weights on Hugging Face
+                    Turing 4B INT4 weights on Hugging Face
                     <ExternalArrowIcon size={11} />
                   </a>
                   . If you have no suitable GPU, a cloud detector may fit better: see{" "}

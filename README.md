@@ -21,7 +21,7 @@ you choose which of the 11 supported sites to scan. click a badge to see the **H
 
 install from the [chrome web store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj) or [firefox add-ons](https://addons.mozilla.org/addon/turing-eyes/) in a browser with webgpu and hardware acceleration enabled. open the extension, choose **Download & start scanning (2.9 GB)** and keep the popup open until the download finishes.
 
-your browser runs [mesmer ai detector 4b int4](https://huggingface.co/Microck/turing-eyes-int4) locally. posts, selected text and results stay on your device. choose **Clear cached model** in settings to free up space and stop scanning.
+your browser runs [turing 4b int4](https://huggingface.co/Microck/turing-4b-int4) locally. posts, selected text and results stay on your device. choose **Clear cached model** in settings to free up space and stop scanning.
 
 ## if a badge is missing
 

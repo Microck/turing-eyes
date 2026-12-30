@@ -268,7 +268,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
                   <dd>Scores describe the writing, never the author. Supported profile pages show a summary of the posts scanned</dd>
                 </div>
                 <div className="spec-row">
-                  <dt>2.93 GB</dt>
+                  <dt>2.90 GB</dt>
                   <dd>Cached once in browser storage for local WebGPU inference</dd>
                 </div>
               </dl>
@@ -319,9 +319,9 @@ function AppContent({ detailed }: { detailed: boolean }) {
 
               <div className="limit-blocks">
                 <div className="limit-item">
-                  <h3>2.93 GB local model download</h3>
+                  <h3>2.90 GB local model download</h3>
                   <p>
-                    Before scanning starts, Turing Eyes downloads its 2.93 GB model once
+                    Before scanning starts, Turing Eyes downloads its 2.90 GB model once
                     into browser storage and runs inference{" "}
                     <a href="/webgpu/" className="inline-doc-link">
                       locally over WebGPU
@@ -407,7 +407,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
                   </div>
                   <div>
                     <dt>Storage</dt>
-                    <dd>2.93 GB one-time cache</dd>
+                    <dd>2.90 GB one-time cache</dd>
                   </div>
                 </dl>
               </div>

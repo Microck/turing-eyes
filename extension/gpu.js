@@ -421,11 +421,13 @@ export async function createEngine(index, onProgress) {
         )
         h = add(residual, linear(hidden, "mlp.down_proj", 9216, 2560))
       }
+      // The document classifier reads only EOS, the last real row before padding.
+      const docBytes = width * Float32Array.BYTES_PER_ELEMENT
       output = device.createBuffer({
-        size: input.byteLength,
+        size: docBytes,
         usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
       })
-      encoder.copyBufferToBuffer(h, 0, output, 0, input.byteLength)
+      encoder.copyBufferToBuffer(h, input.byteLength - docBytes, output, 0, docBytes)
       device.queue.submit([encoder.finish()])
     } finally {
       oom = await device.popErrorScope()
@@ -433,10 +435,10 @@ export async function createEngine(index, onProgress) {
     }
     if (oom || error) throw Error((oom || error).message)
     await output.mapAsync(GPUMapMode.READ)
-    const states = new Float32Array(output.getMappedRange().slice(0))
+    const doc = new Float32Array(output.getMappedRange().slice(0))
     output.destroy()
 
-    return states
+    return doc
   }
   run.ready = ready
   return run

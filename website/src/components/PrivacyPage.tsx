@@ -150,7 +150,7 @@ export function PrivacyPage() {
                   <p>
                     When you start the download, your browser fetches about 2.9 GB of{" "}
                     <a
-                      href="https://huggingface.co/Microck/turing-eyes-int4"
+                      href="https://huggingface.co/Microck/turing-4b-int4"
                       target="_blank"
                       rel="noopener noreferrer"
                     >

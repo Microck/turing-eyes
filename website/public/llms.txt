@@ -2,31 +2,36 @@
 
 > Free open-source browser extension that spots AI writing as you scroll across eleven feeds using a local INT4 WebGPU model, so no text leaves your device.
 
-Turing Eyes runs a 4B-parameter INT4 AI text detector directly in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more as Human, Assisted, or AI with a click-to-open score breakdown, customizable CRT and Classic badges, a custom AI cutoff slider, and an optional right-click "Check selection" command for any web page.
+Turing Eyes runs **Turing 4B INT4** directly in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more as Human, Assisted, or AI with a click-to-open score breakdown, customizable CRT and Classic badges, a custom AI cutoff slider, and an optional right-click "Check selection" command for other web pages.
 
 ## Pages
 
 - [Home](https://turing.micr.dev/): Product overview, interactive feed and toolbar demos, badge customization, and requirements.
-- [DetectRL Benchmarks](https://turing.micr.dev/benchmarks/): Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL splits.
-- [Pricing](https://turing.micr.dev/pricing/): The extension is free and open source (AGPL-3.0 code, CC BY-NC-SA 4.0 weights) with no account or word limits. Heimdall Eyes, launching soon, adds server-side AI checks for YouTube videos at $8 or €8 a month with a 7-day free trial.
-- [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including DetectRL scores and where each tool fits best.
-- [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs a 4B INT4 AI text detector locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
+- [Benchmarks](https://turing.micr.dev/benchmarks/): Turing 4B and Turing 9B compared with Pangram, GPTZero, Smaug, EcoSlop-9B, Voi-Slop-4B, MELD 1B, Originality.ai, and others on style imitation, false flags, robustness, paid humanizers, and quantization.
+- [Pricing](https://turing.micr.dev/pricing/): The extension is free and open source (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0) with no account or word limits. Heimdall Eyes, launching soon, adds server-side AI checks for YouTube videos at $8 or €8 a month with a 7-day free trial.
+- [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including benchmark results and where each tool fits best.
+- [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs Turing 4B INT4 locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
 - [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, one-time Hugging Face model download, and what the optional Heimdall Eyes video plan sends to the server.
 - [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
 
 ## Key Facts
 
-- **Price:** Free and open source (AGPL-3.0 code; upstream model weights CC BY-NC-SA 4.0). Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
-- **Version:** 0.2.8.
+- **Price:** Free and open source (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0, commercial licensing available via turing-eyes@micr.dev). Extension versions up to 0.2.9 download the archived Mesmer-based 4B (`Microck/turing-eyes-mesmer-legacy-int4`), also licensed CC BY-NC-SA 4.0. Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
+- **Version:** 0.3.0.
 - **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
 - **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora, plus other pages through the optional right-click check.
 - **Minimum length:** 50 words per post or selection.
-- **Local model:** 2.93 GB one-time download from Hugging Face cached in browser storage. Zero post text or scan results leave your device.
-- **DetectRL overall (32,204 examples):** 98.16% AUROC, 93.64% recall at <=5% false positive rate.
+- **Local model:** 2.90 GB one-time download from Hugging Face (`Microck/turing-4b-int4`) cached in browser storage. Zero post text or scan results leave your device.
+- **Style imitation (Epoch AI, 594 AI / 495 Human):** Both Turing 4B and Turing 9B miss 0.67% (4/594), with 0.00% human false flags on Turing 9B (vs 1.18% missed for Smaug-35B and GPTZero 5.0b, 2.86% for Pangram 4, and 3.84% human false flags for EcoSlop-9B default).
+- **False flags:** 0.00% on 91 TOEFL essays, 6,482 ELLIPSE essays, and 1,962 UChicago human texts; 0.50% on 200 pre-2022 YouTube transcripts (vs 10.50% for EcoSlop-9B default and 15.50% for MELD 1B); on 18,000 web pages, 0.011% for Turing 9B and 0.089% for Turing 4B.
+- **Known weakness:** On 500 texts rewritten by paid humanizers (HumanizerBench, December 2026), Turing 4B catches 37.0% and Turing 9B catches 40.0%, compared with 67.0% for Pangram 4.1, 68.4% for Pangram-distilled EcoSlop-9B, and 75.6% for Originality.ai.
 
 ## Links
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj)
 - [Firefox Add-ons](https://addons.mozilla.org/addon/turing-eyes/)
 - [GitHub Repository](https://github.com/Microck/turing-eyes)
-- [Model Card on Hugging Face](https://huggingface.co/Microck/turing-eyes-int4)
+- [Turing 4B INT4 (Browser) on Hugging Face](https://huggingface.co/Microck/turing-4b-int4)
+- [Turing 4B (BF16) on Hugging Face](https://huggingface.co/Microck/turing-4b)
+- [Turing 9B (Server) on Hugging Face](https://huggingface.co/Microck/turing-9b)
+- [Legacy Mesmer 4B weights on Hugging Face](https://huggingface.co/Microck/turing-eyes-mesmer-legacy-int4)

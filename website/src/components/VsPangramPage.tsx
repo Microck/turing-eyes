@@ -1,5 +1,7 @@
+import { LEGACY_WEIGHTS_NOTE } from "../data/benchmarks";
 import { SITE_LINKS } from "../data/content";
 import { BayerDivider, BayerHorizonBackdrop } from "./BayerPageGraphics";
+import { HighlightsTable } from "./Benchmarks";
 import {
   BrandLockup,
   ChevronLeftIcon,
@@ -75,14 +77,14 @@ export function VsPangramPage() {
             </a>
 
             <h1 className="privacy-title">Turing Eyes vs Pangram and GPTZero</h1>
-            <p className="privacy-updated">Updated December 15, 2026</p>
+            <p className="privacy-updated">Updated December 30, 2026</p>
 
             <p className="privacy-lead">
               Turing Eyes is a free, open-source browser extension that runs a local 4B INT4
               WebGPU model so zero post text leaves your device, whereas Pangram and GPTZero are
               cloud-hosted AI detectors with paid tiers. Choose Turing Eyes for private,
               unlimited local feed scanning; choose Pangram or GPTZero if you need short-text
-              checks, image detection, classroom integrations, or commercial licensing.
+              checks, image detection, classroom integrations, or better odds against paid humanizers.
             </p>
           </div>
         </section>
@@ -92,9 +94,9 @@ export function VsPangramPage() {
         <section className="privacy-body-section">
           <div className="container privacy-container">
             <div className="privacy-prose">
-              <article className="privacy-block">
+              <article className="privacy-block bench-tables">
                 <h2>Side-by-side comparison</h2>
-                <table>
+                <table className="bench-text">
                   <thead>
                     <tr>
                       <th scope="col">Criterion</th>
@@ -106,7 +108,7 @@ export function VsPangramPage() {
                   <tbody>
                     <tr>
                       <th scope="row">Price</th>
-                      <td>$0 forever (open source, non-commercial weights)</td>
+                      <td>$0 forever (open source)</td>
                       <td>Free tier with limits; paid subscription plans</td>
                       <td>Free tier (10,000 words/mo); paid subscription plans</td>
                     </tr>
@@ -142,13 +144,13 @@ export function VsPangramPage() {
                     </tr>
                     <tr>
                       <th scope="row">Local disk / GPU</th>
-                      <td>2.93 GB one-time cache + WebGPU GPU</td>
+                      <td>2.90 GB one-time cache + WebGPU GPU</td>
                       <td>None (cloud)</td>
                       <td>None (cloud)</td>
                     </tr>
                     <tr>
                       <th scope="row">Open source</th>
-                      <td>Yes (AGPL-3.0 code, CC BY-NC-SA 4.0 weights)</td>
+                      <td>Yes (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0)</td>
                       <td>Closed-source commercial product (open EditLens checkpoints on HF)</td>
                       <td>Closed-source commercial product</td>
                     </tr>
@@ -156,41 +158,21 @@ export function VsPangramPage() {
                 </table>
               </article>
 
-              <article className="privacy-block">
-                <h2>DetectRL benchmark comparison (32,204 examples)</h2>
+              <article className="privacy-block bench-tables">
+                <h2>Benchmark comparison</h2>
                 <p>
-                  We evaluated Turing Eyes INT4 WebGPU alongside Open Pangram&apos;s public
-                  EditLens checkpoints on all 16 DetectRL test splits (32,204 labeled examples;
-                  recall measured at 5% or fewer false positives). These numbers apply to the
-                  linked open checkpoints, not Pangram&apos;s closed commercial API. See the{" "}
-                  <a href="/benchmarks/">full DetectRL benchmark table</a> for group breakdowns.
+                  Turing Eyes misses fewer AI passages that imitate real authors. Pangram has the
+                  lowest false-flag rate on web pages, and both Pangram and GPTZero catch more
+                  text that has been through a humanizer.
                 </p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Detector (Public Checkpoint)</th>
-                      <th scope="col">All Splits AUROC</th>
-                      <th scope="col">Recall (at ≤5% FPR)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Turing Eyes INT4 (WebGPU)</th>
-                      <td>98.16%</td>
-                      <td>93.64%</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Open Pangram EditLens Llama 3.2 3B (NF4)</th>
-                      <td>97.90%</td>
-                      <td>92.24%</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Open Pangram EditLens RoBERTa-large</th>
-                      <td>92.16%</td>
-                      <td>70.20%</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <HighlightsTable detectors={["te4b", "te9b", "pangram", "gptzero"]} />
+                <p>
+                  Large figures for Turing Eyes are at full precision, with the compressed build
+                  below. Turing Eyes measured its own columns, while the Pangram and GPTZero
+                  figures come from published reports and cover versions 4, 4.1 and 5.0b. Their web
+                  page and StealthGPT samples are different, so small gaps on those rows mean
+                  little. The <a href="/benchmarks/">benchmarks page</a> links every source.
+                </p>
               </article>
 
               <article className="privacy-block">
@@ -198,12 +180,16 @@ export function VsPangramPage() {
                 <p>
                   Turing Eyes is not the right choice for every workflow. Pick{" "}
                   <strong>Pangram</strong> if you want AI image detection, very short post checks
-                  under 50 words, or a cloud extension that works without a 2.93 GB local download
-                  or WebGPU GPU. Pick <strong>GPTZero</strong> if you are an educator who needs
+                  under 50 words, stronger results on text rewritten by humanizers, or a cloud
+                  extension that works without a 2.90 GB local download or WebGPU GPU. Pick <strong>GPTZero</strong> if you are an educator who needs
                   Google Docs writing replay, Canvas/Classroom LMS integrations, or institutional
-                  reporting. Pick either paid service if you need commercial licensing or an
-                  enterprise SLA, since Turing Eyes&apos; upstream weights are licensed CC
-                  BY-NC-SA 4.0 for non-commercial use.
+                  reporting. Pick either paid service if you need an enterprise SLA.
+                </p>
+                <p>
+                  Turing 4B and Turing 9B weights are trained clean-room from Qwen3.5 (Apache-2.0)
+                  and released publicly under CC BY-NC-SA 4.0 for non-commercial use; commercial
+                  licensing is available via <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a>.{" "}
+                  {LEGACY_WEIGHTS_NOTE}
                 </p>
               </article>
 

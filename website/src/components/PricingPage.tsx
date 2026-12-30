@@ -1,3 +1,4 @@
+import { LEGACY_WEIGHTS_NOTE, MODEL_REPOS } from "../data/benchmarks";
 import { SITE_LINKS } from "../data/content";
 import { BayerDivider, BayerHorizonBackdrop } from "./BayerPageGraphics";
 import {
@@ -75,7 +76,7 @@ export function PricingPage() {
             </a>
 
             <h1 className="privacy-title">Turing Eyes pricing: free extension, paid video checks</h1>
-            <p className="privacy-updated">Updated December 17, 2026</p>
+            <p className="privacy-updated">Updated December 30, 2026</p>
 
             <p className="privacy-lead">
               Checking posts for AI writing costs nothing and always will, because the detector
@@ -165,7 +166,7 @@ export function PricingPage() {
               </article>
 
               <article className="privacy-block">
-                <h2>Licenses and non-commercial terms</h2>
+                <h2>Licenses</h2>
                 <p>
                   The extension source code is open source under the{" "}
                   <a
@@ -176,18 +177,35 @@ export function PricingPage() {
                     AGPL-3.0 license
                     <ExternalArrowIcon size={11} />
                   </a>
-                  . The quantized model weights on{" "}
+                  . Turing 4B and Turing 9B weights are trained clean-room from Qwen3.5
+                  (Apache-2.0) and published on Hugging Face (
+                  <a href={MODEL_REPOS.te4bInt4} target="_blank" rel="noopener noreferrer">
+                    4B INT4
+                    <ExternalArrowIcon size={11} />
+                  </a>
+                  ,{" "}
+                  <a href={MODEL_REPOS.te4b} target="_blank" rel="noopener noreferrer">
+                    4B BF16
+                    <ExternalArrowIcon size={11} />
+                  </a>
+                  ,{" "}
+                  <a href={MODEL_REPOS.te9b} target="_blank" rel="noopener noreferrer">
+                    9B
+                    <ExternalArrowIcon size={11} />
+                  </a>
+                  ) under CC BY-NC-SA 4.0 for free non-commercial use; commercial rights are owned
+                  by Turing Eyes (and available on request via{" "}
+                  <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a>).{" "}
+                  {LEGACY_WEIGHTS_NOTE} Those older weights are archived on{" "}
                   <a
-                    href="https://huggingface.co/Microck/turing-eyes-int4"
+                    href={MODEL_REPOS.legacyMesmer4b}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     Hugging Face
                     <ExternalArrowIcon size={11} />
-                  </a>{" "}
-                  are derived from Mesmertech&apos;s Mesmer AI Detector 4B under{" "}
-                  <strong>CC BY-NC-SA 4.0</strong> (non-commercial use only), and they run only
-                  on your device. If you need a
+                  </a>
+                  . If you need a
                   commercial SLA, enterprise API, or institutional plagiarism workflow, a paid
                   cloud detector such as Pangram or GPTZero is a better fit. See{" "}
                   <a href="/vs/pangram/">Turing Eyes vs Pangram and GPTZero</a>.
@@ -198,7 +216,7 @@ export function PricingPage() {
                 <h2>Requirements</h2>
                 <p>
                   Turing Eyes requires a desktop browser with WebGPU and hardware acceleration
-                  enabled (Chrome, Chromium browsers, or Firefox) and about 2.93 GB of free disk
+                  enabled (Chrome, Chromium browsers, or Firefox) and about 2.90 GB of free disk
                   space for the one-time model cache. You can clear the cached model anytime from
                   Settings.
                 </p>

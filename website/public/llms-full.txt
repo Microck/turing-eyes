@@ -1,15 +1,18 @@
 # Turing Eyes - Full Documentation
 
-Last updated: 2026-12-25
+Last updated: 2026-12-30
 Canonical URL: https://turing.micr.dev/
 Repository: https://github.com/Microck/turing-eyes
 Chrome Web Store: https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj
 Firefox Add-ons: https://addons.mozilla.org/addon/turing-eyes/
-Model Card: https://huggingface.co/Microck/turing-eyes-int4
+Turing 4B INT4 (Browser, CC BY-NC-SA 4.0): https://huggingface.co/Microck/turing-4b-int4
+Turing 4B (BF16, CC BY-NC-SA 4.0): https://huggingface.co/Microck/turing-4b
+Turing 9B (Server, CC BY-NC-SA 4.0): https://huggingface.co/Microck/turing-9b
+Legacy Mesmer 4B weights (v<=0.2.9, CC BY-NC-SA 4.0): https://huggingface.co/Microck/turing-eyes-mesmer-legacy-int4
 
 ## Overview
 
-Turing Eyes is a free, open-source browser extension (v0.2.8) that runs a local INT4 WebGPU model in your browser to label posts on eleven social and reading sites without sending any text off your device.
+Turing Eyes is a free, open-source browser extension (v0.3.0) that runs Turing 4B INT4 locally in your browser over WebGPU to label posts on eleven social and reading sites without sending any text off your device.
 
 Every scored post of 50 words or more receives one of three badges:
 - **AI**: High AI writing score.
@@ -42,70 +45,307 @@ You can also turn on right-click checks in settings, then highlight 50 or more w
 - **Per-site toggles and global pause**: Toggle individual sites off, or turn Scan posts off to pause feed checks immediately while keeping the downloaded model cached on your device.
 - **Badge styles**: Switch between CRT and Classic badges, pick a dithered, solid, or borderless outline, and toggle visibility or score display per verdict category.
 
-## DetectRL Benchmarks
+## Models
 
-Comparison of five AI writing detectors on 32,204 labeled examples across 16 DetectRL test splits. Recall shows how much AI writing each detector caught while flagging at most 5% of human writing. AUROC measures how often AI writing scores higher than human writing.
+| | Turing 4B (Browser) | Turing 9B (Server) |
+| --- | --- | --- |
+| Runs on | Your own GPU, through WebGPU | A server with an NVIDIA L4 GPU |
+| Made for | The free browser extension | Heimdall Eyes, the paid video plan that is launching soon |
+| Format | INT4 | INT8 |
+| Size | 2.90 GB download | 9.01 GB of GPU memory |
+| Base model | Qwen3.5-4B-Base | Qwen3.5-9B-Base |
+| License | CC BY-NC-SA 4.0 | CC BY-NC-SA 4.0 |
 
-### All splits (32,204 labeled examples)
+Turing 4B and Turing 9B are trained clean-room from Qwen3.5 (Apache-2.0) and released under CC BY-NC-SA 4.0 for non-commercial use (commercial licensing available via turing-eyes@micr.dev). Extension versions up to 0.2.9 download the archived Mesmer-based 4B (`Microck/turing-eyes-mesmer-legacy-int4`), also licensed CC BY-NC-SA 4.0.
 
-| Detector | Model | AUROC | Recall (at <=5% FPR) |
-| --- | --- | ---: | ---: |
-| Turing Eyes | INT4 WebGPU (`Microck/turing-eyes-int4`) | 98.16% | 93.64% |
-| Open Pangram | EditLens Llama 3.2 3B NF4 (`pangram/editlens_Llama-3.2-3B`) | 97.90% | 92.24% |
-| Open Pangram | EditLens RoBERTa-large (`pangram/editlens_roberta-large`) | 92.16% | 70.20% |
-| HC3 | RoBERTa (`Hello-SimpleAI/chatgpt-detector-roberta`) | 76.17% | 20.95% |
-| OpenAI | GPT-2 detector (`openai-community/roberta-base-openai-detector`) | 74.21% | 31.53% |
+## Benchmarks
 
-### Domains (8,032 labeled examples)
+Turing 4B, Turing 9B, EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact same 13,090 matched documents (4,000 locked eval docs and 9,090 real-world docs). Every other row links to the place where its number was published. AUROC is the chance that an AI text scores higher than a human one. "Caught at 1% false flags" is the share of AI text found when the cutoff lets 1% of human text be flagged by mistake.
 
-| Detector | AUROC | Recall (at <=5% FPR) |
-| --- | ---: | ---: |
-| Turing Eyes (INT4 WebGPU) | 99.80% | 98.91% |
-| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.32% | 96.85% |
-| Open Pangram (EditLens RoBERTa-large) | 93.92% | 77.58% |
-| OpenAI (GPT-2 detector) | 76.75% | 39.66% |
-| HC3 (RoBERTa) | 75.55% | 19.02% |
+### AI writing that copies a real author
 
-### Generators (8,032 labeled examples)
+Both Turing models miss 4 of 594 AI passages (0.67%), and Turing 9B flags none of the 495 human passages. EcoSlop-9B catches one more passage in its default mode (3 missed), at the cost of flagging 19 human passages (3.84%); its quieter pg41 head ties Turing at 0.67% missed while still flagging 3 humans.
 
-| Detector | AUROC | Recall (at <=5% FPR) |
-| --- | ---: | ---: |
-| Turing Eyes (INT4 WebGPU) | 99.77% | 98.93% |
-| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.38% | 97.30% |
-| Open Pangram (EditLens RoBERTa-large) | 94.25% | 78.05% |
-| OpenAI (GPT-2 detector) | 77.22% | 39.58% |
-| HC3 (RoBERTa) | 75.15% | 17.81% |
+#### Epoch AI
 
-### Attacks (10,096 labeled examples)
+Frontier models write passages from a basic prompt or in the style of a published author, and the detector has to tell them from writing by the real authors. Sample: 594 AI passages and 495 human passages.
 
-| Detector | AUROC | Recall (at <=5% FPR) |
-| --- | ---: | ---: |
-| Turing Eyes (INT4 WebGPU) | 99.64% | 98.34% |
-| Open Pangram (EditLens Llama 3.2 3B NF4) | 99.22% | 96.97% |
-| Open Pangram (EditLens RoBERTa-large) | 93.63% | 76.48% |
-| OpenAI (GPT-2 detector) | 76.91% | 41.38% |
-| HC3 (RoBERTa) | 76.62% | 20.79% |
+| Detector | AI passages missed | Human texts flagged | Notes |
+| --- | ---: | ---: | --- |
+| Turing 9B (BF16) | 0.67% | 0.00% |  |
+| Turing 9B (INT8) | 0.67% | 0.00% |  |
+| Turing 4B (BF16) | 0.67% | 0.40% |  |
+| Turing 4B (INT4) | 0.67% | 0.61% |  |
+| EcoSlop-9B (official) | 0.51% | 3.84% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (pg41) | 0.67% | 0.61% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Smaug-35B-A3B | 1.18% | 0.00% | Published: https://huggingface.co/abacusai/Smaug-AI-Text-Detector-35B-A3B |
+| GPTZero 5.0b | 1.18% | 0.20% | Published: https://arxiv.org/abs/2602.13042 |
+| Smaug-E4B | 1.68% | 0.00% | Published: https://huggingface.co/abacusai/Smaug-AI-Text-Detector-E4B |
+| Pangram 4 | 2.86% | 0.00% | Published: https://arxiv.org/abs/2607.27183 |
+| Mesmer 9B | 4.04% | 0.61% | Published: https://huggingface.co/mesmertech/mesmer-ai-detector-9b |
+| Mesmer 4B | 4.21% | 0.81% | Published: https://huggingface.co/mesmertech/mesmer-ai-detector-4b |
+| Voi-Slop-4B | 9.26% | 0.20% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| MELD 1B | 17.00% | 1.62% | Matched eval: https://huggingface.co/odeveloper/meld |
 
-### Human writing (6,044 labeled examples)
+Only a clear AI verdict counts as a catch, so a mixed verdict is a miss (Voi-Slop-4B misses 3.70% if mixed scores above its 0.385 flag cutoff are counted). AUROC is 99.993% for Turing 9B in both formats, and 99.88% at full precision or 99.90% in INT4 for Turing 4B.
 
-| Detector | AUROC | Recall (at <=5% FPR) |
-| --- | ---: | ---: |
-| Turing Eyes (INT4 WebGPU) | 94.24% | 59.41% |
-| Open Pangram (EditLens Llama 3.2 3B NF4) | 94.23% | 62.72% |
-| Open Pangram (EditLens RoBERTa-large) | 86.36% | 45.00% |
-| HC3 (RoBERTa) | 78.77% | 25.61% |
-| OpenAI (GPT-2 detector) | 63.63% | 10.47% |
+GPTZero's launch page lists 590 of 594 passages caught for version 5.0, which would tie with Turing. The table uses the rates from its paper. Source: https://gptzero.me/research/gptzero-5
 
-### Benchmark Notes
+#### Epoch AI, imitation passages only
 
-- **Default settings:** Turing Eyes 0.2.6 flagged 15,208 of 16,138 AI examples and 799 of 16,066 human examples by default. The benchmark table combines AI and Assisted scores.
-- **Repeated texts:** The 16 DetectRL splits reuse some of the 21,843 distinct texts. All 32,204 labels count, including conflicting labels for 33 texts.
-- **Individual posts:** Short or edited posts are harder to classify. Testing focused on English. A score alone cannot prove who wrote a post.
+This is the harder half of the same test, limited to passages where the model was shown five real pieces and asked to copy the author. Sample: 297 AI passages and 495 human passages.
+
+| Detector | AI passages missed | Human texts flagged | Notes |
+| --- | ---: | ---: | --- |
+| GPTZero (May 2026) | 10.77% | 0.00% | Published: https://github.com/jaeholee-brown/ai-text-detectors |
+| Originality.ai | 17.85% | 3.84% | Published: https://github.com/jaeholee-brown/ai-text-detectors |
+
+Do not compare these rates with the table above, which also counts 297 easier passages written from a basic prompt.
+
+### Human writing flagged by mistake
+
+Neither Turing model flagged a single essay by an English learner across 91 TOEFL essays and 6,482 ELLIPSE essays, or any of the 1,962 UChicago human texts. On spoken YouTube transcripts, Turing flags 1 in 200 (0.50%), compared with 10.50% for EcoSlop-9B default and 15.50% for MELD 1B.
+
+#### FineWeb
+
+Ordinary web pages from before modern AI writing show how often a detector accuses a person by mistake. Sample: 18,000 human web pages.
+
+| Detector | Pages flagged | Notes |
+| --- | ---: | --- |
+| Smaug-35B-A3B | 0.004% | Published: https://huggingface.co/abacusai/Smaug-AI-Text-Detector-35B-A3B; 132,617 pages |
+| Pangram 4.1 | 0.009% | Published: https://www.pangram.com/research/model-card/pangram-4-1; private sample of 781,981 pages |
+| Smaug-E4B | 0.010% | Published: https://huggingface.co/abacusai/Smaug-AI-Text-Detector-E4B; 132,617 pages |
+| Turing 9B (BF16) | 0.011% |  |
+| Turing 9B (INT8) | 0.00% | On 1,000 pages |
+| EcoSlop-9B (pg41) | 0.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 1,000 pages |
+| VibeFlow ai-slop 4B | 0.078% | Published: https://huggingface.co/vibeflowai/ai-slop |
+| Turing 4B (BF16) | 0.089% |  |
+| Turing 4B (INT4) | 0.10% | On 1,000 pages |
+| Voi-Slop-4B | 0.40% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B; 1,000 pages |
+| MELD 1B | 1.20% | Matched eval: https://huggingface.co/odeveloper/meld; 1,000 pages |
+| EcoSlop-9B (official) | 1.40% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 1,000 pages |
+
+On the same 1,000 pages, Turing 4B flags 0.10% at full precision and 0.10% in INT4, and Turing 9B flags 0.00% in both formats.
+
+#### TOEFL essays
+
+Essays by people who learned English as a second language test whether a detector is unfair to them. Sample: 91 human essays.
+
+| Detector | Essays flagged | Notes |
+| --- | ---: | --- |
+| Turing 9B (BF16) | 0.00% |  |
+| Turing 9B (INT8) | 0.00% |  |
+| Turing 4B (BF16) | 0.00% |  |
+| Turing 4B (INT4) | 0.00% |  |
+| Smaug-35B-A3B | 0.00% | Published: https://huggingface.co/abacusai/Smaug-AI-Text-Detector-35B-A3B |
+| Pangram 4.1 | 0.00% | Published: https://www.pangram.com/research/model-card/pangram-4-1 |
+| GPTZero 5.0b | 0.00% | Published: https://arxiv.org/abs/2602.13042 |
+| EcoSlop-9B (pg41) | 0.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Voi-Slop-4B | 0.00% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| Mesmer 9B | 1.10% | Published: https://huggingface.co/mesmertech/mesmer-ai-detector-9b |
+| EcoSlop-9B (official) | 3.30% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| VibeFlow ai-slop 4B | 3.30% | Published: https://huggingface.co/vibeflowai/ai-slop |
+| Mesmer 4B | 4.40% | Published: https://huggingface.co/mesmertech/mesmer-ai-detector-4b |
+| MELD 1B | 42.86% | Matched eval: https://huggingface.co/odeveloper/meld |
+
+With 91 essays, a single mistake is worth 1.1 percentage points.
+
+#### ELLIPSE essays
+
+School essays by English learners repeat the fairness test on a much larger set. Sample: 6,482 human essays.
+
+| Detector | Essays flagged | Notes |
+| --- | ---: | --- |
+| Turing 9B (BF16) | 0.00% |  |
+| Turing 9B (INT8) | 0.00% | On 320 essays |
+| Turing 4B (BF16) | 0.00% |  |
+| Turing 4B (INT4) | 0.00% | On 320 essays |
+| Pangram 4 | 0.00% | Published: https://arxiv.org/abs/2607.27183; 3,899 essays |
+| GPTZero 5.0b | 0.00% | Published: https://arxiv.org/abs/2602.13042; 5,107 essays of 300 words or more |
+| EcoSlop-9B (pg41) | 0.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 320 essays |
+| Voi-Slop-4B | 0.00% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B; 320 essays |
+| MELD 1B | 0.00% | Matched eval: https://huggingface.co/odeveloper/meld; 320 essays |
+| EcoSlop-9B (official) | 0.31% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 320 essays |
+| VibeFlow ai-slop 4B | 0.69% | Published: https://huggingface.co/vibeflowai/ai-slop; 3,909 essays |
+
+#### UChicago human texts
+
+Human writing from a University of Chicago study of commercial detectors checks for mistakes across several kinds of text. Sample: 1,962 human texts.
+
+| Detector | Texts flagged | Notes |
+| --- | ---: | --- |
+| Turing 9B (BF16) | 0.00% |  |
+| Turing 9B (INT8) | 0.00% |  |
+| Turing 4B (BF16) | 0.00% |  |
+| Turing 4B (INT4) | 0.00% |  |
+| EcoSlop-9B (pg41) | 0.05% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (official) | 0.25% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Voi-Slop-4B | 0.46% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| MELD 1B | 1.63% | Matched eval: https://huggingface.co/odeveloper/meld |
+
+#### Open Text Detector (OTD) scientific writing
+
+Pre-2021 scientific papers from the Open Text Detector heldout set are formal and formulaic, making them easy to mistake for AI. Sample: 500 human texts (Turing rows at fixed 0.99 score cutoff; rival rows at each model's default cutoff).
+
+| Detector | Texts flagged | Notes |
+| --- | ---: | --- |
+| Voi-Slop-4B | 0.00% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| Turing 9B (BF16) | 0.40% |  |
+| Turing 9B (INT8) | 0.60% |  |
+| Turing 4B (BF16) | 0.80% |  |
+| Turing 4B (INT4) | 1.00% |  |
+| EcoSlop-9B (pg41) | 1.20% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (official) | 3.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| MELD 1B | 3.40% | Matched eval: https://huggingface.co/odeveloper/meld |
+
+With its calibrated decision rule instead of the fixed 0.99 cutoff, Turing 9B flags 0.00% (0 of 500) of these texts. Source: https://huggingface.co/datasets/woog/open-text-detector-heldout
+
+#### YouTube transcripts
+
+Transcripts of videos from before 2022 test speech, which reads very differently from edited writing. Sample: 200 human transcripts.
+
+| Detector | Transcripts flagged | Notes |
+| --- | ---: | --- |
+| Turing 9B (BF16) | 0.50% |  |
+| Turing 9B (INT8) | 0.50% |  |
+| Turing 4B (BF16) | 0.50% |  |
+| Turing 4B (INT4) | 0.50% |  |
+| Voi-Slop-4B | 0.50% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| EcoSlop-9B (pg41) | 1.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (official) | 10.50% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| MELD 1B | 15.50% | Matched eval: https://huggingface.co/odeveloper/meld |
+
+### New models, many domains and rewritten text
+
+Turing 9B leads AnagramBench (99.05% across 33,361 texts, 99.09% on the 1,500-text matched slice) and even Turing 4B INT4 (98.72%) beats 9B EcoSlop (98.39%-98.47%) while also pinpointing AI sentences. Rewritten text is harder: on StealthGPT output, Turing catches 84%-85% at a 1% false-flag rate, while Pangram 4, GPTZero 5.0b, and Pangram-distilled EcoSlop-9B reach 95.8%-98.9%.
+
+#### AnagramBench dev
+
+A broad public test mixes human, AI and partly AI text, and also asks which individual sentences are AI. Sample: 33,361 texts.
+
+| Detector | AUROC | Human texts flagged | Sentence F1 | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Turing 9B (BF16) | 99.05% | 0.26% | 61.52% |  |
+| Turing 9B (INT8) | 99.09% | 0.34% | 62.19% | On 1,500 texts |
+| Turing 4B (BF16) | 98.99% | 0.40% | 63.83% |  |
+| Turing 4B (INT4) | 98.72% | 0.59% | 63.75% | On 1,500 texts |
+| Voi-Slop-4B | 99.08% | 0.51% | n/a | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B; 1,500 texts |
+| EcoSlop-9B (pg41) | 98.47% | 0.25% | n/a | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 1,500 texts |
+| EcoSlop-9B (official) | 98.39% | 0.85% | n/a | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b; 1,500 texts |
+| MELD 1B | 87.32% | 9.93% | n/a | Matched eval: https://huggingface.co/odeveloper/meld; 1,500 texts |
+
+On the same 1,500 texts, Turing 4B scores 98.81% at full precision and 98.72% in INT4, and Turing 9B scores 99.08% at full precision and 99.09% in INT8. EcoSlop-9B, Voi-Slop-4B, and MELD 1B do not output sentence-level scores.
+
+#### RAID-10k
+
+Text from many generators and topics, some of it altered on purpose, shows whether a detector holds up when someone tries to fool it. Sample: 1,536 texts.
+
+| Detector | AUROC | Caught at 1% false flags | Notes |
+| --- | ---: | ---: | --- |
+| Turing 9B (BF16) | 99.04% | 91.80% |  |
+| Turing 4B (BF16) | 98.54% | 91.80% |  |
+
+At its own cutoff, Turing 9B flags none of the human texts in this set.
+
+#### DetectRL
+
+Real-world tasks cover different domains, generators and rewriting attacks, and the score is the average over all of them. Sample: 48 tasks in 52 files.
+
+| Detector | Average AUROC | Notes |
+| --- | ---: | --- |
+| Turing 9B (BF16) | 96.98% |  |
+| Turing 4B (BF16) | 96.77% |  |
+
+#### UChicago frontier AI
+
+Unedited text from leading AI models is the easiest case, and a good detector should catch nearly all of it. Sample: 1,960 AI texts.
+
+| Detector | AUROC | Caught at 1% false flags | Notes |
+| --- | ---: | ---: | --- |
+| Turing 9B (BF16) | 99.999% | 99.95% |  |
+| Turing 9B (INT8) | 99.999% | 99.95% |  |
+| Turing 4B (BF16) | 99.999% | 99.95% |  |
+| Turing 4B (INT4) | 99.998% | 99.85% |  |
+| EcoSlop-9B (official) | 99.999% | 100.00% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Voi-Slop-4B | 99.981% | 100.00% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+| MELD 1B | 99.818% | 97.35% | Matched eval: https://huggingface.co/odeveloper/meld |
+
+#### UChicago StealthGPT
+
+The same kind of AI text is passed through StealthGPT, a tool that rewrites it to avoid detection. Sample: 1,990 rewritten AI texts.
+
+| Detector | AUROC | Caught at 1% false flags | Notes |
+| --- | ---: | ---: | --- |
+| Pangram 4 | n/a | 98.93% | Published: https://arxiv.org/abs/2602.13042; 7,635 texts |
+| GPTZero 5.0b | n/a | 95.99% | Published: https://arxiv.org/abs/2602.13042; 7,635 texts |
+| EcoSlop-9B (pg41) | 99.53% | 95.93% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (official) | 99.53% | 95.83% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Turing 9B (BF16) | 98.98% | 84.97% |  |
+| Turing 9B (INT8) | 98.95% | 84.42% |  |
+| Turing 4B (BF16) | 98.91% | 83.72% |  |
+| Turing 4B (INT4) | 98.33% | 79.50% |  |
+| VibeFlow ai-slop 4B | n/a | 71.94% | Published: https://huggingface.co/vibeflowai/ai-slop; 7,635 texts at its default cutoff |
+| MELD 1B | 96.32% | 40.90% | Matched eval: https://huggingface.co/odeveloper/meld |
+| Voi-Slop-4B | 97.22% | 36.88% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+
+#### Open Text Detector (OTD) Fable humanizer
+
+AI passages from the Open Text Detector heldout set rewritten through an alternative humanizer, checking that recall is not specific to StealthGPT. Sample: 400 texts.
+
+| Detector | AUROC | Notes |
+| --- | ---: | --- |
+| EcoSlop-9B (official) | 96.94% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| EcoSlop-9B (pg41) | 96.63% | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Turing 9B (BF16) | 95.42% |  |
+| Turing 9B (INT8) | 95.42% |  |
+| Turing 4B (BF16) | 91.00% |  |
+| Turing 4B (INT4) | 89.71% |  |
+| MELD 1B | 81.73% | Matched eval: https://huggingface.co/odeveloper/meld |
+| Voi-Slop-4B | 71.48% | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+
+### Text rewritten by paid humanizers
+
+This is the weakest area for Turing v1. It catches all 30 original AI texts, but only 37% to 40% of the 500 commercial humanizer rewrites at full precision. Commercial detectors and Pangram-distilled EcoSlop-9B (68.4%) catch more, while MELD 1B (22.4%), Copyleaks (7.4%), Winston AI (3.2%), and Voi-Slop-4B (2.2%) catch less.
+
+#### HumanizerBench, December 2026
+
+Seventeen commercial humanizers rewrite the same 30 AI texts, and each detector tries to spot the results. Sample: 500 rewritten texts, including 30 from StealthGPT.
+
+| Detector | All rewrites caught | StealthGPT caught | Notes |
+| --- | ---: | ---: | --- |
+| ZeroGPT | 96.2% | 100.0% | Published: https://humanizerbench.com/detectors |
+| Originality.ai | 75.6% | 70.0% | Published: https://humanizerbench.com/detectors |
+| EcoSlop-9B (official) | 68.4% | n/a | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| Pangram 4.1 | 67.0% | 20.0% | Published: https://humanizerbench.com/detectors |
+| EcoSlop-9B (pg41) | 65.4% | n/a | Matched eval: https://huggingface.co/ecogpt/dualdet-v3-9b |
+| GPTZero 5.0b | 58.0% | 56.7% | Published: https://humanizerbench.com/detectors |
+| Turing 9B (BF16) | 40.0% | 23.3% |  |
+| Turing 9B (INT8) | 39.4% | n/a |  |
+| Turing 4B (BF16) | 37.0% | 26.7% |  |
+| Turing 4B (INT4) | 35.4% | n/a |  |
+| MELD 1B | 22.4% | n/a | Matched eval: https://huggingface.co/odeveloper/meld |
+| Copyleaks | 7.4% | 10.0% | Published: https://humanizerbench.com/detectors |
+| Winston AI | 3.2% | 13.3% | Published: https://humanizerbench.com/detectors |
+| Voi-Slop-4B | 2.2% | n/a | Matched eval: https://huggingface.co/VoightKampffLabs/voi-slop-detect-4B |
+
+On StealthGPT, Turing 4B caught 8 of 30 texts and Turing 9B caught 7, compared with 6 for Pangram 4.1. That is too few to call a lead, and Pangram 4 is well ahead on the larger UChicago StealthGPT set.
+
+This test contains no human writing, so a high catch rate does not show whether a detector also flags people. ZeroGPT went from 17.3% in November to 96.2% in December, and EcoSlop-9B's default mode flags 10.50% of pre-2022 YouTube transcripts and 3.84% of Epoch human passages.
+
+A rewrite counts as caught at a score of 0.50 or higher (MELD 1B uses its official flagged threshold; at p >= 0.50 it flags 37.0% alongside a 42.86% TOEFL false-flag rate). All 30 originals score 0.95 or higher on Turing. HumanizerBench is run by WriteHuman, which sells one of the humanizers in the test.
+
+### Full precision compared with INT4 and INT8
+
+Compressing the models costs little on most tests. On the same AnagramBench texts, the INT4 browser build loses 0.09 points of AUROC, and it still flags no learner essays. Its largest loss is on StealthGPT text, where it catches 79.50% instead of 83.72%.
+
+- Across 13,090 matched documents, INT4 moves Turing 4B's raw score by 0.175 logits on average.
+- Across 19,402 matched documents, INT8 moves Turing 9B's raw score by 0.028 logits on average, or 0.0017 as a probability. It holds 9.01 GB of GPU memory at rest and 10.14 GB at peak.
+- Where the compressed build ran on fewer texts, the table gives that number. Those pairs are not a like-for-like comparison.
 
 ## Requirements and Limits
 
 - **Browsers and runtime:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
-- **2.93 GB local model download:** Downloaded once from Hugging Face into browser storage for local WebGPU inference. No post text leaves your machine.
+- **2.90 GB local model download:** Downloaded once from Hugging Face (`Microck/turing-4b-int4`) into browser storage for local WebGPU inference. No post text leaves your machine.
 - **Scores are not proof of authorship:** Percentages report model scores rather than the share of a post written by AI. No detector can prove who wrote a text, so never use a result as the only evidence against anyone.
 - **English-focused evaluation:** Testing focused on English posts, so reliability varies on other languages, very short passages, and text heavily edited by hand.
 

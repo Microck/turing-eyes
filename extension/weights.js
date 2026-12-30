@@ -1,6 +1,6 @@
-export const MODEL_REPO = "Microck/turing-eyes-int4"
+export const MODEL_REPO = "Microck/turing-4b-int4"
 export const MODEL_BASE = `https://huggingface.co/${MODEL_REPO}/resolve/main/`
-export const CACHE_NAME = "turing-eyes-int4-v1"
+export const CACHE_NAME = "turing-4b-int4-v1"
 
 let localProbe
 async function hasLocalBundle() {
