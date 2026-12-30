@@ -2,6 +2,7 @@ const site = feedLensSites.find((candidate) =>
   candidate.matchHost(location.hostname),
 )
 const { postSelector, containerSelector, extractText } = site
+const cardSelector = site.cardSelector ?? containerSelector
 const { display, detect, verdict, hasEnoughWords } = globalThis.feedLens
 const tracked = new Map()
 const visible = new Set()
@@ -15,8 +16,8 @@ function updateProfile() {
   const totals = { human: 0, ai_edited: 0, ai: 0 }
   let count = 0
   if (profile) {
-    for (const { report, anchor } of tracked.values()) {
-      if (!report || report.error || !profile.owns(anchor)) continue
+    for (const { report, anchor, dismissed } of tracked.values()) {
+      if (!report || report.error || dismissed || !profile.owns(anchor)) continue
       totals[verdict(report, threshold)]++
       count++
     }
@@ -53,6 +54,27 @@ function mount(entry) {
   scheduleLayout()
 }
 
+// Range rects ignore clipping, so a truncated name reports its full width.
+function clippedRight(el, right, row) {
+  for (; el; el = el === row ? null : el.parentElement) {
+    const box = el.getBoundingClientRect()
+    if (box.width && box.right < right && getComputedStyle(el).overflowX !== "visible")
+      right = box.right
+  }
+  return right
+}
+
+// Find the card's painted background so a backed top-right badge blends cleanly.
+function surfaceColor(el, target) {
+  for (; el; el = el.parentElement) {
+    const bg = getComputedStyle(el).backgroundColor
+    const m = bg.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+))?/)
+    if (m && (m[4] == null || parseFloat(m[4]) >= 0.95)) return bg
+  }
+  const [r, g, b] = getComputedStyle(target).color.match(/[\d.]+/g).map(Number)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 145 ? "#000000" : "#ffffff"
+}
+
 function placement({ anchor, node, width }) {
   const target = anchor ?? node
   const box = target.getBoundingClientRect()
@@ -65,55 +87,143 @@ function placement({ anchor, node, width }) {
   const line = (anchor ? lines[0] : lines.at(-1)) ?? box
   const y = (line.top + line.bottom) / 2
   if (y < 8 || y > innerHeight - 8) return
-  const alignRight = site.id === "x" && !!anchor && !!node
+  // Badges share a rail at the right of the post header, unless the site opts out.
+  const alignRight = site.alignRight && !!anchor && !!node
   if (!alignRight) {
     const front = document.elementFromPoint(line.left + Math.min(5, line.width / 2), y)
     if (front && !target.contains(front) && !front.contains(target)) return
   }
-  let row = alignRight
-    ? node.closest('[role="link"], article')
-    : target.closest(containerSelector) ?? target
+  // A header can match cardSelector itself. Use the card that also holds the post.
+  let row = target.closest(cardSelector)
+  while (node && row && !row.contains(node))
+    row = row.parentElement?.closest(cardSelector)
+  row ??= target
+  // An embedded post can have a frame of its own inside the card.
+  for (let el = target; node && el !== row; el = el.parentElement)
+    if (el !== node && el.contains(node) && parseFloat(getComputedStyle(el).borderRightWidth)) {
+      row = el
+      break
+    }
+  // Only a profile heading may look past its box for room. A post stays in its card,
+  // unless the card has no box of its own (display: contents).
   while (
-    !alignRight &&
     row.parentElement &&
-    (row.getBoundingClientRect().right < line.right + width + 12 ||
-      getComputedStyle(row).display === "inline")
+    (node
+      ? !row.getBoundingClientRect().width
+      : row.getBoundingClientRect().right < line.right + width + 12 ||
+        getComputedStyle(row).display === "inline")
   )
     row = row.parentElement
-  let end = Math.min(innerWidth, row.getBoundingClientRect().right)
-  if (alignRight) end -= 12
-  const occupied = []
-  function visit(el) {
-    if (el.nodeType === Node.TEXT_NODE) {
-      if (!el.textContent.trim()) return
-      range.selectNodeContents(el)
-      for (const r of range.getClientRects())
-        if (r.bottom > y - 7 && r.top < y + 7) occupied.push(r)
-      return
-    }
-    if (
-      el.nodeType !== Node.ELEMENT_NODE ||
-      el.localName === "feed-lens-result"
-    )
-      return
-    const r = el.getBoundingClientRect()
-    if (r.height && (r.bottom <= y - 7 || r.top >= y + 7)) return
-    if (
-      r.height && r.width && !el.contains(target) &&
-      (el.shadowRoot || el.matches('a,svg,img,button,input,[role="button"],time,video,canvas') ||
-        (alignRight && el.matches('[data-testid="caret"]')))
-    ) {
-      occupied.push(r)
-    } else for (const child of el.childNodes) visit(child)
-  }
-  visit(row)
-  occupied.sort((a, b) => a.left - b.left)
+  const bounds = row.getBoundingClientRect()
+  let end = Math.min(innerWidth, bounds.right)
   if (alignRight) {
-    // X uses buttons for both verification marks and actions. Use the widest gap.
-    let start = line.right + 6
+    // Match the card's own padding. A card that pads an inner wrapper gets 12px.
+    const { paddingRight, borderRightWidth } = getComputedStyle(row)
+    end -= Math.max(12, parseFloat(paddingRight) + parseFloat(borderRightWidth))
+    end = Math.min(end, box.left + (site.railWidth ?? Infinity))
+  }
+  const lineRight = clippedRight(target, line.right, row)
+  // Quora's menu and close buttons sit in a wrapper just outside the card, so measure
+  // from the last ancestor that shares the card's left, right and top edges.
+  let scope = row
+  for (let el = row.parentElement; alignRight && el; el = el.parentElement) {
+    const box = el.getBoundingClientRect()
+    if (
+      box.left < bounds.left - 16 ||
+      box.right > bounds.right + 16 ||
+      box.top < bounds.top - 16
+    )
+      break
+    scope = el
+  }
+
+  // Text and controls of the card that cross a horizontal band, from left to right.
+  function occupiedBetween(top, bottom) {
+    const occupied = []
+    function occupy(el, box, { left, right }, isControl) {
+      right = clippedRight(el, right, row)
+      if (right > left)
+        occupied.push({ left, right, top: box.top, bottom: box.bottom, isControl })
+    }
+    function visit(el) {
+      if (el.nodeType === Node.TEXT_NODE) {
+        if (!el.textContent.trim()) return
+        range.selectNodeContents(el)
+        const rects = Array.from(range.getClientRects()).filter(
+          (r) => r.bottom > top && r.top < bottom,
+        )
+        if (!rects.length) return
+        const label = el.parentElement
+        const style = getComputedStyle(label)
+        // A label such as GitHub's "Author" paints past its text.
+        const painted =
+          alignRight &&
+          (parseFloat(style.borderLeftWidth) || style.backgroundColor !== "rgba(0, 0, 0, 0)")
+        const padLeft = painted
+          ? parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth)
+          : 0
+        const padRight = painted
+          ? parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth)
+          : 0
+        for (const r of rects)
+          occupy(label, r, { left: r.left - padLeft, right: r.right + padRight }, false)
+        return
+      }
+      if (
+        el.nodeType !== Node.ELEMENT_NODE ||
+        el.localName === "feed-lens-result"
+      )
+        return
+      const r = el.getBoundingClientRect()
+      if (r.height && (r.bottom <= top || r.top >= bottom)) return
+      // A link stretched over the whole post or line takes no space from its text.
+      // Media below the first line does.
+      const stretched =
+        r.left <= line.left &&
+        r.right >= lineRight &&
+        (r.top <= line.top || !el.matches("img,svg,video,canvas"))
+      if (
+        r.height && r.width && !el.contains(target) && !stretched &&
+        (el.shadowRoot || el.matches('a,svg,img,button,input,[role="button"],time,video,canvas') ||
+          (alignRight && el.matches('[data-testid="caret"]')))
+      ) {
+        const isControl =
+          el.matches('button,[role="button"],[data-testid="caret"],img,svg,video,canvas') &&
+          !el.closest("a")
+        occupy(el, r, r, isControl)
+      } else for (const child of el.childNodes) visit(child)
+    }
+    visit(scope)
+    return occupied.sort((a, b) => a.left - b.left)
+  }
+
+  // Test the badge location, since a menu may cover only the author.
+  function covered(x, right, y) {
+    const front = document.elementsFromPoint((x + right) / 2, y)
+      .find((el) => el.localName !== "feed-lens-result")
+    // A layer of the same post, such as its stretched link, is not a menu.
+    const samePost = front?.closest(containerSelector)?.contains(row)
+    if (!front || samePost || row.contains(front) || front.contains(row)) return false
+    // X puts a transparent click target across the viewport behind menus.
+    const rect = front.getBoundingClientRect()
+    const style = getComputedStyle(front)
+    return (
+      rect.width < document.body.clientWidth ||
+      rect.height < innerHeight ||
+      style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+      style.backgroundImage !== "none"
+    )
+  }
+
+  // Put the badge at the right of the widest gap on the header line. When the line
+  // is full, keep it pinned top-right before trailing buttons with an opaque backing
+  // instead of dropping it to the bottom of the text.
+  if (alignRight) {
+    const occ = occupiedBetween(y - 7, y + 7)
+    let start = lineRight + 6
     let right = end
     let gap = 0
-    for (const r of occupied) {
+    for (const r of occ) {
       const edge = Math.min(end, r.left - 6)
       if (edge - start > gap) {
         right = edge
@@ -126,25 +236,24 @@ function placement({ anchor, node, width }) {
       gap = end - start
     }
     const compact = gap < width
-    if (compact && gap < 18) return
-    const x = right - (compact ? 18 : width)
-    // Test the badge location, since a menu may cover only the author.
-    const front = document.elementsFromPoint((x + right) / 2, y)
-      .find((el) => el.localName !== "feed-lens-result")
-    if (front && !row.contains(front) && !front.contains(row)) {
-      // X puts a transparent click target across the viewport behind menus.
-      const rect = front.getBoundingClientRect()
-      const style = getComputedStyle(front)
-      if (
-        rect.width < document.body.clientWidth ||
-        rect.height < innerHeight ||
-        style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
-        style.backgroundImage !== "none"
-      ) return
+    if (!compact || gap >= 18) {
+      const x = right - (compact ? 18 : width)
+      return covered(x, right, y) ? null : { x, y, compact }
     }
-    return { x, y, compact }
+    // Header row is packed: keep clear of trailing buttons/thumbnails on the right,
+    // and paint the card's background under the compact badge over trailing text.
+    let rightEdge = end
+    for (let i = occ.length - 1; i >= 0; i--) {
+      const r = occ[i]
+      if (!r.isControl || r.left < line.left + 24) continue
+      if (r.right >= rightEdge - 28) rightEdge = Math.min(rightEdge, r.left - 6)
+    }
+    const x = rightEdge - 18
+    if (x < bounds.left || covered(x, rightEdge, y)) return null
+    return { x, y, compact: true, backed: true, bg: surfaceColor(row, target) }
   }
-  let x = line.right + 6
+  const occupied = occupiedBetween(y - 7, y + 7)
+  let x = lineRight + 6
   let compact
   for (const r of occupied) {
     if (r.right < x - 5) continue
@@ -155,7 +264,8 @@ function placement({ anchor, node, width }) {
   if (x + width <= end - 3) return { x, y }
   if (x + 16 <= end - 2) compact ??= x
   if (compact != null) return { x: compact, y, compact: true }
-  if (!anchor && box.bottom + 24 < innerHeight) {
+  if (anchor) return node && placement({ node, width })
+  if (box.bottom + 21 <= bounds.bottom && box.bottom + 24 < innerHeight) {
     // An authorless post can use the margin below it only if it is empty.
     for (const dy of [4, 20]) {
       for (let dx = 0; dx <= width; dx += 4) {
@@ -196,6 +306,9 @@ function layoutBadges() {
       return
     }
     host.toggleAttribute("data-compact", !!pos.compact)
+    host.toggleAttribute("data-backed", !!pos.backed)
+    if (pos.backed) host.style.setProperty("--te-bg", pos.bg)
+    else host.style.removeProperty("--te-bg")
     host.style.left = Math.round(pos.x + left) + "px"
     host.style.top = Math.round(pos.y + top - 9) + "px"
   })
@@ -205,6 +318,28 @@ const resize = new ResizeObserver(scheduleLayout)
 
 function warmUp() {
   if (!document.hidden && tracked.size) feedLensApi.runtime.sendMessage({ warm: true })
+}
+
+// Draw a post's verdict unless the reader hid it. result.js uses the last argument
+// for its report panel, which can hide this one badge.
+function showVerdict(node, entry) {
+  entry.host?.remove()
+  entry.host = undefined
+  if (entry.dismissed) return
+  const meta = entry.report.error
+    ? undefined
+    : {
+        text: entry.text,
+        site: site.id,
+        onDismiss() {
+          entry.dismissed = true
+          entry.host?.remove()
+          entry.host = undefined
+          updateProfile()
+        },
+      }
+  entry.host = display(node, entry.report, threshold, null, badgePrefs, meta)
+  if (entry.host) place(node, entry)
 }
 
 function showPending(node, entry, phase) {
@@ -244,8 +379,7 @@ async function scan() {
       if (tracked.get(node) === entry) {
         entry.report = report
         entry.anchor = site.byline(node.closest(containerSelector), node)
-        entry.host = display(node, report, threshold, null, badgePrefs)
-        if (entry.host) place(node, entry)
+        showVerdict(node, entry)
         updateProfile()
       }
     }
@@ -414,9 +548,7 @@ function rerenderAll() {
   for (const [node, entry] of tracked) {
     if (!entry.report || entry.report.error || !node.closest(containerSelector))
       continue
-    entry.host?.remove()
-    entry.host = display(node, entry.report, threshold, null, badgePrefs)
-    if (entry.host) place(node, entry)
+    showVerdict(node, entry)
   }
   summary?.host.remove()
   summary = undefined

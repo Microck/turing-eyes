@@ -85,12 +85,48 @@ function updateStatus({ phase, percent, tabId }) {
   else save()
 }
 
+// Wrong-verdict reports. This is the only request that carries post text, and it runs only
+// after the user presses Send report. The API allows any origin, so it needs no host permission.
+const FEEDBACK_URL = "https://turing-eyes-api-prod.marcos-jaen-lego.workers.dev/v1/feedback"
+async function sendFeedback(payload) {
+  try {
+    const { status, ok } = await fetch(FEEDBACK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...payload,
+        modelVersion: "turing-4b-int4",
+        extensionVersion: api.runtime.getManifest?.().version ?? "0.3.1",
+      }),
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    })
+    if (ok) return { ok: true }
+    if (status === 429) return { ok: false, error: "Too many reports. Try again in a minute." }
+    if (status === 413) return { ok: false, error: "This text is too long. Shorten it and retry." }
+    if (status < 500) return { ok: false, error: "The server didn't accept this report." }
+    return { ok: false, error: "The server has a problem. Try again later." }
+  } catch (error) {
+    return {
+      ok: false,
+      error: error.name === "TimeoutError"
+        ? "The server took too long to answer."
+        : "Couldn't reach the server. Check your connection.",
+    }
+  }
+}
+
 let progress
 api.runtime.onMessage.addListener((message, sender, reply) => {
   if (message.target === "status") {
     updateStatus(message.status)
     reply()
     return
+  }
+  if (message.target === "feedback") {
+    sendFeedback(message.payload).then(reply)
+    return true
   }
   if (!sender.tab || message.target || (!message.text && !message.warm)) return
   const run = api.offscreen ? scan : scanInBackground

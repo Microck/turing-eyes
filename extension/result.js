@@ -165,6 +165,286 @@
     },
   }
 
+  // Pixel glyphs for the report sheet, drawn on the same grid as the CRT badge icons.
+  function pixelSVG(rows, scale = 1) {
+    const d = rows
+      .flatMap((row, y) =>
+        [...row.matchAll(/#+/g)].map(
+          ({ index, 0: run }) => `M${index} ${y}h${run.length}v1h-${run.length}z`,
+        ),
+      )
+      .join("")
+    const [w, h] = [rows[0].length, rows.length]
+    return `<svg width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`
+  }
+  const glyphs = {
+    thumbDown: ["##.#######..", "##.########.", "##.########.", "##.#########", "##.#########", "##.########.", "....####....", ".....###....", ".....###....", "......##...."],
+    back: ["...##...", "..##....", ".#######", "########", ".#######", "..##....", "...##..."],
+    check: [".........#", "........##", ".......##.", "#.....##..", "##...##...", ".##.##....", "..###.....", "...#......"],
+  }
+
+  // `claims` say what the verdict should have been, so exactly one is always selected.
+  // The first is the default. Reason ids go into the report as they are.
+  const claims = {
+    ai: [["actually_human", "Actually human", "human"], ["ai_assisted", "AI-assisted", "ai_edited"]],
+    ai_edited: [["actually_human", "Actually human", "human"], ["actually_ai", "Actually AI", "ai"]],
+    human: [["actually_ai", "Actually AI", "ai"], ["ai_assisted", "AI-assisted", "ai_edited"]],
+  }
+  const contextReasons = [
+    ["non_english", "Non-English"],
+    ["technical_formal", "Technical / formal"],
+    ["short_quote", "Short / quote"],
+  ]
+  const reportTitles = {
+    ai: "Report false positive",
+    ai_edited: "Report wrong verdict",
+    human: "Report missed AI",
+  }
+
+  // Runs before the text is shown and again before it is sent, so the user sees what leaves.
+  // Emails go first because the handle pattern would otherwise leave their first half behind.
+  function redact(text) {
+    return text
+      .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, "[email]")
+      .replace(/(?:https?:\/\/|www\.)\S+/gi, "[link]")
+      // Feeds shorten links to "site.example/path". Without a path, only match common endings,
+      // because "Node.js" and "e.g." are not links.
+      .replace(/(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}\/\S*/gu, "[link]")
+      .replace(/(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}-]+\.)+(?:com|org|net|io|dev|ai|app|co|edu|gov|info|me|ly|gg|tv|xyz|social|blog|news)\b/giu, "[link]")
+      .replace(/@[\p{L}\p{N}_](?:[\p{L}\p{N}_.@-]*[\p{L}\p{N}_])?/gu, "[handle]")
+      .replace(/(?<![\p{L}\p{N}/])\/?u\/[\w-]+/gu, "[handle]")
+      .trim()
+  }
+
+  // The API takes 12,000 characters and 16 KB per report. Leave 1 KB for the other fields.
+  function clip(text) {
+    const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length
+    let end = Math.min(text.length, 12000)
+    while (bytes(text.slice(0, end)) > 15000) end = Math.floor(end * 0.95)
+    if (end === text.length) return text
+    // End on a whole word, unless the script does not put spaces between them.
+    const cut = text.slice(0, end).toWellFormed()
+    return cut.replace(/\s+\S{0,40}$/, "")
+  }
+  const sheetCSS = `
+    aside button{position:relative;border:0;cursor:pointer;white-space:nowrap;font:500 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;transition:background-color 140ms ease-out,color 140ms ease-out}
+    aside :is(button,textarea):focus-visible{outline:2px solid rgb(255 255 255 / 0.45);outline-offset:1px}
+    .tool{display:grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border-radius:5px;background:oklch(0.235 0.006 265);color:oklch(0.74 0.006 265);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.08)}
+    .tool::before,.quiet::before{content:"";position:absolute;inset:-7px}
+    .tool:hover,.tool:focus-visible{background:oklch(0.28 0.006 265);color:#f4f4f6}
+    .tool svg{display:block}
+    .tool.done{color:#34d399}
+    aside .corner{position:absolute;top:6px;right:6px}
+    .reporting>:not(.sheet){visibility:hidden}
+    .sheet{position:absolute;inset:6px;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:hidden auto}
+    .sheet[hidden]{display:none}
+    .head,.line,.foot{display:flex;align-items:center;gap:8px}
+    .head{flex:none}
+    h3{margin:0;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif}
+    .quiet{margin-left:auto;padding:4px;background:none;color:oklch(0.74 0.006 265)}
+    .quiet:hover{color:#f4f4f6}
+    .form{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+    .form[inert]{opacity:.6}
+    .chips{display:flex;flex-wrap:wrap;gap:4px}
+    .chip{height:26px;padding:0 7px;border-radius:5px;background:transparent;color:oklch(0.74 0.006 265);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.1)}
+    .chip:hover{color:#f4f4f6}
+    .chip[aria-pressed=true]{background:oklch(0.28 0.006 265);color:#f4f4f6;box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.3)}
+    .line,.sheet small{font:500 10px/1.4 "Azeret Mono",ui-monospace,monospace;color:oklch(0.69 0.006 265)}
+    .line{margin-bottom:-4px}
+    textarea{flex:1;min-height:48px;box-sizing:border-box;width:100%;margin:0;padding:6px 8px;border:0;border-radius:4px;resize:none;background:oklch(0.165 0.006 265);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.08);color:#d9d9e0;font:500 10.5px/1.5 "Azeret Mono",ui-monospace,monospace;font-variant-ligatures:none}
+    textarea:read-write{box-shadow:inset 0 0 0 1px rgb(255 255 255 / 0.3);color:#f4f4f6}
+    .foot{flex:none;justify-content:flex-end}
+    .status{flex:1;font:500 11px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;color:#f4a8a6}
+    .send{flex:none;height:28px;padding:0 12px;border-radius:5px;background:#f4f4f6;color:oklch(0.165 0.006 265)}
+    aside .send{font-weight:600}
+    .send:hover{background:#fff}
+    .send:disabled{background:oklch(0.28 0.006 265);color:#f4f4f6}
+    .sent{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#34d399}
+    .sent .status{flex:none;font-size:12px;font-weight:600;color:#f4f4f6}
+  `
+  const reportText = (text) => clip(redact(text))
+
+  function slideIn(nodes, x) {
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return
+    for (const node of nodes)
+      node.animate(
+        { opacity: [0, 1], transform: [`translateX(${x}px)`, "none"] },
+        { duration: 190, easing: "cubic-bezier(.23,1,.32,1)" },
+      )
+  }
+
+  function textButton(className, label, onclick) {
+    const node = element("button", className, label)
+    node.type = "button"
+    node.onclick = onclick
+    return node
+  }
+
+  function iconButton(className, glyph, label, onclick) {
+    const node = textButton(className, svgNode(pixelSVG(glyph)), onclick)
+    node.title = label
+    node.setAttribute("aria-label", label)
+    return node
+  }
+
+  // Adds the corner button to the gauge and a sheet that covers the result, so the popover
+  // keeps its size. The sheet stays in the DOM when the popover closes, which keeps edits.
+  function addReportSheet({ panel, well, kind, report, threshold, meta }) {
+    const [defaultClaim] = claims[kind]
+    let claim = defaultClaim
+    const context = new Set()
+
+    const trigger = iconButton("tool corner", glyphs.thumbDown, "Report wrong verdict", open)
+    trigger.setAttribute("aria-expanded", "false")
+    well.append(trigger)
+
+    const back = iconButton("tool", glyphs.back, "Back to result", close)
+    const head = element("div", "head", back, element("h3", "", reportTitles[kind]))
+    if (meta.onDismiss) {
+      const hide = textButton("quiet", "Hide", () => {
+        panel.hidePopover()
+        meta.onDismiss()
+      })
+      hide.title = "Hide this badge. Nothing is sent."
+      head.append(hide)
+    }
+
+    const chips = element("div", "chips")
+    chips.setAttribute("role", "group")
+    chips.setAttribute("aria-label", "Reasons")
+    const chipNodes = new Map()
+    function syncChips() {
+      for (const [reason, node] of chipNodes)
+        node.setAttribute("aria-pressed", String(reason === claim || context.has(reason)))
+    }
+    for (const reason of [...claims[kind], ...contextReasons]) {
+      const chip = textButton("chip", reason[1], () => {
+        // Claims contradict each other, so picking one replaces the other.
+        if (reason[2]) claim = reason
+        else if (!context.delete(reason)) context.add(reason)
+        syncChips()
+      })
+      chipNodes.set(reason, chip)
+      chips.append(chip)
+    }
+    syncChips()
+
+    const text = document.createElement("textarea")
+    text.value = reportText(meta.text)
+    text.readOnly = true
+    text.spellcheck = false
+    text.setAttribute("aria-label", "Text to send")
+    const count = element("span", "")
+    function syncText() {
+      const words = text.value.trim() ? text.value.trim().split(/\s+/).length : 0
+      count.textContent = `Text to send · ${words} ${words === 1 ? "word" : "words"}`
+      send.disabled = !words
+    }
+    function finishEdit() {
+      text.value = reportText(text.value)
+      text.readOnly = true
+      edit.textContent = "Edit"
+      syncText()
+    }
+    const edit = textButton("quiet", "Edit", () => {
+      if (!text.readOnly) return finishEdit()
+      text.readOnly = false
+      edit.textContent = "Done"
+      text.focus({ preventScroll: true })
+    })
+
+    const status = element("span", "status")
+    status.setAttribute("role", "status")
+    const send = textButton("send", "Send report", submit)
+    text.oninput = syncText
+    syncText()
+
+    const form = element("div", "form",
+      chips,
+      element("div", "line", count, edit),
+      text,
+      element("small", "", "Sends this text, model, verdict, scores, site name & reasons. No handle or URL."),
+    )
+    const foot = element("div", "foot", status, send)
+    const sheet = element("div", "well sheet", head, form, foot)
+    sheet.hidden = true
+    panel.append(sheet)
+
+    function open() {
+      sheet.hidden = false
+      panel.classList.add("reporting")
+      trigger.setAttribute("aria-expanded", "true")
+      panel.scrollTop = 0
+      slideIn([sheet], 12)
+      back.focus({ preventScroll: true })
+    }
+
+    function showResult() {
+      sheet.hidden = true
+      panel.classList.remove("reporting")
+      trigger.setAttribute("aria-expanded", "false")
+    }
+
+    function close() {
+      showResult()
+      slideIn([...panel.children].filter((node) => node !== sheet), -12)
+      trigger.focus({ preventScroll: true })
+    }
+
+    async function submit(event) {
+      // The page can reach this open shadow root. Only a real press may send anything.
+      if (!event.isTrusted) return
+      finishEdit()
+      if (send.disabled) return
+      const unit = (value) => Math.min(1, value) // Float sums can land just above 1.
+      const payload = {
+        text: text.value,
+        verdict: kind,
+        expectedVerdict: claim[2],
+        probs: report.probs.map(unit),
+        aiScore: unit(report.aiScore),
+        aiCutoff: report.aiCutoff,
+        customThreshold: threshold,
+        sections: report.sections,
+        site: meta.site,
+        reasons: [claim, ...context].map(([id]) => id),
+      }
+      send.disabled = form.inert = true
+      send.textContent = "Sending…"
+      status.textContent = ""
+      let reply
+      try {
+        reply = await api.runtime.sendMessage({ target: "feedback", payload })
+      } catch {
+        reply = { error: "The extension disconnected. Reload this tab." }
+      }
+      form.inert = false
+      if (reply?.ok) showSent()
+      else {
+        send.disabled = false
+        send.textContent = "Retry"
+        status.textContent = reply?.error ?? "The extension did not respond."
+      }
+      // Disabling the button dropped its focus.
+      if (!sheet.hidden && panel.matches(":popover-open"))
+        foot.lastChild.focus({ preventScroll: true })
+    }
+
+    function showSent() {
+      trigger.replaceChildren(svgNode(pixelSVG(glyphs.check)))
+      trigger.title = "Report sent"
+      trigger.setAttribute("aria-label", "Report sent")
+      trigger.classList.add("done")
+      status.textContent = "Report sent. Thanks."
+      form.replaceWith(element("div", "sent", svgNode(pixelSVG(glyphs.check, 2)), status))
+      foot.replaceChildren(textButton("send", "Done", () => panel.hidePopover()))
+      // Nothing is left to finish, so the popover reopens on the result.
+      panel.addEventListener("toggle", ({ newState }) => {
+        if (newState === "closed") showResult()
+      })
+    }
+  }
+
   function hasEnoughWords(text) {
     return text.split(/\s+/, 50).length === 50
   }
@@ -196,7 +476,9 @@
     return `<svg class="ico" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${v.crt}</svg>`
   }
 
-  function display(node, report, threshold, range, prefs) {
+  // `meta` describes the scanned text: { text, site, onDismiss }. It turns on the report flow.
+  // `onDismiss` hides the badge on this post, so a selection has none.
+  function display(node, report, threshold, range, prefs, meta) {
     const kind = report.profile ? "profile" : verdict(report, threshold)
     const v = verdicts[kind] || verdicts.error
     const customCfg =
@@ -244,7 +526,7 @@
       ${fontFaceCSS()}
       :host{position:absolute;inset:auto;z-index:2147483646;display:block;width:max-content;line-height:1;direction:ltr}
       button,aside{font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;box-sizing:border-box;-webkit-font-smoothing:antialiased}
-      button{
+      .badge{
         display:inline-flex;align-items:center;justify-content:center;gap:4px;
         height:18px;padding:${iconOnly ? "0" : "0 5px"};${iconOnly ? "width:18px;" : ""}
         border:0;cursor:pointer;white-space:nowrap;
@@ -256,14 +538,18 @@
         ${range ? "" : feedLensBadgeOutline(prefs?.badgeOutline, dark ? 68 : 62)}
         transition:background-color 140ms ease-out,opacity 140ms ease-out;
       }
-      button .lbl{margin-inline-end:-0.02em}
-      :host([data-compact]) button{width:18px;padding:0}
-      :host([data-compact]) button .lbl{display:none}
-      button:hover,button:focus-visible,button:has(+ :popover-open){
+      .badge .lbl{margin-inline-end:-0.02em}
+      :host([data-compact]) .badge{width:18px;padding:0}
+      :host([data-compact]) .badge .lbl{display:none}
+      :host([data-backed]){
+        background:var(--te-bg);
+        box-shadow:-8px 0 6px -2px var(--te-bg),4px 0 0 0 var(--te-bg);
+      }
+      .badge:hover,.badge:focus-visible,.badge:has(+ :popover-open){
         opacity:1;
         background-color:color-mix(in srgb,currentColor ${Math.min(28, fillTint + 11)}%,transparent);
       }
-      button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+      .badge:focus-visible{outline:2px solid currentColor;outline-offset:1px}
       .ico{display:block;flex:none}
       button:disabled{cursor:default}
       @media (prefers-reduced-motion:no-preference){
@@ -271,8 +557,8 @@
         @keyframes scan-dots{from{clip-path:inset(0 70% 0 0)}to{clip-path:inset(0 -30% 0 0)}}
       }
       aside{
-        position:fixed;inset:auto;margin:0;overflow:auto;
-        max-height:calc(100vh - 20px);width:min(288px,calc(100vw - 20px));
+        position:fixed;inset:auto;margin:0;overflow:hidden auto;
+        max-height:calc(100% - 20px);width:min(288px,calc(100vw - 20px));
         padding:6px;border-radius:12px;
         color:#f4f4f6;background:oklch(0.165 0.006 265);
         border:1px solid rgb(255 255 255 / 0.11);
@@ -316,8 +602,9 @@
       .hb-svg{display:block;width:100%;height:8px}
       .note{padding:2px 6px 4px;font:500 10px/1.35 "Azeret Mono",ui-monospace,monospace;color:oklch(0.69 0.006 265)}
       .err{padding:8px 10px;font-size:12px;line-height:1.4;color:#d0d0d8}
+      ${meta?.text ? sheetCSS : ""}
     `
-    const button = document.createElement("button")
+    const button = element("button", "badge")
     button.type = "button"
     button.setAttribute("aria-label", `Turing Eyes · ${label}`)
     button.setAttribute("aria-haspopup", "dialog")
@@ -440,7 +727,8 @@
         readout.append(element("span", "delta", `${delta >= 0 ? "+" : ""}${delta} vs cutoff`))
       }
       panel.setAttribute("aria-label", `Turing Eyes · ${label} · AI cutoff ${cutoff}%`)
-      panel.append(element("div", "well gauge-well", element("div", "g-wrap", gauge, readout)))
+      const well = element("div", "well gauge-well", element("div", "g-wrap", gauge, readout))
+      panel.append(well)
       appendBreakdown(scores, 1)
       if (report.sections > 1) {
         const note = document.createElement("small")
@@ -448,6 +736,7 @@
         note.textContent = `${report.sections} sections weighted by length`
         panel.append(note)
       }
+      if (meta?.text) addReportSheet({ panel, well, kind, report, threshold, meta })
     }
 
     if (scores || report.profile) {
@@ -455,7 +744,8 @@
     }
 
     host.onclick = (event) => event.stopPropagation()
-    host.onkeydown = (event) => event.stopPropagation()
+    // Typing in the report text must not trigger the page's keyboard shortcuts.
+    host.onkeydown = host.onkeypress = host.onkeyup = (event) => event.stopPropagation()
     if (range) {
       button.remove()
       document.documentElement.append(host)
@@ -507,7 +797,7 @@
     selectionHost = display(document.body, report, threshold, range, {
       iconStyle,
       badges,
-    })
+    }, { text, site: "selection" })
   }
 
   globalThis.feedLens = {

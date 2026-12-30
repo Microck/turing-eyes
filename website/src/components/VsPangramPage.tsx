@@ -81,7 +81,7 @@ export function VsPangramPage() {
 
             <p className="privacy-lead">
               Turing Eyes is a free, open-source browser extension that runs a local 4B INT4
-              WebGPU model so zero post text leaves your device, whereas Pangram and GPTZero are
+              WebGPU model so zero post text leaves your device during scanning, whereas Pangram and GPTZero are
               cloud-hosted AI detectors with paid tiers. Choose Turing Eyes for private,
               unlimited local feed scanning; choose Pangram or GPTZero if you need short-text
               checks, image detection, classroom integrations, or better odds against paid humanizers.

@@ -33,6 +33,34 @@ function githubText(node) {
   return copy.textContent.trim()
 }
 
+function isAbove(el, node) {
+  return !!(el.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+}
+
+// Some headers have no author markup, such as quotes and deleted accounts.
+function headerAbove(card, node) {
+  const words = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+  while (words.nextNode() && !node.contains(words.currentNode)) {
+    const el = words.currentNode.parentElement
+    // Screen reader labels are usually 1px tall.
+    if (words.currentNode.data.trim() && el.getBoundingClientRect().height >= 8)
+      return el
+  }
+}
+
+// Skip avatar links, hidden names and the authors of nested replies.
+function authorAbove(card, node, selector) {
+  return Array.from(card.querySelectorAll(selector)).find(
+    (el) =>
+      el.textContent.trim() &&
+      el.getClientRects().length &&
+      // On Medium the post is the card, so its author sits inside it.
+      (node === card || isAbove(el, node)),
+  )
+}
+
+// A quote is a card inside the article of the post that quotes it.
+const xCardSelector = '[role="link"], [data-href*="/status/"], article'
 const xPostSelector = 'article [data-testid="tweetText"], article div[dir="auto"][lang]'
 
 const feedLensSites = [
@@ -43,6 +71,7 @@ const feedLensSites = [
     skipPath: /^\/(messages|i\/chat)(?:\/|$)/,
     postSelector: xPostSelector,
     containerSelector: "article",
+    cardSelector: xCardSelector,
     extractText(node) {
       let fullText
       function receive(event) {
@@ -77,31 +106,35 @@ const feedLensSites = [
         !!card.querySelector('a[href*="/status/"]')
     },
     byline(card, node) {
-      // A quote can have its own author inside the same article.
-      let author
-      for (const candidate of card.querySelectorAll(
-        '[data-testid="User-Name"], header, a[href*="/status/"] time, a[href^="/"]',
-      )) {
-        if (
-          !(
-            candidate.compareDocumentPosition(node) &
-            Node.DOCUMENT_POSITION_FOLLOWING
+      // Search the quote before the article, or it takes the outer author.
+      let post = node.closest(xCardSelector)
+      while (post) {
+        const above = Array.from(
+          post.querySelectorAll(
+            '[data-testid="User-Name"], header, a[href*="/status/"] time, a[href^="/"]',
+          ),
+        ).filter((el) => el.closest("article") === card && isAbove(el, node))
+        // "Replying to @name" also links to a profile, below the author.
+        const author =
+          above.findLast((el) => !el.matches("a")) ??
+          above.findLast(
+            (el) =>
+              /^\/\w+\/?$/.test(el.pathname) &&
+              /^[^@]/.test(el.textContent.trim()) &&
+              !el.closest('[data-testid="tweetText"],div[lang]'),
           )
-        )
-          break
-        if (candidate.closest("article") !== card) continue
-        if (candidate.matches("a")) {
-          if (
-            !/^\/[\w]+\/?$/.test(candidate.pathname) ||
-            !candidate.textContent.trim() ||
-            candidate.closest('[data-testid="tweetText"],div[lang]') ||
-            author?.pathname === candidate.pathname
+        if (author)
+          return (
+            author.closest("a") ??
+            Array.from(author.querySelectorAll("a[href]")).find((link) =>
+              link.textContent.trim(),
+            ) ??
+            author
           )
-            continue
-        }
-        author = candidate
+        const header = headerAbove(post, node)
+        if (header || post === card) return header
+        post = post.parentElement.closest(xCardSelector)
       }
-      return author?.closest("a") ?? author?.querySelector("a[href]") ?? author
     },
     profile: profileAt(
       /^\/([^/]+)(?:\/with_replies|\/articles|\/media)?\/?$/i,
@@ -123,8 +156,9 @@ const feedLensSites = [
       const authors = card.querySelectorAll(
         '.update-components-actor__name, [data-view-name="feed-actor"] a, header a[href*="/in/"], [componentkey^="update-card-focus"] div > a:is([href*="/in/"], [href*="/company/"]):has(p)',
       )
-      return Array.from(authors).findLast(
-        (author) => author.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      return (
+        Array.from(authors).findLast((author) => isAbove(author, node)) ??
+        headerAbove(card, node)
       )
     },
     profile: profileAt(
@@ -136,14 +170,18 @@ const feedLensSites = [
     id: "reddit",
     label: "Reddit",
     hosts: ["www.reddit.com", "old.reddit.com"],
+    // Comments on old.reddit.com are as wide as the window.
+    railWidth: 700,
     skipPath: /^\/(message|notifications|chat)(?:\/|$)/,
     postSelector:
       'shreddit-post [slot="text-body"], shreddit-comment [slot="comment"], .thing .usertext-body .md',
     containerSelector: "shreddit-post, shreddit-comment, .thing",
-    byline: (card) =>
-      card.querySelector(
+    byline: (card, node) =>
+      authorAbove(
+        card,
+        node,
         '[slot="authorName"], [slot="author-name"], .tagline a.author, a[href^="/user/"]',
-      ),
+      ) ?? headerAbove(card, node),
     profile: profileAt(
       /^\/(?:user|u)\/([^/]+)(?:\/(?:comments|submitted|posts|overview|gilded))?\/?$/i,
       "shreddit-profile-header h1, [data-testid='profile-name'], .side .titlebox h1, .pagename, main h1",
@@ -157,10 +195,12 @@ const feedLensSites = [
     postSelector: '[data-testid="postText"]',
     containerSelector:
       '[data-testid^="feedItem-by-"], [data-testid^="postThreadItem-by-"], article, [role="article"]',
-    byline: (card) =>
-      card.querySelector(
+    byline: (card, node) =>
+      authorAbove(
+        card,
+        node,
         'a[href^="/profile/"]:not([href*="/post/"], [aria-label^="Reposted"], :has(img,svg))',
-      ),
+      ) ?? headerAbove(card, node),
     profile: profileAt(
       /^\/profile\/([^/]+)(?:\/(?:replies|media|posts))?\/?$/,
       '[data-testid="profileHeaderDisplayName"], [data-testid="profileHeaderHandle"], [data-testid="profileView"] h1',
@@ -175,13 +215,16 @@ const feedLensSites = [
       'span[dir="auto"]:not(:has(span[dir="auto"])), [data-pressable-container] [dir="auto"][lang]',
     containerSelector:
       'article, [role="article"], [data-pressable-container], [aria-posinset]',
-    byline: (card) =>
-      card.querySelector('a[href^="/@"]:not([href*="/post/"]):not(:has(img))'),
+    byline: (card, node) =>
+      authorAbove(card, node, 'a[href^="/@"]:not([href*="/post/"]):not(:has(img))') ??
+      headerAbove(card, node),
   },
   {
     id: "hn",
     label: "Hacker News",
     hosts: ["news.ycombinator.com"],
+    // Rows are as wide as the window, so keep the badge after the links by the author.
+    alignRight: false,
     postSelector: ".commtext, .toptext",
     containerSelector: ".athing, .fatitem, .comment-tree tr, tr:has(.toptext)",
     byline: (card) =>
@@ -222,10 +265,14 @@ const feedLensSites = [
         .join("\n")
         .trim()
     },
-    byline: (card) =>
-      card.querySelector(
+    byline: (card, node) =>
+      authorAbove(
+        card,
+        node,
         '.byline-names a, .post-author a, .byline-wrapper time, a[href*="/@"]:not(:has(img))',
-      ) ?? card.querySelector(".byline-names"),
+      ) ??
+      authorAbove(card, node, ".byline-names") ??
+      headerAbove(card, node),
     profile: profileAt(
       /^\/@([^/]+)\/?$/,
       'main h1, [data-testid="profile-name"], .profile-header h1, a:not([href]) > [data-base-ui-tooltip-trigger]',
@@ -240,16 +287,20 @@ const feedLensSites = [
     containerSelector:
       '.timeline-comment, .js-comment:has(.timeline-comment-header), [data-testid="issue-body"], [data-testid="issue-comment"], [data-testid^="comment-viewer-outer-box"], [id^="issuecomment-"], [id^="discussioncomment-"], .TimelineItem',
     extractText: githubText,
-    byline: (card) =>
-      card.querySelector(
+    byline: (card, node) =>
+      authorAbove(
+        card,
+        node,
         '.timeline-comment-header-text a[href], a[class*="authorLoginLink"], a[data-hovercard-type="user"]:not(:has(img)), .timeline-comment-header .author, a.author, [data-testid="actor-link"], [data-testid="comment-header"] a[href], [data-testid="issue-comment-header"] a[href], [data-testid="issue-body-header"] a[href], [class*="CommentHeader"] a[href]:not(:has(img))',
-      ),
+      ) ?? headerAbove(card, node),
     profile: profileAt(/^\/([^/]+)\/?$/, ".vcard-names .p-nickname"),
   },
   {
     id: "medium",
     label: "Medium",
     hosts: ["*.medium.com"],
+    // A story's article is as wide as the window, with the text in a 680px column.
+    railWidth: 620,
     postSelector: 'article:has(section, [data-testid="post-preview"])',
     containerSelector: "article",
     extractText(card) {
@@ -262,8 +313,10 @@ const feedLensSites = [
         .join("\n")
         .trim()
     },
-    byline: (card) =>
-      card.querySelector(
+    byline: (card, node) =>
+      authorAbove(
+        card,
+        node,
         '[data-testid="authorName"], a[href*="/@"]:not(:has(img))',
       ),
   },
@@ -271,10 +324,14 @@ const feedLensSites = [
     id: "youtube",
     label: "YouTube",
     hosts: ["*.youtube.com"],
+    // Comments fill the space beside the sidebar.
+    railWidth: 660,
     postSelector:
       "ytd-comment-view-model #content-text, ytd-comment-renderer #content-text",
     containerSelector: "ytd-comment-view-model, ytd-comment-renderer",
-    byline: (card) => card.querySelector("#author-text, #header-author a"),
+    byline: (card, node) =>
+      authorAbove(card, node, "#author-text, #header-author a") ??
+      headerAbove(card, node),
   },
   {
     id: "quora",
@@ -284,10 +341,14 @@ const feedLensSites = [
       ".q-text.qu-truncateLines--5, .puppeteer_test_answer_content, .Answer .answer_content, [data-testid='answer-content']",
     containerSelector:
       '.Answer, .q-box:has(a[href*="/profile/"]):has(.puppeteer_test_answer_content), [class*="dom_annotate_question_answer_item"], article, [role="article"]',
-    byline: (card) =>
-      card.querySelector('a[href*="/profile/"]:not(:has(img)), .user'),
+    byline: (card, node) =>
+      authorAbove(card, node, 'a[href*="/profile/"]:not(:has(img)), .user') ??
+      headerAbove(card, node),
   },
 ].map((site) => ({
+  // Post badges go at the right of the header. railWidth caps their distance, in pixels,
+  // from the start of the author's name where cards can be much wider than the text.
+  alignRight: true,
   extractText: (node) => node.innerText.trim(),
   matchHost: (host) =>
     site.hosts.some((domain) =>

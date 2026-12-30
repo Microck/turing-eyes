@@ -326,7 +326,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
                     <a href="/webgpu/" className="inline-doc-link">
                       locally over WebGPU
                     </a>
-                    . No post text leaves your machine. Read the{" "}
+                    . No post text leaves your machine during scanning. Read the{" "}
                     <a href="/privacy/" className="inline-doc-link">
                       privacy policy
                     </a>{" "}

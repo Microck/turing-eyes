@@ -78,17 +78,18 @@ export function PrivacyPage() {
               <p className="privacy-updated">Updated December 30, 2026</p>
 
               <p className="privacy-lead">
-                Turing Eyes checks text for signs of AI writing on your device. It does
-                not send posts, comments, selected text, or scan results to a server. It
-                has no ads, analytics, or tracking. The only exception is Heimdall Eyes,
-                the optional paid video plan, which sends the YouTube videos you choose
-                to our servers as described below.
+                Turing Eyes checks text for signs of AI writing on your device. Scanning is
+                fully local, and the extension never sends posts, comments, selected text,
+                or scan results automatically. Text leaves your device only if you choose to
+                report a wrong verdict. Heimdall Eyes, the optional paid video plan, sends
+                the YouTube videos you choose to our servers. Both are described below.
+                Turing Eyes has no ads, analytics, or tracking.
               </p>
 
               <dl className="privacy-facts" aria-label="Privacy summary">
                 <div className="privacy-fact-card">
                   <dt>0 bytes</dt>
-                  <dd>Post text or scan results sent off your device</dd>
+                  <dd>Post text or scan results sent automatically</dd>
                 </div>
                 <div className="privacy-fact-card">
                   <dt>100 in RAM</dt>
@@ -142,6 +143,41 @@ export function PrivacyPage() {
                     the last 24 hours. Older entries are removed when a new result is
                     logged, so they can remain on disk between scans. The browser also
                     keeps temporary loading and scan status for the current session.
+                  </p>
+                </article>
+
+                <article className="privacy-block">
+                  <h2>Wrong-verdict reports</h2>
+                  <p>
+                    If you think a verdict is wrong, you can report it from the thumbs-down
+                    icon in the result. This is optional. The extension sends nothing until
+                    you click the icon, see the text that will be sent, and choose{" "}
+                    <strong>Send report</strong>.
+                  </p>
+                  <p>
+                    Before showing you the text, the extension removes the @handles, web
+                    links, and email addresses it recognizes. This can miss some personal
+                    details, so check the text and choose <strong>Edit</strong> to remove
+                    anything else you do not want to send.
+                  </p>
+                  <p>
+                    A report contains the text as you reviewed or edited it, the verdict, its
+                    scores, the cutoff, your custom threshold if you set one, the number of
+                    sections scanned, the reasons you selected, including what you think the
+                    verdict should have been, the name of the platform (or a note that the
+                    text was a selection), and the model and extension versions. It does not
+                    include your account handle, the page address, the author&apos;s name, or
+                    cookies. The name of a person can still appear if it is part of the text.
+                  </p>
+                  <p>
+                    The Turing Eyes API stores the report, a hash of its text, its word count,
+                    when it was first and last sent, and how many times the same text was
+                    reported. Reports are used to evaluate and improve future Turing models
+                    (including calibration and training) and are kept for up to 12 months.
+                    Your IP address is used briefly to limit how many reports can be sent
+                    and is not stored with them. The API runs on Cloudflare and stores
+                    reports in a Neon database. <strong>Hide</strong>, in the same panel,
+                    hides the badge on that post and sends nothing.
                   </p>
                 </article>
 
@@ -220,10 +256,13 @@ export function PrivacyPage() {
                 <article className="privacy-block">
                   <h2>How data is used</h2>
                   <p>
-                    Turing Eyes uses browser data only to provide the scanning, badge, and
-                    summary features described here. It does not sell or share that data,
-                    use it for advertising, or train models on it. Turing Eyes complies
-                    with the Limited Use restrictions in the{" "}
+                    Turing Eyes uses browser data only to provide the scanning, badge,
+                    summary, and reporting features described here. It never sells data,
+                    uses it for advertising, or trains models on your browsing or scanned
+                    posts. Only wrong-verdict reports you explicitly choose to send may be
+                    used to evaluate and improve future Turing models, and they are deleted
+                    within 12 months. Turing Eyes complies with the Limited Use restrictions
+                    in the{" "}
                     <a
                       href="https://developer.chrome.com/docs/webstore/program-policies/policies#limited_use"
                       target="_blank"

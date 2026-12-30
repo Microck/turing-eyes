@@ -27,7 +27,10 @@ manifest["browser_specific_settings"] = {
     "gecko": {
         "id": "turing-eyes@micr.dev",
         "strict_min_version": "140.0",
-        "data_collection_permissions": {"required": ["none"]},
+        "data_collection_permissions": {
+            "required": ["none"],
+            "optional": ["websiteContent"],
+        },
     },
 }
 package("-firefox")

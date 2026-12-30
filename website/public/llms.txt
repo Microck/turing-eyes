@@ -1,6 +1,6 @@
 # Turing Eyes
 
-> Free open-source browser extension that spots AI writing as you scroll across eleven feeds using a local INT4 WebGPU model, so no text leaves your device.
+> Free open-source browser extension that spots AI writing as you scroll across eleven feeds using a local INT4 WebGPU model, so no text leaves your device during scanning.
 
 Turing Eyes runs **Turing 4B INT4** directly in desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled. It labels posts of 50 words or more as Human, Assisted, or AI with a click-to-open score breakdown, customizable CRT and Classic badges, a custom AI cutoff slider, and an optional right-click "Check selection" command for other web pages.
 
@@ -17,7 +17,7 @@ Turing Eyes runs **Turing 4B INT4** directly in desktop Chrome, Chromium browser
 ## Key Facts
 
 - **Price:** Free and open source (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0, commercial licensing available via turing-eyes@micr.dev). Extension versions up to 0.2.9 download the archived Mesmer-based 4B (`Microck/turing-eyes-mesmer-legacy-int4`), also licensed CC BY-NC-SA 4.0. Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
-- **Version:** 0.3.0.
+- **Version:** 0.3.1.
 - **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
 - **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora, plus other pages through the optional right-click check.
 - **Minimum length:** 50 words per post or selection.
