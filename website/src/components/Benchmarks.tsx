@@ -319,8 +319,9 @@ export function Benchmarks({ detailed = false }: { detailed?: boolean }) {
         <HighlightsTable detectors={["te4b", "te9b", "pangram"]} />
         <p className="bench-note">
           Large figures for Turing are at full precision, with the compressed build below.
-          Pangram&apos;s figures are published results, and its web page and StealthGPT samples
-          are different from the ones used here. {LEGACY_WEIGHTS_NOTE}{" "}
+          Pangram&apos;s figures are published results; Epoch AI and the 7,635-text UChicago
+          StealthGPT suite match directly, while Pangram&apos;s web page score uses its private
+          781,981-page sample. {LEGACY_WEIGHTS_NOTE}{" "}
           <a href="/vs/pangram/" className="inline-doc-link">
             Compare Turing Eyes with Pangram and GPTZero
           </a>
@@ -349,10 +350,13 @@ export function Benchmarks({ detailed = false }: { detailed?: boolean }) {
         <section>
           <h2>Who measured what</h2>
           <p>
-            Turing 4B, Turing 9B, EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact
+            Turing 4B and Turing 9B were evaluated at full parity across 132,617 pre-2022 FineWeb
+            pages, all 7,635 UChicago StealthGPT texts (50+ words), all 7,308 UChicago frontier AI
+            texts, all 6,482 ELLIPSE essays, and all 1,089 Epoch AI passages (including the 297
+            imitation-only split). EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact
             same 13,090 matched documents (4,000 locked eval docs and 9,090 real-world docs). Every
             other row links to the place where its number was published. If a row used different
-            texts, it says so under the name, and small differences between those rows mean little.
+            texts, it says so under the name.
           </p>
         </section>
         <section>

@@ -169,9 +169,10 @@ export function VsPangramPage() {
                 <p>
                   Large figures for Turing Eyes are at full precision, with the compressed build
                   below. Turing Eyes measured its own columns, while the Pangram and GPTZero
-                  figures come from published reports and cover versions 4, 4.1 and 5.0b. Their web
-                  page and StealthGPT samples are different, so small gaps on those rows mean
-                  little. The <a href="/benchmarks/">benchmarks page</a> links every source.
+                  figures come from published reports and cover versions 4, 4.1 and 5.0b. Epoch AI
+                  and the 7,635-text UChicago StealthGPT suite match directly, while Pangram&apos;s
+                  web page score uses its private 781,981-page sample. The{" "}
+                  <a href="/benchmarks/">benchmarks page</a> links every source.
                 </p>
               </article>
 
