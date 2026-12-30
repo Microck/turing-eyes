@@ -75,7 +75,7 @@ export function PrivacyPage() {
               </a>
 
               <h1 className="privacy-title">Turing Eyes privacy policy</h1>
-              <p className="privacy-updated">Updated December 17, 2026</p>
+              <p className="privacy-updated">Updated December 30, 2026</p>
 
               <p className="privacy-lead">
                 Turing Eyes checks text for signs of AI writing on your device. It does
@@ -157,10 +157,13 @@ export function PrivacyPage() {
                       model files from Hugging Face
                       <ExternalArrowIcon size={11} />
                     </a>
-                    . The browser caches the files locally and may request missing files
-                    again. The file hosts receive ordinary network information such as
-                    your IP address and the requested file name. These requests omit
-                    account cookies and scanned text. See{" "}
+                    . The extension uses the browser&apos;s{" "}
+                    <code>unlimitedStorage</code> permission solely to cache these local
+                    model weights in browser storage without quota eviction, and may
+                    request missing files again if a download was interrupted. The file
+                    hosts receive ordinary network information such as your IP address and
+                    the requested file name. These requests omit account cookies and
+                    scanned text. See{" "}
                     <a
                       href="https://huggingface.co/privacy"
                       target="_blank"

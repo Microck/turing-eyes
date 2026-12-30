@@ -121,11 +121,11 @@ export function WebGpuGuidePage() {
                   Each inference window supports up to 1,023 text tokens and 512 sentences.
                 </p>
                 <p>
-                  To fit comfortably in consumer browser VRAM, Turing Eyes re-quantizes the
-                  upstream INT8 projections to signed INT4 in groups of 32, splits INT8 embeddings
-                  across 61 shards, and keeps layer norms and classifier heads in FP32. Custom
-                  WGSL compute shaders execute the forward pass without requiring Python, Docker,
-                  or a local server.
+                  To fit comfortably in consumer browser VRAM, Turing Eyes quantizes the
+                  full-precision BF16 projections directly to signed INT4 in groups of 32, splits
+                  INT8 embeddings across 61 shards, and keeps layer norms and the compact 61 KB
+                  document classifier head in FP32. Custom WGSL compute shaders execute the
+                  forward pass without requiring Python, Docker, or a local server.
                 </p>
               </article>
 

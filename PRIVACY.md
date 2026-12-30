@@ -1,6 +1,6 @@
 # Turing Eyes privacy policy
 
-Updated December 14, 2026
+Updated December 30, 2026
 
 Turing Eyes checks text for signs of AI writing on your device. It does not send posts, comments, selected text or scan results to a server. It has no ads, analytics or tracking.
 
@@ -18,7 +18,7 @@ The browser stores your preferences and up to 480 recent scan records. Each reco
 
 ## Model downloads
 
-When you start the download, your browser fetches about 2.9 GB of [model files from Hugging Face](https://huggingface.co/Microck/turing-eyes-int4). The browser caches the files locally and may request missing files again. The file hosts receive ordinary network information such as your IP address and the requested file name. These requests omit account cookies and scanned text. See [Hugging Face’s privacy policy](https://huggingface.co/privacy).
+When you start the download, your browser fetches about 2.9 GB of [model files from Hugging Face](https://huggingface.co/Microck/turing-4b-int4). The extension requests the browser's `unlimitedStorage` permission solely to cache these local model weight files in browser storage (Cache API) without quota eviction so you do not have to re-download them. The browser may request missing files again if a download was interrupted. The file hosts receive ordinary network information such as your IP address and the requested file name. These requests omit account cookies and scanned text. See [Hugging Face’s privacy policy](https://huggingface.co/privacy).
 
 Choose **Settings** and then **Clear cached model** to remove the downloaded files and stop scanning. To remove the extension and its stored preferences and scan log, uninstall Turing Eyes.
 
