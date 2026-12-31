@@ -11,6 +11,14 @@ import {
   PlatformIcon,
 } from "./Icons";
 
+function SourceLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
 export function VsPangramPage() {
   return (
     <div className="site-shell">
@@ -77,14 +85,14 @@ export function VsPangramPage() {
             </a>
 
             <h1 className="privacy-title">Turing Eyes vs Pangram and GPTZero</h1>
-            <p className="privacy-updated">Updated December 30, 2026</p>
+            <p className="privacy-updated">Updated December 31, 2026</p>
 
             <p className="privacy-lead">
               Turing Eyes is a free, open-source browser extension that runs a local 4B INT4
               WebGPU model so zero post text leaves your device during scanning, whereas Pangram and GPTZero are
               cloud-hosted AI detectors with paid tiers. Choose Turing Eyes for private,
-              unlimited local feed scanning; choose Pangram or GPTZero if you need short-text
-              checks, image detection, classroom integrations, or better odds against paid humanizers.
+              unlimited local feed scanning; choose Pangram or GPTZero if you need
+              image detection, classroom integrations, or better odds against paid humanizers.
             </p>
           </div>
         </section>
@@ -109,7 +117,7 @@ export function VsPangramPage() {
                     <tr>
                       <th scope="row">Price</th>
                       <td>$0 forever (open source)</td>
-                      <td>Free tier with limits; paid subscription plans</td>
+                      <td>Free tier (2,000 words/day); paid subscription plans</td>
                       <td>Free tier (10,000 words/mo); paid subscription plans</td>
                     </tr>
                     <tr>
@@ -121,26 +129,26 @@ export function VsPangramPage() {
                     <tr>
                       <th scope="row">Account required</th>
                       <td>No</td>
-                      <td>Yes for full features</td>
-                      <td>Yes for higher limits</td>
+                      <td>Yes</td>
+                      <td>Yes for the browser extension</td>
                     </tr>
                     <tr>
                       <th scope="row">Browsers</th>
                       <td>Desktop Chrome, Chromium, Firefox (WebGPU)</td>
                       <td>Chrome, Firefox</td>
-                      <td>Chrome</td>
+                      <td>Chrome, Edge, Firefox</td>
                     </tr>
                     <tr>
                       <th scope="row">Auto feed badges</th>
                       <td>11 sites (X, LinkedIn, Reddit, Bluesky, Threads, HN, Substack, GitHub, Medium, YouTube, Quora) + right-click</td>
-                      <td>Feed Scanner on major social feeds + selection</td>
-                      <td>AI Vision extension on select feeds + Google Docs</td>
+                      <td>Feed Scanner on X, LinkedIn, Reddit, Substack, and Medium (paid plans) + right-click</td>
+                      <td>AI Vision on 9 sites, including X, LinkedIn, Reddit, and YouTube (100 scans/hour on the free plan) + Google Docs</td>
                     </tr>
                     <tr>
                       <th scope="row">Minimum length</th>
                       <td>50 words</td>
-                      <td>Supports shorter snippets (~50 characters)</td>
-                      <td>250 characters recommended</td>
+                      <td>50 words</td>
+                      <td>250 characters in its Word add-in</td>
                     </tr>
                     <tr>
                       <th scope="row">Local disk / GPU</th>
@@ -156,6 +164,18 @@ export function VsPangramPage() {
                     </tr>
                   </tbody>
                 </table>
+                {/* Competitor facts go stale. Recheck these pages and the date when the table changes. */}
+                <p>
+                  Pangram and GPTZero details were checked on December 31, 2026. Pangram:{" "}
+                  <SourceLink href="https://www.pangram.com/knowledge-hub/pangram-subscription-tiers">plans</SourceLink>,{" "}
+                  <SourceLink href="https://www.pangram.com/knowledge-hub/what-is-the-pangram-chrome-extension">extension</SourceLink>,{" "}
+                  <SourceLink href="https://www.pangram.com/solutions/chrome-extension">Feed Scanner</SourceLink>,{" "}
+                  <SourceLink href="https://addons.mozilla.org/firefox/addon/pangram-ai-detection/">Firefox add-on</SourceLink>, and{" "}
+                  <SourceLink href="https://www.pangram.com/knowledge-hub/minimum-and-maximum-input-sizes">minimum length</SourceLink>. GPTZero:{" "}
+                  <SourceLink href="https://support.gptzero.me/articles/1272562776-what-is-the-difference-between-the-free-and-paid-for-plans">plans</SourceLink>,{" "}
+                  <SourceLink href="https://support.gptzero.me/articles/1675846160-ai-vision">AI Vision and browsers</SourceLink>, and{" "}
+                  <SourceLink href="https://support.gptzero.me/articles/8893155578-how-can-i-use-the-microsoft-word-add-in-to-check-for-ai">Word add-in</SourceLink>.
+                </p>
               </article>
 
               <article className="privacy-block bench-tables">
@@ -180,8 +200,7 @@ export function VsPangramPage() {
                 <h2>Where Pangram and GPTZero are better</h2>
                 <p>
                   Turing Eyes is not the right choice for every workflow. Pick{" "}
-                  <strong>Pangram</strong> if you want AI image detection, very short post checks
-                  under 50 words, stronger results on text rewritten by humanizers, or a cloud
+                  <strong>Pangram</strong> if you want AI image detection, stronger results on text rewritten by humanizers, or a cloud
                   extension that works without a 2.90 GB local download or WebGPU GPU. Pick <strong>GPTZero</strong> if you are an educator who needs
                   Google Docs writing replay, Canvas/Classroom LMS integrations, or institutional
                   reporting. Pick either paid service if you need an enterprise SLA.
