@@ -96,7 +96,7 @@ async function sendFeedback(payload) {
       body: JSON.stringify({
         ...payload,
         modelVersion: "turing-4b-int4",
-        extensionVersion: api.runtime.getManifest?.().version ?? "0.3.1",
+        extensionVersion: api.runtime.getManifest?.().version ?? "0.3.2",
       }),
       credentials: "omit",
       cache: "no-store",

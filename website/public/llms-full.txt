@@ -12,7 +12,7 @@ Legacy Mesmer 4B weights (v<=0.2.9, CC BY-NC-SA 4.0): https://huggingface.co/Mic
 
 ## Overview
 
-Turing Eyes is a free, open-source browser extension (v0.3.1) that runs Turing 4B INT4 locally in your browser over WebGPU to label posts on eleven social and reading sites. Scanning is fully local and nothing is sent automatically.
+Turing Eyes is a free, open-source browser extension (v0.3.2) that runs Turing 4B INT4 locally in your browser over WebGPU to label posts on eleven social and reading sites. Scanning is fully local and nothing is sent automatically.
 
 Every scored post of 50 words or more receives one of three badges:
 - **AI**: High AI writing score.

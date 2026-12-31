@@ -59,9 +59,33 @@ function authorAbove(card, node, selector) {
   )
 }
 
+// X Articles render with data-article-part="body" on the current web client (both
+// inside <article> on /status/ pages and standalone in /article/ focus mode) and
+// twitterArticleRichTextView / longformRichTextComponent on the classic client.
+const xArticleSelector =
+  '[data-article-part="body"], [data-testid="twitterArticleRichTextView"], [data-testid="longformRichTextComponent"]'
+const xContainerSelector =
+  'article, [data-testid="twitterArticleReadView"]:not(article *), :not(article *):has(> [data-article-part="body"])'
 // A quote is a card inside the article of the post that quotes it.
-const xCardSelector = '[role="link"], [data-href*="/status/"], article'
-const xPostSelector = 'article [data-testid="tweetText"], article div[dir="auto"][lang]'
+const xCardSelector = `[role="link"], [data-href*="/status/"], ${xContainerSelector}`
+const xPostSelector = `article [data-testid="tweetText"], article div[dir="auto"][lang], ${xArticleSelector}`
+
+function xArticleText(node) {
+  const copy = node.cloneNode(true)
+  // Drop inline Tailwind <style>, code blocks, LaTeX math, SVG icons and embedded tweets.
+  for (const skip of copy.querySelectorAll(
+    'style, script, svg, pre, [role="math"], article, [data-slot="embedded-tweet-frame"], [data-testid="tweet"], [hidden]',
+  ))
+    skip.remove()
+  for (const block of copy.querySelectorAll(
+    'p, li, br, h1, h2, h3, h4, h5, h6, blockquote, [data-block="true"]',
+  ))
+    block.after("\n")
+  return copy.textContent
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
 
 const feedLensSites = [
   {
@@ -70,9 +94,11 @@ const feedLensSites = [
     hosts: ["x.com"],
     skipPath: /^\/(messages|i\/chat)(?:\/|$)/,
     postSelector: xPostSelector,
-    containerSelector: "article",
+    containerSelector: xContainerSelector,
     cardSelector: xCardSelector,
     extractText(node) {
+      if (node.matches(xArticleSelector)) return xArticleText(node)
+
       let fullText
       function receive(event) {
         if (typeof event.detail === "string") fullText = event.detail
@@ -101,6 +127,7 @@ const feedLensSites = [
       if (card.matches('[data-testid="notification"]')) return false
       if (/^\/notifications(?:\/|$)/.test(location.pathname))
         return card.matches('[data-testid="tweet"]') && node.matches('[data-testid="tweetText"]')
+      if (node.matches(xArticleSelector)) return true
       return node.matches('[data-testid="tweetText"]') ||
         !!node.closest('[data-href*="/status/"]') ||
         !!card.querySelector('a[href*="/status/"]')
@@ -113,7 +140,7 @@ const feedLensSites = [
           post.querySelectorAll(
             '[data-testid="User-Name"], header, a[href*="/status/"] time, a[href^="/"]',
           ),
-        ).filter((el) => el.closest("article") === card && isAbove(el, node))
+        ).filter((el) => el.closest(xContainerSelector) === card && isAbove(el, node))
         // "Replying to @name" also links to a profile, below the author.
         const author =
           above.findLast((el) => !el.matches("a")) ??
