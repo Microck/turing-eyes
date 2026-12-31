@@ -77,7 +77,7 @@ export function WebGpuGuidePage() {
             <h1 className="privacy-title">
               Run an AI text detector locally in your browser with WebGPU
             </h1>
-            <p className="privacy-updated">Updated December 30, 2026</p>
+            <p className="privacy-updated">Updated December 31, 2026</p>
 
             <p className="privacy-lead">
               You can run a 4-billion-parameter AI writing detector completely locally inside
@@ -101,7 +101,7 @@ export function WebGpuGuidePage() {
               </div>
               <div className="privacy-fact-card">
                 <dt>0 bytes</dt>
-                <dd>Post text or scan results sent off your device</dd>
+                <dd>Post text or scan results sent automatically</dd>
               </div>
             </dl>
           </div>
@@ -143,7 +143,7 @@ export function WebGpuGuidePage() {
                 <h2>Ready-to-use extension vs building your own</h2>
                 <p>
                   If you want to build a custom browser pipeline from scratch, you can pair
-                  Transformers.js with an ONNX classifier over WebGPU. If you want an audited,
+                  Transformers.js with an ONNX classifier over WebGPU. If you want a
                   ready-to-use extension with feed badges across 11 sites, right-click checks on
                   any page, and published{" "}
                   <a href="/benchmarks/">benchmarks</a>, install Turing

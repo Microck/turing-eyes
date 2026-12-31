@@ -150,7 +150,7 @@ function AppContent({ detailed }: { detailed: boolean }) {
               <motion.p className="hero-lead" {...heroEnter(1)}>
                 Turing Eyes is a free, open-source browser extension that detects AI
                 writing on eleven social and reading sites. The model runs on your
-                device, so no text leaves it.
+                device, and no text leaves it during scanning.
               </motion.p>
 
               <motion.div className="hero-actions" {...heroEnter(2)}>
