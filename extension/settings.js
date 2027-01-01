@@ -64,8 +64,9 @@ function authorAbove(card, node, selector) {
 // twitterArticleRichTextView / longformRichTextComponent on the classic client.
 const xArticleSelector =
   '[data-article-part="body"], [data-testid="twitterArticleRichTextView"], [data-testid="longformRichTextComponent"]'
+// The nested article reader shares its enclosing tweet's author row.
 const xContainerSelector =
-  'article, [data-testid="twitterArticleReadView"]:not(article *), :not(article *):has(> [data-article-part="body"])'
+  'article:not(article [data-testid="twitterArticleReadView"]), [data-testid="twitterArticleReadView"]:not(article *), :not(article *):has(> [data-article-part="body"])'
 // A quote is a card inside the article of the post that quotes it.
 const xCardSelector = `[role="link"], [data-href*="/status/"], ${xContainerSelector}`
 const xPostSelector = `article [data-testid="tweetText"], article div[dir="auto"][lang], ${xArticleSelector}`
