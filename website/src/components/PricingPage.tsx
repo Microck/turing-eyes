@@ -1088,10 +1088,11 @@ export function PricingPage() {
                 {money.monthly} <span>{money.code} / month</span>
               </p>
               <ul>
-                <li>200 new YouTube videos a month</li>
+                <li>Adds AI detection for YouTube videos (200 new videos a month)</li>
                 <li>Timestamped transcript and timeline for videos with at least 50 spoken words</li>
                 <li>Cached videos and failed scans stay free and never count toward your limit</li>
                 <li>Includes a 7-day trial for up to 40 new videos with a payment card</li>
+                <li>More features coming soon</li>
               </ul>
               <LaunchWaitlistForm currency={currency} />
             </section>
