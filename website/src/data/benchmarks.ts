@@ -15,8 +15,6 @@ export const MODEL_REPOS = {
   legacyMesmer4b: "https://huggingface.co/Microck/turing-eyes-mesmer-legacy-int4",
 } as const;
 
-export const ROADMAP_URL = "https://github.com/Microck/turing-eyes/issues";
-
 /** Stays true while v0.2.9 installs remain in the wild. */
 export const LEGACY_WEIGHTS_NOTE =
   "Extension versions up to 0.2.9 download the archived Mesmer-based 4B (Microck/turing-eyes-mesmer-legacy-int4), also licensed CC BY-NC-SA 4.0.";
@@ -105,6 +103,8 @@ export type DetectorId = keyof typeof DETECTORS;
 
 export interface Metric {
   label: string;
+  /** Which end of the scale is good. */
+  better: "lower" | "higher";
   /** Draws a bar on a scale from 0 to this percentage. Leave it out when bars would all look full. */
   barMax?: number;
 }
@@ -135,24 +135,26 @@ export interface Suite {
 }
 
 export interface Category {
-  /** Also the URL hash that opens the tab. */
+  /** Also the URL hash that opens the source tables. */
   id: string;
-  tab: string;
   title: string;
-  finding: string;
+  points: [name: string, detail: string][];
   suites: Suite[];
 }
 
+export const MISSED = "AI passages missed";
 const FLAGGED = "Human texts flagged";
 const CAUGHT_AT_1 = "Caught at 1% false flags";
 
 export const CATEGORIES: Category[] = [
   {
     id: "imitation",
-    tab: "Style imitation",
-    title: "AI writing that copies a real author",
-    finding:
-      "Both Turing models miss 4 of 594 AI passages (0.67%), and Turing 9B flags none of the 495 human passages. EcoSlop-9B catches one more passage in its default mode (3 missed), at the cost of flagging 19 human passages (3.84%); its quieter pg41 head ties Turing at 0.67% missed while still flagging 3 humans.",
+    title: "AI writing",
+    points: [
+      ["Imitations only", "All 4 misses are style imitations, which is 1.35% of those 297 passages. Turing misses none of the 297 written from a basic prompt."],
+      ["Human passages", "Turing 9B flags none of the 495 human passages. EcoSlop-9B flags 19 (3.84%) in its default mode."],
+      ["EcoSlop-9B pg41", "This quieter head ties Turing at 0.67% missed while flagging 3 human passages."],
+    ],
     suites: [
       {
         id: "epoch",
@@ -160,7 +162,10 @@ export const CATEGORIES: Category[] = [
         measures:
           "Frontier models write passages from a basic prompt or in the style of a published author, and the detector has to tell them from writing by the real authors.",
         sample: "594 AI passages and 495 human passages",
-        metrics: [{ label: "AI passages missed", barMax: 5 }, { label: FLAGGED }],
+        metrics: [
+          { label: MISSED, better: "lower", barMax: 5 },
+          { label: FLAGGED, better: "lower" },
+        ],
         rows: [
           { detector: "te9b", values: ["0.67", "0.00"], quantized: { format: "INT8", values: ["0.67", "0.00"] } },
           { detector: "te4b", values: ["0.67", "0.40"], quantized: { format: "INT4", values: ["0.67", "0.61"] } },
@@ -177,7 +182,7 @@ export const CATEGORIES: Category[] = [
         ],
         notes: [
           {
-            text: "Only a clear AI verdict counts as a catch, so a mixed verdict is a miss (Voi-Slop-4B misses 3.70% if mixed scores above its 0.385 flag cutoff are counted). AUROC is 99.993% for Turing 9B in both formats, and 99.88% at full precision or 99.90% in INT4 for Turing 4B.",
+            text: "Only a clear AI verdict counts as a catch, so a mixed verdict is a miss (Voi-Slop-4B misses 3.70% if mixed scores above its 0.385 flag cutoff are counted)." }, { text: "AUROC is 99.993% for Turing 9B in both formats, and 99.88% at full precision or 99.90% in INT4 for Turing 4B.",
           },
           {
             text: "GPTZero's launch page lists 590 of 594 passages caught for version 5.0, which would tie with Turing. The table uses the rates from its paper.",
@@ -191,7 +196,10 @@ export const CATEGORIES: Category[] = [
         measures:
           "This is the harder half of the same test, limited to passages where the model was shown five real pieces and asked to copy the author.",
         sample: "297 AI passages and 495 human passages",
-        metrics: [{ label: "AI passages missed", barMax: 20 }, { label: FLAGGED }],
+        metrics: [
+          { label: MISSED, better: "lower", barMax: 20 },
+          { label: FLAGGED, better: "lower" },
+        ],
         rows: [
           { detector: "te9b", values: ["1.35", "0.00"], quantized: { format: "INT8", values: ["1.35", "0.00"] } },
           { detector: "te4b", values: ["1.35", "0.40"], quantized: { format: "INT4", values: ["1.35", "0.61"] } },
@@ -204,7 +212,7 @@ export const CATEGORIES: Category[] = [
         ],
         notes: [
           {
-            text: "Do not compare these rates with the table above, which also counts 297 easier passages written from a basic prompt. All four Turing builds miss 0 of 297 (0.00%) of the basic-prompt passages. Counting assisted verdicts as catches lowers Turing 9B and 4B INT4 misses to 1.01% (3 of 297), and Voi-Slop-4B misses to 7.41% (22 of 297) at its 0.385 cutoff.",
+            text: "Do not compare these rates with the table above, which also counts 297 easier passages written from a basic prompt. All four Turing builds miss 0 of 297 (0.00%) of the basic-prompt passages." }, { text: "Counting assisted verdicts as catches lowers Turing 9B and 4B INT4 misses to 1.01% (3 of 297), and Voi-Slop-4B misses to 7.41% (22 of 297) at its 0.385 cutoff.",
           },
         ],
       },
@@ -212,17 +220,19 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: "false-flags",
-    tab: "False flags",
-    title: "Human writing flagged by mistake",
-    finding:
-      "Neither Turing model (at full precision, INT8, or browser INT4) flagged a single essay by an English learner across 91 TOEFL essays and 6,482 ELLIPSE essays, or any of the 1,828 UChicago human texts of 50+ words. Across 132,617 pre-2022 web pages, Turing 9B flags 0.013% and Turing 4B flags 0.084% (0.089% in browser INT4). On spoken YouTube transcripts, Turing flags 1 in 200 (0.50%), compared with 10.50% for EcoSlop-9B default and 15.50% for MELD 1B.",
+    title: "Human writing",
+    points: [
+      ["Learner essays", "0 of 91 TOEFL essays and 0 of 6,482 ELLIPSE essays flagged."],
+      ["Web pages", "Across 132,617 pre-2022 pages, Turing 9B flags 0.013% and Turing 4B flags 0.084% (0.089% in browser INT4)."],
+      ["Transcripts", "Turing flags 1 in 200 spoken YouTube transcripts (0.50%), the same as Voi-Slop-4B. EcoSlop-9B default flags 10.50% and MELD 1B flags 15.50%."],
+    ],
     suites: [
       {
         id: "fineweb",
         name: "FineWeb",
-        measures: "Ordinary web pages from before modern AI writing (14 crawls spanning 2015-2021) show how often a detector accuses a person by mistake.",
+        measures: "Ordinary web pages from before modern AI writing (14 crawls spanning 2015-2021) show how often a detector marks a human passage as AI by mistake.",
         sample: "132,617 human web pages",
-        metrics: [{ label: "Pages flagged", barMax: 0.1 }],
+        metrics: [{ label: "Pages flagged", better: "lower", barMax: 0.1 }],
         rows: [
           { detector: "smaug35b", values: ["0.004"], source: SOURCES.smaug35b },
           { detector: "pangram", version: "4.1", values: ["0.009"], sample: "private sample of 781,981 pages", source: SOURCES.pangram41 },
@@ -236,7 +246,7 @@ export const CATEGORIES: Category[] = [
           { detector: "ecoslop", values: ["1.40"], sample: "1,000 pages", source: SOURCES.ecoslop },
         ],
         notes: [
-          { text: "Turing 9B BF16 flags 17 of 132,617 pages (0.013%), Turing 4B BF16 flags 111 (0.084%), and Turing 4B INT4 flags 118 (0.089%, 99.95% verdict agreement with BF16). On the stratified 16,578-page slice across all 14 crawls, Turing 9B flags 0 of 16,578 (0.00%) in both BF16 and INT8 with 100.00% verdict agreement. On the separate 18,000-page heldout crawl, Turing 9B flags 0.011% and Turing 4B flags 0.089%." },
+          { text: "Turing 9B BF16 flags 17 of 132,617 pages (0.013%), Turing 4B BF16 flags 111 (0.084%), and Turing 4B INT4 flags 118 (0.089%, 99.95% verdict agreement with BF16)." }, { text: "On the stratified 16,578-page slice across all 14 crawls, Turing 9B flags 0 of 16,578 (0.00%) in both BF16 and INT8 with 100.00% verdict agreement. On the separate 18,000-page heldout crawl, Turing 9B flags 0.011% and Turing 4B flags 0.089%." },
         ],
       },
       {
@@ -244,7 +254,7 @@ export const CATEGORIES: Category[] = [
         name: "TOEFL essays",
         measures: "Essays by people who learned English as a second language test whether a detector is unfair to them.",
         sample: "91 human essays",
-        metrics: [{ label: "Essays flagged", barMax: 5 }],
+        metrics: [{ label: "Essays flagged", better: "lower", barMax: 5 }],
         rows: [
           { detector: "te9b", values: ["0.00"], quantized: { format: "INT8", values: ["0.00"] } },
           { detector: "te4b", values: ["0.00"], quantized: { format: "INT4", values: ["0.00"] } },
@@ -266,7 +276,7 @@ export const CATEGORIES: Category[] = [
         name: "ELLIPSE essays",
         measures: "School essays by English learners repeat the fairness test on a much larger set.",
         sample: "6,482 human essays",
-        metrics: [{ label: "Essays flagged", barMax: 5 }],
+        metrics: [{ label: "Essays flagged", better: "lower", barMax: 5 }],
         rows: [
           { detector: "te9b", values: ["0.00"], quantized: { format: "INT8", values: ["0.00"] } },
           { detector: "te4b", values: ["0.00"], quantized: { format: "INT4", values: ["0.00"] } },
@@ -284,7 +294,7 @@ export const CATEGORIES: Category[] = [
         name: "UChicago human texts",
         measures: "Human writing from a University of Chicago study of commercial detectors checks for mistakes across several kinds of text.",
         sample: "1,828 human texts of 50 words or more",
-        metrics: [{ label: "Texts flagged", barMax: 5 }],
+        metrics: [{ label: "Texts flagged", better: "lower", barMax: 5 }],
         rows: [
           { detector: "te9b", values: ["0.00"], quantized: { format: "INT8", values: ["0.00"] } },
           { detector: "te4b", values: ["0.00"], quantized: { format: "INT4", values: ["0.00"] } },
@@ -295,7 +305,7 @@ export const CATEGORIES: Category[] = [
         ],
         notes: [
           {
-            text: "Including shorter snippets under 50 words (1,992 texts total), Turing 9B BF16, 9B INT8, and 4B BF16 still flag 0.00% (0 of 1,992), and Turing 4B INT4 flags 1 short snippet (0.05%). On the 1,962-text matched slice, all four Turing builds flag 0.00%.",
+            text: "Including shorter snippets under 50 words (1,992 texts total), Turing 9B BF16, 9B INT8, and 4B BF16 still flag 0.00% (0 of 1,992), and Turing 4B INT4 flags 1 short snippet (0.05%)." }, { text: "On the 1,962-text matched slice, all four Turing builds flag 0.00%.",
           },
         ],
       },
@@ -304,7 +314,7 @@ export const CATEGORIES: Category[] = [
         name: "Open Text Detector (OTD) scientific writing",
         measures: "Pre-2021 scientific papers from the Open Text Detector heldout set are formal and formulaic, making them easy to mistake for AI.",
         sample: "500 human texts (Turing rows at fixed 0.99 score cutoff; rival rows at each model's default cutoff)",
-        metrics: [{ label: "Texts flagged", barMax: 5 }],
+        metrics: [{ label: "Texts flagged", better: "lower", barMax: 5 }],
         rows: [
           { detector: "voi4b", values: ["0.00"], source: SOURCES.voi4b },
           { detector: "te9b", values: ["0.40"], quantized: { format: "INT8", values: ["0.60"] } },
@@ -325,7 +335,7 @@ export const CATEGORIES: Category[] = [
         name: "YouTube transcripts",
         measures: "Transcripts of videos from before 2022 test speech, which reads very differently from edited writing.",
         sample: "200 human transcripts",
-        metrics: [{ label: "Transcripts flagged", barMax: 5 }],
+        metrics: [{ label: "Transcripts flagged", better: "lower", barMax: 5 }],
         rows: [
           { detector: "te9b", values: ["0.50"], quantized: { format: "INT8", values: ["0.50"] } },
           { detector: "te4b", values: ["0.50"], quantized: { format: "INT4", values: ["0.50"] } },
@@ -339,17 +349,24 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: "robustness",
-    tab: "Frontier and robustness",
-    title: "New models, many domains and rewritten text",
-    finding:
-      "Turing 9B leads AnagramBench (99.05% across 33,361 texts, 99.09% on the 1,500-text matched slice) and even Turing 4B INT4 (98.72%) beats 9B EcoSlop (98.39%-98.47%) while also pinpointing AI sentences. On unedited frontier AI (7,308 UChicago texts of 50+ words), all four Turing builds hit 100.00% AUROC and 100.00% caught at 1% false flags. Rewritten text is harder: across the full 7,635 UChicago StealthGPT texts, Turing catches 85.7%-86.0% at 1% false flags (82.4% in browser INT4), while Pangram 4, GPTZero 5.0b, and Pangram-distilled EcoSlop-9B reach 95.8%-98.9%.",
+    title: "New AI models and robustness",
+    points: [
+      ["AnagramBench", "Turing 9B scores 99.05% AUROC across all 33,361 texts. On the 1,500-text matched slice it scores 99.08%, level with Voi-Slop-4B."],
+      ["Browser build", "Turing 4B INT4 scores 98.72% on the same slice, above EcoSlop-9B (98.39%-98.47%)."],
+      ["Frontier AI", "On 7,308 UChicago texts of 50+ words, all four Turing builds hit 100.00% AUROC and 100.00% caught at 1% false flags."],
+      ["StealthGPT", "Across 7,635 rewrites, Turing catches 85.7%-86.0% at full precision and 82.4% in browser INT4, at 1% false flags."],
+    ],
     suites: [
       {
         id: "anagram",
         name: "AnagramBench dev",
         measures: "A broad public test mixes human, AI and partly AI text, and also asks which individual sentences are AI.",
         sample: "33,361 texts",
-        metrics: [{ label: "AUROC" }, { label: FLAGGED }, { label: "Sentence F1" }],
+        metrics: [
+          { label: "AUROC", better: "higher" },
+          { label: FLAGGED, better: "lower" },
+          { label: "Sentence F1", better: "higher" },
+        ],
         rows: [
           { detector: "te9b", values: ["99.05", "0.26", "61.52"], quantized: { format: "INT8", values: ["99.09", "0.34", "62.19"], sample: "1,500 texts" } },
           { detector: "te4b", values: ["98.99", "0.40", "63.83"], quantized: { format: "INT4", values: ["98.72", "0.59", "63.75"], sample: "1,500 texts" } },
@@ -369,7 +386,10 @@ export const CATEGORIES: Category[] = [
         name: "RAID-10k",
         measures: "Text from many generators and topics, some of it altered on purpose, shows whether a detector holds up when someone tries to fool it.",
         sample: "1,536 texts",
-        metrics: [{ label: "AUROC" }, { label: CAUGHT_AT_1 }],
+        metrics: [
+          { label: "AUROC", better: "higher" },
+          { label: CAUGHT_AT_1, better: "higher" },
+        ],
         rows: [
           { detector: "te9b", values: ["99.04", "91.80"] },
           { detector: "te4b", values: ["98.54", "91.80"] },
@@ -381,7 +401,7 @@ export const CATEGORIES: Category[] = [
         name: "DetectRL",
         measures: "Real-world tasks cover different domains, generators and rewriting attacks, and the score is the average over all of them.",
         sample: "48 tasks in 52 files",
-        metrics: [{ label: "Average AUROC" }],
+        metrics: [{ label: "Average AUROC", better: "higher" }],
         rows: [
           { detector: "te9b", values: ["96.98"] },
           { detector: "te4b", values: ["96.77"] },
@@ -392,7 +412,10 @@ export const CATEGORIES: Category[] = [
         name: "UChicago frontier AI",
         measures: "Unedited text from four leading AI models (Claude Opus 4, Claude Sonnet 4, Gemini 2.0 Flash, GPT-4.1) is the baseline case, and a good detector should catch nearly all of it.",
         sample: "7,308 AI texts of 50 words or more",
-        metrics: [{ label: "AUROC" }, { label: CAUGHT_AT_1 }],
+        metrics: [
+          { label: "AUROC", better: "higher" },
+          { label: CAUGHT_AT_1, better: "higher" },
+        ],
         rows: [
           { detector: "te9b", values: ["100.00", "100.00"], quantized: { format: "INT8", values: ["100.00", "100.00"] } },
           { detector: "te4b", values: ["100.00", "100.00"], quantized: { format: "INT4", values: ["100.00", "100.00"] } },
@@ -411,7 +434,10 @@ export const CATEGORIES: Category[] = [
         name: "UChicago StealthGPT",
         measures: "The same four frontier models' outputs are passed through StealthGPT, a tool that rewrites AI text to avoid detection.",
         sample: "7,635 rewritten AI texts of 50 words or more",
-        metrics: [{ label: "AUROC" }, { label: CAUGHT_AT_1, barMax: 100 }],
+        metrics: [
+          { label: "AUROC", better: "higher" },
+          { label: CAUGHT_AT_1, better: "higher", barMax: 100 },
+        ],
         rows: [
           { detector: "pangram", version: "4", values: [null, "98.93"], source: SOURCES.gptzeroPaper },
           { detector: "gptzero", version: "5.0b", values: [null, "95.99"], source: SOURCES.gptzeroPaper },
@@ -425,7 +451,7 @@ export const CATEGORIES: Category[] = [
         ],
         notes: [
           {
-            text: "Full parity with Pangram 4, GPTZero 5.0b, and VibeFlow on all 7,635 StealthGPT texts of 50+ words across all four generators. Including shorter rewrites under 50 words (7,966 total), Turing 9B catches 85.04% (84.58% INT8) and Turing 4B catches 84.47% (79.37% INT4) at 1% false flags.",
+            text: "Matched test set of all 7,635 StealthGPT texts of 50+ words across all four generators, matching Pangram 4, GPTZero 5.0b, and VibeFlow." }, { text: "Including shorter rewrites under 50 words (7,966 total), Turing 9B catches 85.04% (84.58% INT8) and Turing 4B catches 84.47% (79.37% INT4) at 1% false flags.",
           },
         ],
       },
@@ -434,7 +460,7 @@ export const CATEGORIES: Category[] = [
         name: "Open Text Detector (OTD) Fable humanizer",
         measures: "AI passages from the Open Text Detector heldout set rewritten through an alternative humanizer, checking that recall is not specific to StealthGPT.",
         sample: "400 texts",
-        metrics: [{ label: "AUROC" }],
+        metrics: [{ label: "AUROC", better: "higher" }],
         rows: [
           { detector: "ecoslop", values: ["96.94"], source: SOURCES.ecoslop },
           { detector: "ecoslopPg41", version: "(pg41)", values: ["96.63"], source: SOURCES.ecoslop },
@@ -449,17 +475,21 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: "humanizers",
-    tab: "Paid humanizers",
-    title: "Text rewritten by paid humanizers",
-    finding:
-      "This is the weakest area for Turing v1. It catches all 30 original AI texts, but only 37% to 40% of the 500 commercial humanizer rewrites at full precision. Commercial detectors and Pangram-distilled EcoSlop-9B (68.4%) catch more, while MELD 1B (22.4%), Copyleaks (7.4%), Winston AI (3.2%), and Voi-Slop-4B (2.2%) catch less.",
+    title: "AI rewrites",
+    points: [
+      ["False-positive trade-off", "HumanizerBench contains no human writing. Pushing recall up on aggressive rewrites raises the risk of flagging real human text, which Turing models are tuned to keep near zero."],
+      ["Original passages", "Turing catches all 30 unrewritten source passages at 0.95 or higher."],
+    ],
     suites: [
       {
         id: "humanizerbench",
         name: "HumanizerBench, December 2026",
         measures: "Seventeen commercial humanizers rewrite the same 30 AI texts, and each detector tries to spot the results.",
         sample: "500 rewritten texts, including 30 from StealthGPT",
-        metrics: [{ label: "All rewrites caught", barMax: 100 }, { label: "StealthGPT caught" }],
+        metrics: [
+          { label: "All rewrites caught", better: "higher", barMax: 100 },
+          { label: "StealthGPT caught", better: "higher" },
+        ],
         rows: [
           { detector: "zerogpt", values: ["96.2", "100.0"], source: SOURCES.humanizerBench },
           { detector: "originality", values: ["75.6", "70.0"], source: SOURCES.humanizerBench },
@@ -479,10 +509,10 @@ export const CATEGORIES: Category[] = [
             text: "On StealthGPT, Turing 4B caught 8 of 30 texts and Turing 9B caught 7, compared with 6 for Pangram 4.1. That is too few to call a lead, and Pangram 4 is well ahead on the larger UChicago StealthGPT set.",
           },
           {
-            text: "This test contains no human writing, so a high catch rate does not show whether a detector also flags people. ZeroGPT went from 17.3% in November to 96.2% in December, and EcoSlop-9B's default mode flags 10.50% of pre-2022 YouTube transcripts and 3.84% of Epoch human passages.",
+            text: "This test contains no human writing, so a high catch rate does not show whether a detector also flags human passages." }, { text: "ZeroGPT went from 17.3% in November to 96.2% in December, and EcoSlop-9B's default mode flags 10.50% of pre-2022 YouTube transcripts and 3.84% of Epoch human passages.",
           },
           {
-            text: "A rewrite counts as caught at a score of 0.50 or higher (MELD 1B uses its official flagged threshold; at p >= 0.50 it flags 37.0% alongside a 42.86% TOEFL false-flag rate). All 30 originals score 0.95 or higher on Turing. HumanizerBench is run by WriteHuman, which sells one of the humanizers in the test.",
+            text: "A rewrite counts as caught at a score of 0.50 or higher (MELD 1B uses its official flagged threshold. If every score of at least 0.50 counted, it would catch 37.0% alongside a 42.86% TOEFL false-flag rate)." }, { text: "All 30 originals score 0.95 or higher on Turing. HumanizerBench is run by WriteHuman, which sells one of the humanizers in the test.",
           },
         ],
       },
@@ -493,14 +523,16 @@ export const CATEGORIES: Category[] = [
 /** Facts about the compressed builds. The parity table itself is derived from CATEGORIES. */
 export const QUANTIZATION = {
   id: "quantization",
-  tab: "Quantization",
-  title: "Full precision compared with INT4 and INT8",
   finding:
-    "Compressing the models costs little on most tests. Across all 132,617 FineWeb pages, the INT4 browser build agrees with BF16 on 99.95% of pages (0.089% vs 0.084% flagged), and across all 6,482 ELLIPSE essays both quantized builds flag 0.00%. Its largest loss is on the full 7,635-text StealthGPT set, where INT4 catches 82.36% instead of 86.00%.",
-  notes: [
-    "Across 132,617 FineWeb pages, INT4 moves Turing 4B's raw score by 0.133 logits on average (0.175 logits across the 13,090-doc matched suite).",
-    "Across 16,578 stratified FineWeb pages, INT8 agrees with Turing 9B BF16 on 100.00% of verdicts (0.021 mean logit drift; 0.028 across 19,402 matched docs). It holds 9.01 GB of GPU memory at rest and 10.14 GB at peak.",
-    "Where the compressed build ran on fewer texts (AnagramBench dev and Turing 9B INT8 FineWeb), the table gives that number. Every other parity row is like-for-like.",
+    "INT4 and INT8 stay closely aligned with full precision, with 99.95% verdict agreement on FineWeb and 0.00% false flags on ELLIPSE and TOEFL.",
+  points: [
+    ["INT4 on FineWeb", "Agrees with BF16 on 99.95% of all 132,617 pages, flagging 0.089% instead of 0.084%."],
+    ["INT4 drift", "The raw score moves by 0.133 logits on average on FineWeb, and by 0.175 across the 13,090-document matched suite."],
+    ["INT8 on FineWeb", "Agrees with Turing 9B BF16 on 100.00% of verdicts across 16,578 stratified pages."],
+    ["INT8 drift", "0.021 mean logit drift on those pages, and 0.028 across 19,402 matched documents."],
+    ["INT8 memory", "9.01 GB of GPU memory at rest and 10.14 GB at peak."],
+    ["ELLIPSE", "Both compressed builds flag 0.00% of all 6,482 essays."],
+    ["Smaller samples", "Compressed builds ran on fewer texts for AnagramBench dev, as did Turing 9B INT8 for FineWeb. The table gives both samples, and every other row is like-for-like."],
   ],
 } as const;
 
@@ -510,11 +542,19 @@ export function findRow(suiteId: string, detector: DetectorId): Row | undefined 
   return SUITES.find((suite) => suite.id === suiteId)?.rows.find((row) => row.detector === detector);
 }
 
-/** The short list used on the homepage and the Pangram comparison. `metric` is an index into the suite. */
+// Both Epoch AI error rates are reported to two decimals, enough to recover the exact counts.
+export const BROWSER_RESULTS = [
+  { title: "AI passages detected", total: 594 },
+  { title: "Human passages recognized", total: 495 },
+].map(({ title, total }, index) => {
+  const error = Number(findRow("epoch", "te4b")!.quantized!.values[index]);
+  return { title, total, count: total - Math.round(total * error / 100) };
+});
+
+/** The short list used for both Pangram comparisons. `metric` is an index into the suite. */
 export const HIGHLIGHTS: { label: string; detail: string; suite: string; metric: number }[] = [
-  { label: "Style imitation missed", detail: "Epoch AI, lower is better", suite: "epoch", metric: 0 },
-  { label: "Human web pages flagged", detail: "FineWeb, lower is better", suite: "fineweb", metric: 0 },
+  { label: "Epoch AI passages missed", detail: "All 594 AI passages, lower is better", suite: "epoch", metric: 0 },
+  { label: "Human web pages flagged", detail: "FineWeb (132,617 pages), lower is better", suite: "fineweb", metric: 0 },
   { label: "Learner essays flagged", detail: "TOEFL, lower is better", suite: "toefl", metric: 0 },
   { label: "StealthGPT rewrites caught", detail: "UChicago at 1% false flags, higher is better", suite: "uchicago-stealthgpt", metric: 1 },
-  { label: "Paid humanizer rewrites caught", detail: "HumanizerBench, higher is better", suite: "humanizerbench", metric: 0 },
 ];

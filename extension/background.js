@@ -62,6 +62,26 @@ function logScan(report) {
     .catch(() => {})
 }
 
+// Toolbar logo switches dynamically: black when the local model is off, burgundy when loaded/working.
+const ICON_ON = {
+  16: "icons/icon-16.png",
+  32: "icons/icon-32.png",
+  48: "icons/icon-48.png",
+  128: "icons/icon-128.png",
+}
+const ICON_OFF = {
+  16: "icons/icon-off-16.png",
+  32: "icons/icon-off-32.png",
+  48: "icons/icon-off-48.png",
+  128: "icons/icon-off-128.png",
+}
+let iconWorking
+function setToolbarIcon(working) {
+  if (iconWorking === working) return
+  iconWorking = working
+  Promise.resolve(api.action.setIcon({ path: working ? ICON_ON : ICON_OFF })).catch(() => {})
+}
+
 let scanTimer
 function updateStatus({ phase, percent, tabId }) {
   if (tabId != null) {
@@ -69,6 +89,7 @@ function updateStatus({ phase, percent, tabId }) {
     api.tabs.sendMessage(tabId, { scanPhase: phase }).catch(() => {})
   }
   if (phase === "waiting") return
+  setToolbarIcon(phase === "loading" || phase === "scanning" || phase === "ready")
   clearTimeout(scanTimer)
   const save = () => api.storage.session.set({ engineStatus: { phase, percent } })
   if (phase === "loading") {
@@ -148,7 +169,12 @@ async function stopDetector() {
   await opening
   if (await api.offscreen.hasDocument())
     await api.runtime.sendMessage({ target: "engine", stop: true })
-  else updateStatus({ phase: "idle" })
+  else updateStatus({ phase: "off" })
+}
+
+function resetToolbarState() {
+  setToolbarIcon(false)
+  api.storage.session.set({ engineStatus: { phase: "off" } }).catch(() => {})
 }
 
 const menuId = "check-selection"
@@ -163,8 +189,14 @@ async function syncMenu() {
       documentUrlPatterns: ["http://*/*", "https://*/*"],
     })
 }
-api.runtime.onInstalled.addListener(syncMenu)
-api.runtime.onStartup.addListener(syncMenu)
+api.runtime.onInstalled.addListener(() => {
+  syncMenu()
+  resetToolbarState()
+})
+api.runtime.onStartup.addListener(() => {
+  syncMenu()
+  resetToolbarState()
+})
 api.storage.local.onChanged.addListener((changes) => {
   if (changes.selection) syncMenu()
   if (changes.enabled?.newValue === false) stopDetector()

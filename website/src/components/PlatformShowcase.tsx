@@ -1,5 +1,5 @@
+import { SegmentIndicator } from "./SegmentIndicator";
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   EXTRA_PLATFORM_EXAMPLES,
   HERO_EXAMPLES,
@@ -13,8 +13,6 @@ import {
 import { BreakdownPopover, TuringBadge } from "./BadgeAndBreakdown";
 import { FeedAction, LinkedInActions, PlatformIcon } from "./Icons";
 
-const TAB_SPRING = { type: "spring" as const, duration: 0.3, bounce: 0.1 };
-const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
 
 export function PlatformShowcase({
   prefs,
@@ -25,7 +23,6 @@ export function PlatformShowcase({
   mode: ScoringMode;
   cutoff: number;
 }) {
-  const reducedMotion = useReducedMotion();
   const [activeId, setActiveId] = useState<PlatformId>("github");
   const [xTarget, setXTarget] = useState<"main" | "quote">("main");
   const [popoverOpen, setPopoverOpen] = useState(true);
@@ -115,11 +112,7 @@ export function PlatformShowcase({
                 }}
               >
               {active && (
-                <motion.span
-                  layoutId="platform-explorer-pill"
-                  className="seg-indicator"
-                  transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                />
+                <SegmentIndicator />
               )}
                 <span className="seg-content platform-tab-inner">
                   <PlatformIcon id={p.id} size={14} />
@@ -129,31 +122,11 @@ export function PlatformShowcase({
             );
           })}
         </div>
-        <div className="platform-kbd-hint" aria-hidden="true">
-          <kbd className="te-kbd">←</kbd>
-          <kbd className="te-kbd">→</kbd>
-          <span>switch site</span>
-        </div>
       </div>
 
       <div className="platform-stage">
         <div className="platform-card-slot">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeId}
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateY(4px)" }
-              }
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateY(-3px)" }
-              }
-              transition={{ duration: 0.17, ease: EASE_OUT_STRONG }}
-            >
+            <div>
               {activeId === "x" && (
                 <article className="native-card native-x">
                   <div className="x-post-row">
@@ -494,7 +467,12 @@ export function PlatformShowcase({
                           {EXTRA_PLATFORM_EXAMPLES.github.afterCode}
                         </p>
                         <div className="gh-reactions" aria-hidden="true">
-                          <span className="gh-react-chip">👍 {EXTRA_PLATFORM_EXAMPLES.github.thumbsUp}</span>
+                          <span className="gh-react-chip">
+                            <svg viewBox="0 0 16 16" width={13} height={13} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M5.2 7.2V13h5.6c.7 0 1.2-.4 1.4-1.1l.8-3.4c.2-.8-.4-1.5-1.2-1.5H9l.5-2.5c.1-.6-.3-1.2-.9-1.3l-.4-.1-3 4.1ZM2.6 7.2h2.6V13H2.6V7.2Z" />
+                            </svg>
+                            {EXTRA_PLATFORM_EXAMPLES.github.thumbsUp}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -527,7 +505,13 @@ export function PlatformShowcase({
                     <div className="med-foot-left">
                       <span>{EXTRA_PLATFORM_EXAMPLES.medium.readTime}</span>
                       <span>·</span>
-                      <span>👏 {EXTRA_PLATFORM_EXAMPLES.medium.claps}</span>
+                      <span>
+                        <svg viewBox="0 0 20 20" width={16} height={16} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M7.8 16.5c-2.6 0-4.3-1.7-4.3-4.3 0-1.1.4-2.1 1.2-2.9l3.7-3.7c.5-.5 1.2-.5 1.7 0 .5.5.5 1.2 0 1.7L8.2 9.2l4.2-4.2c.5-.5 1.2-.5 1.7 0 .4.4.5 1.1.1 1.6l-3 3.1 2.7-2.7c.5-.5 1.2-.5 1.7 0 .5.5.5 1.2 0 1.7l-3.4 3.4 1.7-1.7c.4-.4 1.1-.4 1.5 0 .4.4.4 1.1 0 1.5l-3.5 3.5c-1.1 1.1-2.5 1.1-4.1 1.1Z" />
+                          <path d="M8.5 3.2V1.8M11.8 3.6l.8-1.1M5.5 4.3l-.9-.9" />
+                        </svg>
+                        {EXTRA_PLATFORM_EXAMPLES.medium.claps}
+                      </span>
                       <span><FeedAction icon="comment" />{EXTRA_PLATFORM_EXAMPLES.medium.responses}</span>
                     </div>
                     <svg viewBox="0 0 20 20" width={16} height={16} fill="none" stroke="currentColor" strokeWidth="1.4">
@@ -619,15 +603,12 @@ export function PlatformShowcase({
                   </div>
                 </article>
               )}
-            </motion.div>
-          </AnimatePresence>
+            </div>
         </div>
 
         <div className="platform-popover-slot">
-          <AnimatePresence mode="wait" initial={false}>
             {popoverOpen ? (
               <BreakdownPopover
-                key={`platform-${activeId}-${xTarget}`}
                 id={breakdownId}
                 scores={activeScores}
                 mode={mode}
@@ -635,20 +616,15 @@ export function PlatformShowcase({
                 onClose={() => setPopoverOpen(false)}
               />
             ) : (
-              <motion.button
+              <button
                 key="reopen-platform-breakdown"
                 type="button"
                 className="reopen-breakdown-btn"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.14 }}
                 onClick={() => setPopoverOpen(true)}
               >
                 Click any badge to inspect scores
-              </motion.button>
+              </button>
             )}
-          </AnimatePresence>
         </div>
       </div>
     </div>

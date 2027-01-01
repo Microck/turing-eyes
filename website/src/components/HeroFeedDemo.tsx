@@ -1,5 +1,5 @@
+import { SegmentIndicator } from "./SegmentIndicator";
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   HERO_EXAMPLES,
   classifyScores,
@@ -13,8 +13,6 @@ import { FeedAction, LinkedInActions, MoreDotsIcon, PlatformIcon, XVerifiedIcon 
 export type DemoPlatform = "x" | "linkedin" | "reddit";
 type OpenTarget = "xMain" | "xQuote" | "linkedin" | "reddit" | null;
 
-const TAB_SPRING = { type: "spring" as const, duration: 0.34, bounce: 0.1 };
-const EASE_OUT_STRONG = [0.23, 1, 0.32, 1] as const;
 
 export function HeroFeedDemo({
   prefs,
@@ -32,7 +30,6 @@ export function HeroFeedDemo({
   onPlatformChange: (p: DemoPlatform) => void;
 }) {
   const [openTarget, setOpenTarget] = useState<OpenTarget>("xMain");
-  const reducedMotion = useReducedMotion();
 
   const selectPlatform = (platform: DemoPlatform) => {
     onPlatformChange(platform);
@@ -60,8 +57,6 @@ export function HeroFeedDemo({
             : null;
 
   const breakdownId = openTarget ? `breakdown-${openTarget}` : undefined;
-  const quoteOffset = openTarget === "xQuote" && !reducedMotion ? 74 : 0;
-
   return (
     <div className="hero-demo">
       <div className="hero-demo-controls">
@@ -84,11 +79,7 @@ export function HeroFeedDemo({
                 onClick={() => selectPlatform(tab.id)}
               >
                 {selected && (
-                  <motion.span
-                    layoutId="hero-platform-pill"
-                    className="seg-indicator"
-                    transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                  />
+                  <SegmentIndicator />
                 )}
                 <span className="seg-content">
                   <PlatformIcon id={tab.id} size={13} />
@@ -116,11 +107,7 @@ export function HeroFeedDemo({
                 onClick={() => onModeChange(opt.id)}
               >
                 {active && (
-                  <motion.span
-                    layoutId="hero-mode-pill"
-                    className="seg-indicator"
-                    transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                  />
+                  <SegmentIndicator />
                 )}
                 <span className="seg-content">{opt.label}</span>
               </button>
@@ -131,24 +118,11 @@ export function HeroFeedDemo({
 
       <div className={`hero-stage${activeScores ? " has-breakdown" : ""}`}>
         <div className="hero-post-col">
-          <AnimatePresence mode="wait" initial={false}>
             {activePlatform === "x" && (
-              <motion.article
+              <article
                 key="feed-x"
                 className="feed-card feed-x"
                 aria-label="Illustrative X post"
-                initial={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(4px)" }
-                }
-                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                exit={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(-4px)" }
-                }
-                transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >
                 <div className="x-post-row">
                   <img
@@ -196,8 +170,8 @@ export function HeroFeedDemo({
                           <img
                             src={HERO_EXAMPLES.xQuote.avatar}
                             alt=""
-                            width={18}
-                            height={18}
+                            width={20}
+                            height={20}
                             className="x-quote-avatar"
                             fetchPriority="high"
                             decoding="async"
@@ -252,26 +226,14 @@ export function HeroFeedDemo({
                     </div>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             )}
 
             {activePlatform === "linkedin" && (
-              <motion.article
+              <article
                 key="feed-linkedin"
                 className="feed-card feed-li"
                 aria-label="Illustrative LinkedIn post"
-                initial={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(4px)" }
-                }
-                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                exit={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(-4px)" }
-                }
-                transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >
                 <div className="li-header">
                   <div className="li-author-wrap">
@@ -326,26 +288,14 @@ export function HeroFeedDemo({
                 <div className="li-actions" aria-hidden="true">
                   <LinkedInActions />
                 </div>
-              </motion.article>
+              </article>
             )}
 
             {activePlatform === "reddit" && (
-              <motion.article
+              <article
                 key="feed-reddit"
                 className="feed-card feed-reddit"
                 aria-label="Illustrative Reddit post"
-                initial={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(4px)" }
-                }
-                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                exit={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, transform: "translateY(-4px)" }
-                }
-                transition={{ duration: 0.18, ease: EASE_OUT_STRONG }}
               >
                 <div className="rd-header">
                   <div className="rd-meta-left">
@@ -391,22 +341,11 @@ export function HeroFeedDemo({
                   </span>
                   <span className="rd-pill"><FeedAction icon="share" />Share</span>
                 </div>
-              </motion.article>
+              </article>
             )}
-          </AnimatePresence>
         </div>
 
-        {/* GPU-only transform offset keeps breakdown aligned beside main post or quoted post */}
-        <motion.div
-          className="hero-breakdown-col"
-          animate={{ transform: `translateY(${quoteOffset}px)` }}
-          transition={
-            reducedMotion
-              ? { duration: 0.1 }
-              : { type: "spring", duration: 0.36, bounce: 0.08 }
-          }
-        >
-          <AnimatePresence mode="wait" initial={false}>
+        <div className="hero-breakdown-col" data-quote={openTarget === "xQuote" || undefined}>
             {activeScores && (
               <BreakdownPopover
                 key="hero-breakdown"
@@ -418,8 +357,7 @@ export function HeroFeedDemo({
                 className="te-breakdown--hero"
               />
             )}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

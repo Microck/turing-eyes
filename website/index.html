@@ -14,16 +14,16 @@
     <meta property="og:title" content="Turing Eyes | AI writing detector for Chrome and Firefox" />
     <meta property="og:description" content="Free, open-source browser extension that labels AI writing on X, LinkedIn, Reddit and eight more sites. Scanning runs on your own device and sends no text." />
     <meta property="og:url" content="https://turing.micr.dev/" />
-    <meta property="og:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=3" />
+    <meta property="og:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=4" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Turing Eyes · Local AI writing checks" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Turing Eyes | AI writing detector for Chrome and Firefox" />
     <meta name="twitter:description" content="Free, open-source browser extension that labels AI writing on X, LinkedIn, Reddit and eight more sites. Scanning runs on your own device and sends no text." />
-    <meta name="twitter:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=3" />
+    <meta name="twitter:image" content="https://turing.micr.dev/brand/turing-eyes.png?v=4" />
     <meta name="twitter:image:alt" content="Turing Eyes · Local AI writing checks" />
-    <meta name="theme-color" content="#131417" />
+    <meta name="theme-color" content="#0d0e11" />
     <link rel="icon" type="image/png" href="/brand/icon-128.png" />
     <link rel="icon" type="image/svg+xml" href="/brand/app-mark.svg" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Turing Eyes LLM summary" />
@@ -45,7 +45,7 @@
             "name": "Turing Eyes",
             "applicationCategory": "BrowserApplication",
             "operatingSystem": "Chrome, Chromium, Firefox",
-            "softwareVersion": "0.3.0",
+            "softwareVersion": "0.3.2",
             "url": "https://turing.micr.dev/",
             "downloadUrl": [
               "https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj",
@@ -56,7 +56,7 @@
               "https://addons.mozilla.org/addon/turing-eyes/"
             ],
             "softwareHelp": "https://github.com/Microck/turing-eyes#readme",
-            "screenshot": "https://turing.micr.dev/brand/turing-eyes.png?v=3",
+            "screenshot": "https://turing.micr.dev/brand/turing-eyes.png?v=4",
             "license": "https://github.com/Microck/turing-eyes/blob/main/LICENSE",
             "isAccessibleForFree": true,
             "offers": {
@@ -69,9 +69,9 @@
               "name": "Microck",
               "url": "https://github.com/Microck"
             },
-            "description": "Free open-source browser extension that runs a local INT4 WebGPU model to label AI, AI-assisted, and human writing on eleven feeds and any selected text with zero cloud calls.",
+            "description": "Free open-source browser extension that checks writing locally on your GPU across eleven feeds and on selected passages of at least 50 words.",
             "featureList": [
-              "100% local WebGPU inference with no external API calls",
+              "Local text checks with WebGPU after a one-time model download",
               "Automatic feed badges on X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora",
               "Optional right-click checks for selected passages of 50 words or more on other web pages",
               "Customizable CRT and Classic badges with dithered, solid, or borderless outlines",
@@ -95,11 +95,10 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="/avatars/pigeon.webp" as="image" type="image/webp" />
-    <link rel="preload" href="/avatars/terrier.webp" as="image" type="image/webp" />
-    <link rel="preload" href="/brand/chrome.svg" as="image" type="image/svg+xml" />
-    <link rel="preload" href="/brand/firefox.svg" as="image" type="image/svg+xml" />
-    <script src="/demo/result.js"></script>
+    <script type="speculationrules">
+      { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+    </script>
+    <script src="/demo/result.js" defer></script>
   </head>
   <body>
     <div id="root"></div>

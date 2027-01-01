@@ -1,14 +1,16 @@
-import { useRef, useState, type KeyboardEvent } from "react";
-import { BayerDivider, bayerThreshold } from "./BayerPageGraphics";
-import { ExternalArrowIcon } from "./Icons";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BAR_MASK, BAR_MASK_DENSE, BayerPlate } from "./BayerPageGraphics";
+import { FrontierPlot, Rankings, ParityChart, isOurs } from "./Charts";
+import { Dossier, DossierEntry, ExternalLink, PageHero, SiteLayout, SpecRows } from "./SiteLayout";
+import { BREAKDOWN_WARNING } from "../data/content";
 import {
+  BROWSER_RESULTS,
   CATEGORIES,
   DETECTORS,
   HIGHLIGHTS,
   LEGACY_WEIGHTS_NOTE,
   MODEL_REPOS,
   QUANTIZATION,
-  ROADMAP_URL,
   SUITES,
   findRow,
   type Detector,
@@ -19,19 +21,25 @@ import {
 } from "../data/benchmarks";
 import "../styles/benchmarks.css";
 
-// Match the extension's 58% Bayer fill. Clip the bar without stretching its cells.
-const dots = Array.from({ length: 16 }, (_, index) => {
-  const x = index % 4;
-  const y = Math.floor(index / 4);
-  return bayerThreshold(x, y) < 0.58 ? `M${2 * x} ${2 * y}h2v2h-2z` : "";
-}).join("");
-const tile = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><path d="${dots}"/></svg>`)}")`;
+/**
+ * A table that scrolls sideways when its columns do not fit. It is a named, focusable region only while it
+ * scrolls, because a table that fits needs no extra Tab stop.
+ */
+export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
 
-function ExternalLink({ href, children }: { href: string; children: string }) {
+  useEffect(() => {
+    const node = frame.current!;
+    const size = new ResizeObserver(() => setScrolls(node.scrollWidth > node.clientWidth));
+    size.observe(node);
+    return () => size.disconnect();
+  }, []);
+
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {children}<ExternalArrowIcon size={10} />
-    </a>
+    <div ref={frame} className="table-scroll" {...(scrolls && { role: "region", "aria-label": label, tabIndex: 0 })}>
+      {children}
+    </div>
   );
 }
 
@@ -39,64 +47,94 @@ function Value({ value }: { value: Percent | null | undefined }) {
   return value == null ? <span className="bench-missing">not reported</span> : <>{value}%</>;
 }
 
-/** One measured value, with an optional bar and the compressed build's value below it. */
-function Reading({ row, metric, barMax }: { row: Row | undefined; metric: number; barMax?: number }) {
+/**
+ * One measured value, with an optional bar and the compressed build's value below it. `samples` adds the
+ * texts behind a value that did not use the whole suite, for tables whose rows do not say so.
+ */
+function Reading({
+  row,
+  metric,
+  barMax,
+  samples = false,
+}: {
+  row: Row | undefined;
+  metric: number;
+  barMax?: number;
+  samples?: boolean;
+}) {
   const value = row?.values[metric];
   const compressed = row?.quantized?.values[metric];
+  const share = barMax && value != null ? (Number(value) / barMax) * 100 : undefined;
   return (
     <>
       <div className="bench-reading">
-        {barMax && value != null && (
-          <span className="bench-track" aria-hidden="true">
-            <i style={{ clipPath: `inset(0 ${Math.max(0, 100 - (Number(value) / barMax) * 100)}% 0 0)`, maskImage: tile }} />
+        {share !== undefined && (
+          <span className={`bench-track${share > 100 ? " is-past" : ""}`} aria-hidden="true">
+            <i style={{ clipPath: `inset(0 ${Math.max(0, 100 - share)}% 0 0)`, maskImage: BAR_MASK }} />
+            {share > 100 && (
+              <svg className="mark-past" width="8" height="12" viewBox="-6 -6 8 12">
+                <path d="M-5 -5L1 0L-5 5" />
+              </svg>
+            )}
           </span>
         )}
         <span className="bench-value"><Value value={value} /></span>
       </div>
-      {compressed != null && <small>{row?.quantized?.format} {compressed}%</small>}
+      {compressed != null && (
+        <small>
+          {row?.quantized?.format} <span className="data">{compressed}%</span>
+          {samples && row?.quantized?.sample && ` on ${row.quantized.sample}`}
+        </small>
+      )}
+      {samples && row?.sample && <small>{row.sample}</small>}
     </>
   );
 }
 
 function SuiteTable({ suite }: { suite: Suite }) {
-  const barred = suite.metrics.find((metric) => metric.barMax);
+  const barred = suite.metrics.findIndex((metric) => metric.barMax);
+  const barMax = suite.metrics[barred]?.barMax;
+  const past = barMax && suite.rows.some(({ values }) => Number(values[barred]) > barMax);
   return (
-    <table>
-      <caption>
-        {suite.sample}
-        {barred && `. Bars run from 0% to ${barred.barMax}%.`}
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Detector</th>
-          {suite.metrics.map((metric) => <th scope="col" key={metric.label}>{metric.label}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {suite.rows.map((row) => {
-          const { name, detail, repo }: Detector = DETECTORS[row.detector];
-          const compressedSample = row.quantized?.sample;
-          return (
-            <tr key={row.detector} className={repo ? "is-ours" : undefined}>
-              <th scope="row">
-                {repo ? <ExternalLink href={repo}>{name}</ExternalLink> : `${name} ${row.version ?? ""}`}
-                <small>{detail}</small>
-                {row.source && (
-                  <small>
-                    <ExternalLink href={row.source.url}>{row.source.label}</ExternalLink>
-                  </small>
-                )}
-                {row.sample && <small>{row.sample}</small>}
-                {compressedSample && <small>{row.quantized?.format} on {compressedSample}</small>}
-              </th>
-              {suite.metrics.map((metric, index) => (
-                <td key={metric.label}><Reading row={row} metric={index} barMax={metric.barMax} /></td>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <TableScroll label={`${suite.name} results`}>
+      <table className="bench-suite-table" style={{ "--metrics": suite.metrics.length } as CSSProperties}>
+        <caption>
+          {suite.sample}
+          {barMax && `. Bars run from 0% to ${barMax}%.`}
+          {past && ` Arrows mark values past ${barMax}%.`}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Detector</th>
+            {suite.metrics.map((metric) => <th scope="col" key={metric.label}>{metric.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {suite.rows.map((row) => {
+            const { name, detail, repo }: Detector = DETECTORS[row.detector];
+            const compressedSample = row.quantized?.sample;
+            return (
+              <tr key={row.detector} className={repo ? "is-ours" : undefined}>
+                <th scope="row">
+                  {repo ? <ExternalLink href={repo}>{name}</ExternalLink> : `${name} ${row.version ?? ""}`}
+                  <small>{detail}</small>
+                  {row.source && (
+                    <small>
+                      <ExternalLink href={row.source.url}>{row.source.label}</ExternalLink>
+                    </small>
+                  )}
+                  {row.sample && <small>{row.sample}</small>}
+                  {compressedSample && <small>{row.quantized?.format} on {compressedSample}</small>}
+                </th>
+                {suite.metrics.map((metric, index) => (
+                  <td key={metric.label}><Reading row={row} metric={index} barMax={metric.barMax} /></td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </TableScroll>
   );
 }
 
@@ -104,7 +142,7 @@ function SuiteSection({ suite }: { suite: Suite }) {
   return (
     <section className="bench-suite" aria-labelledby={`suite-${suite.id}`}>
       <div>
-        <h3 id={`suite-${suite.id}`}>{suite.name}</h3>
+        <h3 id={`suite-${suite.id}`} className="title">{suite.name}</h3>
         <p>{suite.measures}</p>
       </div>
       <div>
@@ -122,10 +160,8 @@ function SuiteSection({ suite }: { suite: Suite }) {
 
 /** Derived from the suites, so a corrected number changes here as well. */
 function QuantizationTable() {
-  const te4b = (suite: Suite) => findRow(suite.id, "te4b");
-  const te9b = (suite: Suite) => findRow(suite.id, "te9b");
   return (
-    <div className="bench-scroll" role="region" aria-label="Quantization results" tabIndex={0}>
+    <TableScroll label="Quantization results">
       <table className="bench-parity">
         <thead>
           <tr>
@@ -137,135 +173,102 @@ function QuantizationTable() {
           </tr>
         </thead>
         <tbody>
-          {SUITES.filter((suite) => te4b(suite)?.quantized).flatMap((suite) =>
-            suite.metrics.map((metric, index) => {
-              const rows = [te4b(suite), te9b(suite)];
+          {SUITES.flatMap((suite) => {
+            const te4b = suite.rows.find((row) => row.detector === "te4b");
+            if (!te4b?.quantized) return [];
+            const rows = [te4b, suite.rows.find((row) => row.detector === "te9b")];
+            return suite.metrics.map((metric, index) => {
               if (rows.every((row) => row?.quantized?.values[index] == null)) return null;
-              const compressedSample = rows[0]?.quantized?.sample;
+              // Either model's compressed build may have run on fewer texts. When one did, every cell names its own.
+              const mixed = rows.some((row) => row?.quantized?.sample);
+              const cell = (value: Percent | null | undefined, sample: string) => (
+                <>
+                  <span className="bench-value"><Value value={value} /></span>
+                  {mixed && value != null && <small>{sample}</small>}
+                </>
+              );
               return (
                 <tr key={suite.id + metric.label}>
                   <th scope="row">
                     {suite.name}
                     <small>{metric.label}</small>
-                    {compressedSample && <small>Compressed builds on {compressedSample}</small>}
                   </th>
                   {rows.flatMap((row, model) => [
-                    <td key={`${model}-full`}><Value value={row?.values[index]} /></td>,
-                    <td key={`${model}-compressed`}><Value value={row?.quantized?.values[index]} /></td>,
+                    <td key={`${model}-full`}>{cell(row?.values[index], suite.sample)}</td>,
+                    <td key={`${model}-compressed`}>
+                      {cell(row?.quantized?.values[index], row?.quantized?.sample ?? suite.sample)}
+                    </td>,
                   ])}
                 </tr>
               );
-            }),
-          )}
+            });
+          })}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
-/** A few headline results with one column per detector. */
+/**
+ * A few headline results with one column per detector. Bars share the scale named in their row.
+ * The roles repeat what the tags say, because the phone layout changes `display` and browsers then
+ * stop treating the tags as a table.
+ */
 export function HighlightsTable({ detectors }: { detectors: DetectorId[] }) {
   return (
-    <table className="bench-highlights">
-      <thead>
-        <tr>
-          <th scope="col">Test</th>
-          {detectors.map((id) => <th scope="col" key={id}>{DETECTORS[id].name}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {HIGHLIGHTS.map(({ label, detail, suite, metric }) => (
-          <tr key={label}>
-            <th scope="row">{label}<small>{detail}</small></th>
+    <TableScroll label="Headline benchmark results">
+      <table
+        role="table"
+        className="bench-highlights"
+        aria-label="Headline benchmark results"
+        style={{ "--detectors": detectors.length } as CSSProperties}
+      >
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Test</th>
             {detectors.map((id) => (
-              <td key={id} className={id === "te4b" || id === "te9b" ? "is-ours" : undefined}>
-                <Reading row={findRow(suite, id)} metric={metric} />
-              </td>
+              <th role="columnheader" scope="col" key={id}>{DETECTORS[id].name}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody role="rowgroup">
+          {HIGHLIGHTS.map(({ label, detail, suite, metric }) => {
+            const barMax = SUITES.find(({ id }) => id === suite)?.metrics[metric].barMax;
+            return (
+              <tr role="row" key={label}>
+                <th role="rowheader" scope="row">
+                  {label}
+                  <small>{detail}</small>
+                  <small>Bars end at {barMax}%</small>
+                </th>
+                {detectors.map((id) => (
+                  <td role="cell" key={id} className={isOurs(id) ? "is-ours" : undefined}>
+                    <Reading row={findRow(suite, id)} metric={metric} barMax={barMax} samples />
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </TableScroll>
   );
 }
 
-const TABS = [...CATEGORIES, QUANTIZATION];
-
-function BenchmarkTabs() {
-  // The page renders with createRoot, so reading the hash here cannot cause a hydration mismatch.
-  const [active, setActive] = useState<string>(() => {
-    const hash = typeof location === "undefined" ? "" : location.hash.slice(1);
-    return TABS.some((tab) => tab.id === hash) ? hash : TABS[0].id;
-  });
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const select = (id: string) => {
-    setActive(id);
-    history.replaceState(null, "", `#${id}`);
-  };
-
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    const last = TABS.length - 1;
-    const next = {
-      ArrowRight: index === last ? 0 : index + 1,
-      ArrowLeft: index === 0 ? last : index - 1,
-      Home: 0,
-      End: last,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    select(TABS[next].id);
-    buttons.current[next]?.focus();
-  };
-
-  // Every panel stays in the document so that search engines can read the prerendered page.
-  const panel = (id: string) => ({
-    role: "tabpanel",
-    id: `${id}-panel`,
-    "aria-labelledby": id,
-    hidden: id !== active,
-    className: "bench-panel",
-  });
-
+function SourceTables() {
   return (
     <>
-      <div className="bench-filters" role="tablist" aria-label="Benchmark categories">
-        {TABS.map(({ id, tab }, index) => (
-          <button
-            key={id}
-            id={id}
-            ref={(node) => { buttons.current[index] = node; }}
-            type="button"
-            role="tab"
-            aria-selected={id === active}
-            aria-controls={`${id}-panel`}
-            tabIndex={id === active ? 0 : -1}
-            onClick={() => select(id)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
       {CATEGORIES.map((category) => (
-        <div key={category.id} {...panel(category.id)}>
-          <h2>{category.title}</h2>
-          <p>
-            {category.finding}
-            {category.id === "humanizers" && (
-              <> Closing this gap is on the <a href={ROADMAP_URL}>Turing Eyes roadmap</a>.</>
-            )}
-          </p>
+        <div key={category.id} id={category.id} className="source-category">
+          <h3 className="source-category-title">{category.title}</h3>
           {category.suites.map((suite) => <SuiteSection key={suite.id} suite={suite} />)}
+          <SpecRows rows={category.points} />
         </div>
       ))}
-
-      <div {...panel(QUANTIZATION.id)}>
-        <h2>{QUANTIZATION.title}</h2>
-        <p>{QUANTIZATION.finding}</p>
-        <QuantizationTable />
-        {QUANTIZATION.notes.map((note) => <p className="bench-note" key={note}>{note}</p>)}
+      <div className="frontier-block">
+        <h3 className="source-category-title">Epoch AI: missed AI text vs human false flags</h3>
+        <p className="lead">Bottom left is fewer mistakes on Epoch AI (594 AI, 495 human). Both axes use square-root scales.</p>
+        <FrontierPlot />
       </div>
     </>
   );
@@ -303,79 +306,151 @@ function ModelComparison() {
   );
 }
 
-export function Benchmarks({ detailed = false }: { detailed?: boolean }) {
-  if (!detailed) {
-    return (
-      <section className="bench container" aria-labelledby="bench-title">
-        <div className="bench-head">
-          <h2 id="bench-title" className="section-title">Benchmarks</h2>
-          <a href="/benchmarks/">View all benchmarks</a>
-        </div>
-        <p>
-          Turing 4B (browser) and Turing 9B (server) rarely flag human writing, and they miss
-          fewer style imitations than Pangram. Pangram still catches more text that has been
-          through a paid humanizer.
-        </p>
-        <HighlightsTable detectors={["te4b", "te9b", "pangram"]} />
-        <p className="bench-note">
-          Large figures for Turing are at full precision, with the compressed build below.
-          Pangram&apos;s figures are published results; Epoch AI and the 7,635-text UChicago
-          StealthGPT suite match directly, while Pangram&apos;s web page score uses its private
-          781,981-page sample. {LEGACY_WEIGHTS_NOTE}{" "}
-          <a href="/vs/pangram/" className="inline-doc-link">
-            Compare Turing Eyes with Pangram and GPTZero
-          </a>
-          .
-        </p>
-      </section>
+export function BenchmarksSummary() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        node.classList.add("is-revealed");
+        io.disconnect();
+      },
+      { threshold: 0.2 },
     );
-  }
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <section className="bench container" aria-labelledby="bench-title">
-      <h1 id="bench-title" className="section-title">AI detector benchmarks</h1>
-      <p className="bench-lead">
-        Turing Eyes ships two clean-room open-weight detectors: Turing 4B runs free inside your
-        browser, and Turing 9B runs on the server for Heimdall Eyes. Both rarely flag human
-        writing and lead on style imitation and spoken transcripts, while commercial detectors and
-        Pangram-distilled EcoSlop-9B still catch more text rewritten by paid humanizers.
-      </p>
-      <ModelComparison />
-      <p className="bench-note">These results are for Turing 4B and Turing 9B. {LEGACY_WEIGHTS_NOTE}</p>
-
-      <BenchmarkTabs />
-
-      <BayerDivider />
-      <div className="bench-method">
-        <section>
-          <h2>Who measured what</h2>
-          <p>
-            Turing 4B and Turing 9B were evaluated at full parity across 132,617 pre-2022 FineWeb
-            pages, all 7,635 UChicago StealthGPT texts (50+ words), all 7,308 UChicago frontier AI
-            texts, all 6,482 ELLIPSE essays, and all 1,089 Epoch AI passages (including the 297
-            imitation-only split). EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact
-            same 13,090 matched documents (4,000 locked eval docs and 9,090 real-world docs). Every
-            other row links to the place where its number was published. If a row used different
-            texts, it says so under the name.
-          </p>
-        </section>
-        <section>
-          <h2>What the scores mean</h2>
-          <p>
-            AUROC is the chance that an AI text scores higher than a human one. &ldquo;Caught at 1% false flags&rdquo;
-            is the share of AI text found when the cutoff lets 1% of human text be flagged by mistake.
-          </p>
-        </section>
-        <section>
-          <h2>Limits</h2>
-          <p>
-            Testing focused on English, and short or edited posts are harder to classify. A score
-            alone cannot prove who wrote a text. The 98.16% DetectRL score that this page used to
-            show belongs to the older model and pooled 16 test files, so it cannot be compared with
-            the averages above.
-          </p>
-        </section>
+    <div ref={ref} className="container bench epoch-summary">
+      <div>
+        <h2 className="heading">How the extension performed on Epoch AI</h2>
+        <a className="quiet-link" href="/benchmarks/">Explore all benchmarks</a>
       </div>
-    </section>
+      <dl className="browser-results">
+        {BROWSER_RESULTS.map(({ title, total, count }) => (
+          <div key={title}>
+            <dt>{title}</dt>
+            <dd>
+              <strong>{count}</strong> of {total}
+              <span className="result-bar" aria-hidden="true">
+                <span className="result-bar-wrap" style={{ width: `${(100 * count) / total}%` }}>
+                  <span className="result-bar-fill" style={{ maskImage: BAR_MASK_DENSE }} />
+                </span>
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function BenchmarksPage() {
+  useEffect(() => {
+    const openById = (rawId: string) => {
+      if (!rawId) return;
+      const target = document.getElementById(decodeURIComponent(rawId));
+      const drawer = target?.closest("details");
+      if (drawer && !drawer.open) {
+        drawer.open = true;
+        requestAnimationFrame(() => target?.scrollIntoView({ behavior: "auto", block: "start" }));
+      }
+    };
+    const onHash = () => openById(location.hash.slice(1));
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link) openById(link.getAttribute("href")!.slice(1));
+    };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+
+  return (
+    <SiteLayout route="benchmarks">
+      <PageHero title="AI detector benchmarks" plate={<BayerPlate plate="wheel" />}>
+        <p className="lead">Turing 4B and Turing 9B are tuned for high detection while keeping false positives on human writing near zero.</p>
+      </PageHero>
+      <Rankings />
+      <section className="container band bench source-tables">
+        <details className="results-details">
+          <summary>Full benchmark tables and sources</summary>
+          <p className="bench-note">
+            Samples vary by detector. UChicago detection rates allow 1% false flags, except VibeFlow, which uses its own cutoff.
+          </p>
+          <SourceTables />
+        </details>
+
+        <details className="results-details">
+          <summary>Models, quantization and methodology</summary>
+          <div id={QUANTIZATION.id}>
+            <p className="lead">{QUANTIZATION.finding}</p>
+            <ParityChart />
+            <QuantizationTable />
+            <SpecRows rows={QUANTIZATION.points} />
+          </div>
+          <Dossier>
+            <DossierEntry title="Model comparison" wide>
+              <ModelComparison />
+              <p>These results are for Turing 4B and Turing 9B. {LEGACY_WEIGHTS_NOTE}</p>
+            </DossierEntry>
+            <DossierEntry title="Who measured what">
+              <p>
+                Turing Eyes measured its own models and three matched rivals. Every other row links to the place where
+                its number was published.
+              </p>
+              <SpecRows
+                rows={[
+                  [
+                    "FineWeb",
+                    "132,617 pages from before 2022, across 14 crawls. Turing 9B INT8 ran on a 16,578-page slice of them.",
+                  ],
+                  ["UChicago", "All 7,635 StealthGPT texts and all 7,308 frontier AI texts of 50+ words."],
+                  ["ELLIPSE", "All 6,482 essays."],
+                  ["Epoch AI", "All 1,089 passages, including the 297-passage imitation-only split."],
+                  ["AnagramBench", "33,361 texts at full precision, and 1,500 for the compressed builds."],
+                  [
+                    "Matched rivals",
+                    "EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact same 13,090 documents, 4,000 from the locked eval and 9,090 from the real world.",
+                  ],
+                  ["Different texts", "If a row used different texts, it says so under the name."],
+                ]}
+              />
+            </DossierEntry>
+            <DossierEntry title="What the scores mean">
+              <SpecRows
+                rows={[
+                  ["AUROC", "The chance that an AI text scores higher than a human one."],
+                  [
+                    "Caught at 1% false flags",
+                    "The share of AI text found when the cutoff lets 1% of human text be flagged by mistake.",
+                  ],
+                ]}
+              />
+            </DossierEntry>
+            <DossierEntry title="Limits">
+              <SpecRows
+                rows={[
+                  ["Not proof", BREAKDOWN_WARNING],
+                  ["Language and length", "Testing focused on English, and short or edited posts are harder to classify."],
+                  [
+                    "Older DetectRL score",
+                    "The 98.16% that this page used to show belongs to the older model and pooled 16 test files, so it cannot be compared with the averages above.",
+                  ],
+                ]}
+              />
+            </DossierEntry>
+          </Dossier>
+        </details>
+      </section>
+    </SiteLayout>
   );
 }

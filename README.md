@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="website/public/brand/turing-eyes-mark-light.svg">
-    <img src="website/public/brand/turing-eyes-mark-dark.svg" width="136" alt="turing eyes">
+    <img src="website/public/brand/turing-eyes-mark-dark.svg" width="88" alt="turing eyes">
   </picture>
   <h1>turing eyes</h1>
   <p>turing eyes checks posts and comments for signs of ai writing in your browser.</p>

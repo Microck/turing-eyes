@@ -1,6 +1,6 @@
 # Turing Eyes - Full Documentation
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 Canonical URL: https://turing.micr.dev/
 Repository: https://github.com/Microck/turing-eyes
 Chrome Web Store: https://chromewebstore.google.com/detail/turing-eyes/npokhclheibgaabmcbcgpiaaibbhodpj
@@ -60,11 +60,15 @@ Turing 4B and Turing 9B are trained clean-room from Qwen3.5 (Apache-2.0) and rel
 
 ## Benchmarks
 
-Turing 4B and Turing 9B were evaluated at full parity across 132,617 pre-2022 FineWeb pages, all 7,635 UChicago StealthGPT texts (50+ words), all 7,308 UChicago frontier AI texts, all 6,482 ELLIPSE essays, and all 1,089 Epoch AI passages (including the 297 imitation-only split). EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact same 13,090 matched documents (4,000 locked eval docs and 9,090 real-world docs). Every other row links to the place where its number was published. AUROC is the chance that an AI text scores higher than a human one. "Caught at 1% false flags" is the share of AI text found when the cutoff lets 1% of human text be flagged by mistake.
+Turing 4B and Turing 9B were evaluated at full precision across 132,617 pre-2022 FineWeb pages, all 7,635 UChicago StealthGPT texts (50+ words), all 7,308 UChicago frontier AI texts, all 6,482 ELLIPSE essays, and all 1,089 Epoch AI passages (including the 297-passage imitation-only split). The compressed builds ran on the same texts, except that Turing 9B INT8 ran on 16,578 of the FineWeb pages and both ran on 1,500 AnagramBench texts. EcoSlop-9B, Voi-Slop-4B, and MELD 1B were measured on the exact same 13,090 matched documents (4,000 locked eval docs and 9,090 real-world docs). Every other row links to the place where its number was published. AUROC is the chance that an AI text scores higher than a human one. "Caught at 1% false flags" is the share of AI text found when the cutoff lets 1% of human text be flagged by mistake.
 
 ### AI writing that copies a real author
 
-Both Turing models miss 4 of 594 AI passages (0.67%), and Turing 9B flags none of the 495 human passages. EcoSlop-9B catches one more passage in its default mode (3 missed), at the cost of flagging 19 human passages (3.84%); its quieter pg41 head ties Turing at 0.67% missed while still flagging 3 humans.
+Both Turing models miss 4 of the 594 AI passages (0.67%). EcoSlop-9B misses 3 in its default mode, at the cost of more false flags on human passages.
+
+- **Imitations only:** All 4 misses are style imitations, which is 1.35% of those 297 passages. Turing misses none of the 297 written from a basic prompt.
+- **Human passages:** Turing 9B flags none of the 495 human passages. EcoSlop-9B flags 19 (3.84%) in its default mode.
+- **EcoSlop-9B pg41:** This quieter head ties Turing at 0.67% missed while flagging 3 human passages.
 
 #### Epoch AI
 
@@ -112,11 +116,15 @@ Do not compare these rates with the table above, which also counts 297 easier pa
 
 ### Human writing flagged by mistake
 
-Neither Turing model (at full precision, INT8, or browser INT4) flagged a single essay by an English learner across 91 TOEFL essays and 6,482 ELLIPSE essays, or any of the 1,828 UChicago human texts of 50+ words. Across 132,617 pre-2022 web pages, Turing 9B flags 0.013% and Turing 4B flags 0.084% (0.089% in browser INT4). On spoken YouTube transcripts, Turing flags 1 in 200 (0.50%), compared with 10.50% for EcoSlop-9B default and 15.50% for MELD 1B.
+Neither Turing model, in any format, flagged an essay by an English learner or any of the 1,828 UChicago human texts of 50+ words.
+
+- **Learner essays:** 0 of 91 TOEFL essays and 0 of 6,482 ELLIPSE essays flagged.
+- **Web pages:** Across 132,617 pre-2022 pages, Turing 9B flags 0.013% and Turing 4B flags 0.084% (0.089% in browser INT4).
+- **Transcripts:** Turing flags 1 in 200 spoken YouTube transcripts (0.50%), the same as Voi-Slop-4B. EcoSlop-9B default flags 10.50% and MELD 1B flags 15.50%.
 
 #### FineWeb
 
-Ordinary web pages from before modern AI writing (14 crawls spanning 2015-2021) show how often a detector accuses a person by mistake. Sample: 132,617 human web pages.
+Ordinary web pages from before modern AI writing (14 crawls spanning 2015-2021) show how often a detector marks a human passage as AI by mistake. Sample: 132,617 human web pages.
 
 | Detector | Pages flagged | Notes |
 | --- | ---: | --- |
@@ -227,7 +235,12 @@ Transcripts of videos from before 2022 test speech, which reads very differently
 
 ### New models, many domains and rewritten text
 
-Turing 9B leads AnagramBench (99.05% across 33,361 texts, 99.09% on the 1,500-text matched slice) and even Turing 4B INT4 (98.72%) beats 9B EcoSlop (98.39%-98.47%) while also pinpointing AI sentences. On unedited frontier AI (7,308 UChicago texts of 50+ words), all four Turing builds hit 100.00% AUROC and 100.00% caught at 1% false flags. Rewritten text is harder: across the full 7,635 UChicago StealthGPT texts, Turing catches 85.7%-86.0% at 1% false flags (82.4% in browser INT4), while Pangram 4, GPTZero 5.0b, and Pangram-distilled EcoSlop-9B reach 95.8%-98.9%.
+Turing catches unedited text from frontier models. Rewritten text is harder, and Pangram 4, GPTZero 5.0b, and Pangram-distilled EcoSlop-9B catch more of it.
+
+- **AnagramBench:** Turing 9B scores 99.05% AUROC across all 33,361 texts. On the 1,500-text matched slice it scores 99.08%, level with Voi-Slop-4B.
+- **Browser build:** Turing 4B INT4 scores 98.72% on the same slice, above EcoSlop-9B (98.39%-98.47%).
+- **Frontier AI:** On 7,308 UChicago texts of 50+ words, all four Turing builds hit 100.00% AUROC and 100.00% caught at 1% false flags.
+- **StealthGPT:** Across 7,635 rewrites, Turing catches 85.7%-86.0% at full precision and 82.4% in browser INT4, at 1% false flags. The three detectors above reach 95.8%-98.9%.
 
 #### AnagramBench dev
 
@@ -319,7 +332,7 @@ AI passages from the Open Text Detector heldout set rewritten through an alterna
 
 ### Text rewritten by paid humanizers
 
-This is the weakest area for Turing v1. It catches all 30 original AI texts, but only 37% to 40% of the 500 commercial humanizer rewrites at full precision. Commercial detectors and Pangram-distilled EcoSlop-9B (68.4%) catch more, while MELD 1B (22.4%), Copyleaks (7.4%), Winston AI (3.2%), and Voi-Slop-4B (2.2%) catch less.
+HumanizerBench contains no human writing. Pushing recall up on aggressive rewrites raises the risk of flagging real human text, which Turing models are tuned to keep near zero. Turing catches all 30 unrewritten source passages at 0.95 or higher.
 
 #### HumanizerBench, December 2026
 
@@ -344,23 +357,27 @@ Seventeen commercial humanizers rewrite the same 30 AI texts, and each detector 
 
 On StealthGPT, Turing 4B caught 8 of 30 texts and Turing 9B caught 7, compared with 6 for Pangram 4.1. That is too few to call a lead, and Pangram 4 is well ahead on the larger UChicago StealthGPT set.
 
-This test contains no human writing, so a high catch rate does not show whether a detector also flags people. ZeroGPT went from 17.3% in November to 96.2% in December, and EcoSlop-9B's default mode flags 10.50% of pre-2022 YouTube transcripts and 3.84% of Epoch human passages.
+This test contains no human writing, so a high catch rate does not show whether a detector also flags human passages. ZeroGPT went from 17.3% in November to 96.2% in December, and EcoSlop-9B's default mode flags 10.50% of pre-2022 YouTube transcripts and 3.84% of Epoch human passages.
 
-A rewrite counts as caught at a score of 0.50 or higher (MELD 1B uses its official flagged threshold; at p >= 0.50 it flags 37.0% alongside a 42.86% TOEFL false-flag rate). All 30 originals score 0.95 or higher on Turing. HumanizerBench is run by WriteHuman, which sells one of the humanizers in the test.
+A rewrite counts as caught at a score of 0.50 or higher (MELD 1B uses its official flagged threshold. If every score of at least 0.50 counted, it would catch 37.0% alongside a 42.86% TOEFL false-flag rate). All 30 originals score 0.95 or higher on Turing. HumanizerBench is run by WriteHuman, which sells one of the humanizers in the test.
 
 ### Full precision compared with INT4 and INT8
 
-Compressing the models costs little on most tests. Across all 132,617 FineWeb pages, the INT4 browser build agrees with BF16 on 99.95% of pages (0.089% vs 0.084% flagged), and across all 6,482 ELLIPSE essays both quantized builds flag 0.00%. Its largest loss is on the full 7,635-text StealthGPT set, where INT4 catches 82.36% instead of 86.00%.
+INT4 and INT8 stay closely aligned with full precision, with 99.95% verdict agreement on FineWeb and 0.00% false flags on ELLIPSE and TOEFL.
 
-- Across 132,617 FineWeb pages, INT4 moves Turing 4B's raw score by 0.133 logits on average (0.175 logits across the 13,090-doc matched suite).
-- Across 16,578 stratified FineWeb pages, INT8 agrees with Turing 9B BF16 on 100.00% of verdicts (0.021 mean logit drift; 0.028 across 19,402 matched docs). It holds 9.01 GB of GPU memory at rest and 10.14 GB at peak.
-- Where the compressed build ran on fewer texts (AnagramBench dev and Turing 9B INT8 FineWeb), the table gives that number. Every other parity row is like-for-like.
+- **INT4 on FineWeb:** Agrees with BF16 on 99.95% of all 132,617 pages, flagging 0.089% instead of 0.084%.
+- **INT4 drift:** The raw score moves by 0.133 logits on average on FineWeb, and by 0.175 across the 13,090-document matched suite.
+- **INT8 on FineWeb:** Agrees with Turing 9B BF16 on 100.00% of verdicts across 16,578 stratified pages.
+- **INT8 drift:** 0.021 mean logit drift on those pages, and 0.028 across 19,402 matched documents.
+- **INT8 memory:** 9.01 GB of GPU memory at rest and 10.14 GB at peak.
+- **ELLIPSE:** Both compressed builds flag 0.00% of all 6,482 essays.
+- **Smaller samples:** Compressed builds ran on fewer texts for AnagramBench dev, as did Turing 9B INT8 for FineWeb. The table gives both samples, and every other row is like-for-like.
 
 ## Requirements and Limits
 
 - **Browsers and runtime:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
 - **2.90 GB local model download:** Downloaded once from Hugging Face (`Microck/turing-4b-int4`) into browser storage for local WebGPU inference. Scanning never sends post text.
-- **Scores are not proof of authorship:** Percentages report model scores rather than the share of a post written by AI. No detector can prove who wrote a text, so never use a result as the only evidence against anyone.
+- **Scores are not proof of authorship:** Percentages report model scores rather than the share of a post written by AI. No detector can prove who wrote a text. Never use a result as the only evidence against anyone.
 - **English-focused evaluation:** Testing focused on English posts, so reliability varies on other languages, very short passages, and text heavily edited by hand.
 
 ## Privacy Policy Summary (Updated December 30, 2026)

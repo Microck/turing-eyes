@@ -1,174 +1,28 @@
-import { useEffect, useRef } from "react";
 import type { PlatformId } from "../data/content";
-import { usePrefersReducedMotion } from "../utils/reducedMotion";
 
-/**
- * Production eye mark from brand/app-mark.svg with cropped viewBox (0 6 32 20)
- * and coral pupil. Pointer tracking writes directly to the pupil ref with cached
- * coordinates and IntersectionObserver gating (zero React renders, zero layout reads per move).
- */
-export function AppMark({
-  width = 22,
-  height = 14,
-  className,
-  trackPointer = false,
-}: {
-  width?: number;
-  height?: number;
-  className?: string;
-  trackPointer?: boolean;
-}) {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const pupilRef = useRef<SVGRectElement | null>(null);
-  const reducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (!trackPointer || reducedMotion || typeof window === "undefined") return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    const svgEl = svgRef.current;
-    const pupilEl = pupilRef.current;
-    if (!svgEl || !pupilEl) return;
-
-    let visible = true;
-    let cx = 0;
-    let cy = 0;
-    let curX = 0;
-    let curY = 0;
-    let tgtX = 0;
-    let tgtY = 0;
-    let raf = 0;
-
-    const refreshCenter = () => {
-      const r = svgEl.getBoundingClientRect();
-      cx = r.left + r.width / 2;
-      cy = r.top + r.height / 2;
-    };
-    refreshCenter();
-
-    const step = () => {
-      raf = 0;
-      curX += (tgtX - curX) * 0.22;
-      curY += (tgtY - curY) * 0.22;
-      if (Math.abs(tgtX - curX) < 0.01 && Math.abs(tgtY - curY) < 0.01) {
-        curX = tgtX;
-        curY = tgtY;
-        pupilEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
-        return;
-      }
-      pupilEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
-      raf = requestAnimationFrame(step);
-    };
-
-    const kick = () => {
-      if (!raf && visible && !document.hidden) {
-        raf = requestAnimationFrame(step);
-      }
-    };
-
-    const handleMove = (e: PointerEvent) => {
-      if (!visible || e.pointerType !== "mouse") return;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const strength = Math.min(1, dist / 260);
-      tgtX = (dx / dist) * 1.65 * strength;
-      tgtY = (dy / dist) * 1.15 * strength;
-      kick();
-    };
-
-    const handleLeave = () => {
-      tgtX = 0;
-      tgtY = 0;
-      kick();
-    };
-
-    const io = new IntersectionObserver((entries) => {
-      visible = entries[0]?.isIntersecting ?? true;
-      if (!visible && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      } else if (visible) {
-        refreshCenter();
-      }
-    });
-    io.observe(svgEl);
-
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    window.addEventListener("resize", refreshCenter, { passive: true });
-    document.addEventListener("pointerleave", handleLeave);
-
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      io.disconnect();
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("resize", refreshCenter);
-      document.removeEventListener("pointerleave", handleLeave);
-    };
-  }, [trackPointer, reducedMotion]);
-
+export function AppMark({ size = 16 }: { size?: number }) {
   return (
     <svg
-      ref={svgRef}
-      xmlns="http://www.w3.org/2000/svg"
-      width={width}
-      height={height}
-      viewBox="0 6 32 20"
-      fill="none"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="currentColor"
       aria-hidden="true"
-      className={className}
+      className="brand-lockup-mark"
     >
-      <g fill="#f4f4f6">
-        <path d="M 1.5 15.5 L 1.5 14.55 C 5.2 10.75 9.8 7.1 16 7.1 C 22.2 7.1 26.8 10.75 30.5 14.55 L 30.5 15.5 L 28.45 15.5 C 25.0 12.1 21.1 9.15 16 9.15 C 10.9 9.15 7.0 12.1 3.55 15.5 Z" />
-        <path d="M 1.5 16.5 L 3.55 16.5 C 7.0 19.9 10.9 22.85 16 22.85 C 21.1 22.85 25.0 19.9 28.45 16.5 L 30.5 16.5 L 30.5 17.45 C 26.8 21.25 22.2 24.9 16 24.9 C 9.8 24.9 5.2 21.25 1.5 17.45 Z" />
-        <path d="M 10.1 15.1 L 10.1 13.35 A 2.85 2.85 0 0 1 12.95 10.5 L 15.1 10.5 L 15.1 11.95 L 12.95 11.95 A 1.4 1.4 0 0 0 11.55 13.35 L 11.55 15.1 Z M 16.9 10.5 L 19.05 10.5 A 2.85 2.85 0 0 1 21.9 13.35 L 21.9 15.1 L 20.45 15.1 L 20.45 13.35 A 1.4 1.4 0 0 0 19.05 11.95 L 16.9 11.95 Z M 21.9 16.9 L 21.9 18.65 A 2.85 2.85 0 0 1 19.05 21.5 L 16.9 21.5 L 16.9 20.05 L 19.05 20.05 A 1.4 1.4 0 0 0 20.45 18.65 L 20.45 16.9 Z M 15.1 21.5 L 12.95 21.5 A 2.85 2.85 0 0 1 10.1 18.65 L 10.1 16.9 L 11.55 16.9 L 11.55 18.65 A 1.4 1.4 0 0 0 12.95 20.05 L 15.1 20.05 Z" />
-        <rect x="15.58" y="10.5" width="0.84" height="2.45" />
-        <rect x="15.58" y="19.05" width="0.84" height="2.45" />
-        <rect x="10.1" y="15.58" width="2.45" height="0.84" />
-        <rect x="19.45" y="15.58" width="2.45" height="0.84" />
-      </g>
-      <rect
-        ref={pupilRef}
-        x="14.0"
-        y="14.0"
-        width="4.0"
-        height="4.0"
-        rx="0.82"
-        fill="#f26d6b"
-      />
+      <path d="M4 4H60V16H4ZM4 48H60V60H4Z" />
+      <path d="M4 28H16.508A16 16 0 0 0 16.508 36H4ZM60 28H47.492A16 16 0 0 1 47.492 36H60Z" />
+      <path d="M16.508 28A16 16 0 0 1 47.492 28ZM47.492 36A16 16 0 0 1 16.508 36Z" />
     </svg>
   );
 }
 
-/**
- * Consistent Turing Eyes lockup across header, toolbar demo, and footer.
- * Uses the 22x14 app mark proportion and 6px starting gap with live Plus Jakarta Sans 600 text.
- */
-export function BrandLockup({
-  size = "header",
-  trackPointer = false,
-}: {
-  size?: "toolbar" | "header" | "footer";
-  trackPointer?: boolean;
-}) {
-  const specs = {
-    toolbar: { w: 22, h: 14, gap: 6, fontSize: 13.5 },
-    header: { w: 25, h: 16, gap: 7, fontSize: 15.5 },
-    footer: { w: 22, h: 14, gap: 6, fontSize: 14 },
-  }[size];
-
+export function BrandLockup({ size = "header" }: { size?: "header" | "footer" }) {
+  const header = size === "header";
   return (
-    <span
-      className="brand-lockup"
-      style={{ gap: `${specs.gap}px`, fontSize: `${specs.fontSize}px` }}
-    >
-      <AppMark
-        width={specs.w}
-        height={specs.h}
-        className="brand-lockup-mark"
-        trackPointer={trackPointer}
-      />
-      <span className="brand-lockup-wordmark">Turing Eyes</span>
+    <span className="brand-lockup" style={{ gap: header ? 9 : 10, fontSize: header ? 15.5 : 22 }}>
+      <AppMark size={header ? 20 : 28} />
+      <span>Turing Eyes</span>
     </span>
   );
 }
@@ -313,62 +167,6 @@ export function FirefoxIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function ExternalArrowIcon({ size = 12 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="ext-arrow-svg"
-    >
-      <path d="M4.25 9.75L9.75 4.25M5.25 4.25h4.5v4.5" />
-    </svg>
-  );
-}
-
-export function SlidersIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
-      <circle cx="5.5" cy="4.5" r="1.4" fill="var(--d-control)" />
-      <circle cx="10.5" cy="8" r="1.4" fill="var(--d-control)" />
-      <circle cx="6.5" cy="11.5" r="1.4" fill="var(--d-control)" />
-    </svg>
-  );
-}
-
-export function ChevronLeftIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9.75 3.75L5.5 8l4.25 4.25" />
-    </svg>
-  );
-}
 
 export function MoreDotsIcon({ size = 16 }: { size?: number }) {
   return (
@@ -424,3 +222,18 @@ export function LinkedInActions() {
     </>
   );
 }
+
+export function FlowArrow() {
+  return (
+    <svg className="flow" viewBox="0 0 28 12" aria-hidden="true">
+      <path d="M0 6H26M20 1L26 6L20 11" />
+    </svg>
+  );
+}
+
+/** Squares `from` to `to` of a grid that counts along its rows, as one path. Squares start every 12 units. */
+export const gridPath = (from: number, to: number, columns: number, size: number) =>
+  Array.from({ length: to - from }, (_, i) => {
+    const cell = from + i;
+    return `M${(cell % columns) * 12} ${Math.floor(cell / columns) * 12}h${size}v${size}h-${size}z`;
+  }).join("");

@@ -1,197 +1,184 @@
+import type { ReactNode } from "react";
+import { MODEL_REPOS } from "../data/benchmarks";
 import { SITE_LINKS } from "../data/content";
-import { BayerDivider, BayerHorizonBackdrop } from "./BayerPageGraphics";
-import {
-  BrandLockup,
-  ChevronLeftIcon,
-  ChromeIcon,
-  ExternalArrowIcon,
-  FirefoxIcon,
-  PlatformIcon,
-} from "./Icons";
+import { BAR_MASK_DENSE, BayerPlate } from "./BayerPageGraphics";
+import { FlowArrow, gridPath } from "./Icons";
+import { Dossier, DossierEntry, ExternalLink, FactStrip, PageHero, SiteLayout } from "./SiteLayout";
+
+const FACTS = [
+  ["4B INT4", "Clean-room Qwen3.5-4B-Base backbone"],
+  ["2.90 GB", "Downloaded once from Hugging Face"],
+  ["358 ms", "Median warm scan for 50 to 70 word posts on a GTX 1660 SUPER"],
+  ["0 bytes", "Post text or scan results sent automatically"],
+] as const;
+
+/** 61 embedding shards make a hexagon with five to a side. */
+const SHARDS = [5, 6, 7, 8, 9, 8, 7, 6, 5].flatMap((width, row) =>
+  Array.from({ length: width }, (_, i) => [(9 - width) * 5 + i * 10, row * 10]),
+);
+
+const STEPS: { name: string; detail: string; art: ReactNode }[] = [
+  {
+    name: "Post",
+    detail: "At least 50 words",
+    art: <path className="art-line" d="M0 10H92M0 28H92M0 46H92M0 64H92M0 82H54" />,
+  },
+  {
+    name: "Local tokenizer",
+    detail: "Up to 1,023 tokens, 512 sentences",
+    art: <path className="art-line" d="M0 10H30M36 10H56M62 10H92M0 28H14M20 28H60M66 28H92M0 46H38M44 46H72M78 46H92M0 64H22M28 64H46M52 64H92M0 82H30M36 82H54" />,
+  },
+  {
+    name: "Embeddings",
+    detail: "61 INT8 shards",
+    art: <path className="art-fill" d={SHARDS.map(([x, y]) => `M${x + 2} ${y + 2}h7v7h-7z`).join("")} />,
+  },
+  {
+    name: "WGSL shaders",
+    detail: "INT4, in groups of 32",
+    // One group: 32 weights that share a scale.
+    art: (
+      <>
+        <rect className="art-core" y="-14" width="120" height="120" />
+        <path className="art-on-core" transform="translate(14 23)" d={gridPath(0, 32, 8, 8)} />
+      </>
+    ),
+  },
+  {
+    name: "Classifier head",
+    detail: "FP32, at 61 KB",
+    art: <path className="art-line" d="M0 10L40 46M0 28L40 46M0 46H40M0 64L40 46M0 82L40 46M52 46L92 22M52 46H92M52 46L92 70M40 40H52V52H40Z" />,
+  },
+  {
+    name: "Three scores",
+    detail: "Human, Assisted, AI",
+    art: (
+      <>
+        <path className="art-human" d="M0 14H30" />
+        <path className="art-assisted" d="M0 46H18" />
+        <path className="art-ai" d="M0 78H78" />
+      </>
+    ),
+  },
+];
+
+function Pipeline() {
+  return (
+    <figure className="pipeline" aria-label="How one post is scored on your device">
+      <ol>
+        {STEPS.map(({ name, detail, art }, i) => (
+          <li key={name} className="step">
+            {i > 0 && <FlowArrow />}
+            <svg className="step-art" viewBox="0 -14 120 120" aria-hidden="true">
+              {art}
+            </svg>
+            <strong>{name}</strong>
+            <span>{detail}</span>
+          </li>
+        ))}
+      </ol>
+      <figcaption>
+        <strong>Your device</strong>
+        <span>Every step runs locally in the browser.</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+const TIMES = [
+  { name: "Warm scan, short post", detail: "50 to 70 words (median)", label: "358 ms", seconds: 0.358 },
+  { name: "Warm scan, long post", detail: "205 words", label: "1.02 s", seconds: 1.02 },
+  {
+    name: "First scan",
+    detail: "Loads weights and compiles shaders, excluding download",
+    label: "7.5 s",
+    seconds: 7.5,
+  },
+];
+
+function Latency() {
+  return (
+    <figure className="latency">
+      <ol>
+        {TIMES.map(({ name, detail, label, seconds }) => (
+          <li key={name}>
+            <span className="latency-name">
+              {name}
+              <small>{detail}</small>
+            </span>
+            <span className="latency-track" aria-hidden="true">
+              <span className="latency-bar" style={{ width: `${(seconds / 7.5) * 100}%` }}>
+                <span className="latency-fill" style={{ maskImage: BAR_MASK_DENSE }} />
+              </span>
+            </span>
+            <span className="data">{label}</span>
+          </li>
+        ))}
+      </ol>
+      <figcaption>
+        Measured in Chromium on a GTX 1660 SUPER. Timing varies by GPU and driver.
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Counts files, because a bar of bytes would need sizes per part that are not published. */
+function CacheMap() {
+  return (
+    <figure className="cache-map">
+      <svg viewBox="0 0 588 24" shapeRendering="crispEdges" aria-hidden="true">
+        <path className="cache-shards" d={gridPath(0, 61, 49, 10)} />
+        <path className="cache-rest" d={gridPath(61, 98, 49, 9)} transform="translate(0.5 0.5)" />
+      </svg>
+      <dl>
+        <div>
+          <dt>61 shards</dt>
+          <dd>INT8 embeddings, one file each</dd>
+        </div>
+        <div className="is-rest">
+          <dt>37 files</dt>
+          <dd>Everything else, with the INT4 projections and FP32 layer norms</dd>
+        </div>
+        <div className="is-rest">
+          <dt>61 KB</dt>
+          <dd>FP32 classifier head, about 0.002% of the 2.90 GB</dd>
+        </div>
+      </dl>
+    </figure>
+  );
+}
 
 export function WebGpuGuidePage() {
   return (
-    <div className="site-shell">
-      <a href="#webgpu-content" className="skip-link">
-        Skip to WebGPU guide
-      </a>
+    <SiteLayout route="webgpu">
+      <PageHero
+        title="How WebGPU checks a post"
+        plate={<BayerPlate plate="heart" />}
+        after={<FactStrip label="WebGPU runtime" facts={FACTS} />}
+      >
+        <p className="lead">
+          Turing Eyes runs on your GPU in desktop Chrome, Chromium and Firefox.
+        </p>
+      </PageHero>
 
-      <header className="site-header">
-        <div className="container header-inner">
-          <a href="/" className="brand-link" aria-label="Turing Eyes home">
-            <BrandLockup size="header" trackPointer />
-          </a>
+      <Dossier>
+        <DossierEntry title="How it runs in the browser" wide>
+          <Pipeline />
+        </DossierEntry>
 
-          <nav className="site-nav" aria-label="Primary">
-            <a href="/#platforms">Platforms</a>
-            <a href="/benchmarks/">Benchmarks</a>
-            <a href="/vs/pangram/">vs Pangram</a>
-            <a href="/webgpu/" aria-current="page" className="is-current">
-              WebGPU
-            </a>
-            <a href="/pricing/">Pricing</a>
-            <a href="/privacy/">Privacy</a>
-          </nav>
+        <DossierEntry title="Scan time" wide>
+          <Latency />
+        </DossierEntry>
 
-          <div className="header-actions">
-            <a
-              href={SITE_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-header-icon"
-              aria-label="Turing Eyes on GitHub"
-            >
-              <PlatformIcon id="github" size={16} />
-            </a>
-            <a
-              href={SITE_LINKS.firefox}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-header-secondary"
-            >
-              <FirefoxIcon size={15} />
-              <span>Firefox</span>
-            </a>
-            <a
-              href={SITE_LINKS.chrome}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-header-install"
-            >
-              <ChromeIcon size={15} />
-              <span>Chrome</span>
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <main id="webgpu-content">
-        <section className="privacy-hero">
-          <BayerHorizonBackdrop variant="hero" />
-          <div className="container privacy-container">
-            <a href="/" className="privacy-back-link">
-              <ChevronLeftIcon size={14} />
-              <span>Back to Turing Eyes</span>
-            </a>
-
-            <h1 className="privacy-title">
-              Run an AI text detector locally in your browser with WebGPU
-            </h1>
-            <p className="privacy-updated">Updated December 31, 2026</p>
-
-            <p className="privacy-lead">
-              You can run a 4-billion-parameter AI writing detector completely locally inside
-              desktop Chrome, Chromium, or Firefox over WebGPU without sending any text to a
-              server. Turing Eyes downloads a 2.90 GB INT4 model once into browser storage and
-              runs inference directly on your GPU using custom WGSL shaders.
-            </p>
-
-            <dl className="privacy-facts" aria-label="WebGPU runtime specs">
-              <div className="privacy-fact-card">
-                <dt>4B INT4</dt>
-                <dd>Turing 4B INT4 (clean-room Qwen3.5-4B-Base backbone)</dd>
-              </div>
-              <div className="privacy-fact-card">
-                <dt>2.90 GB</dt>
-                <dd>98 cached files downloaded once from Hugging Face</dd>
-              </div>
-              <div className="privacy-fact-card">
-                <dt>358 ms</dt>
-                <dd>Median warm scan for 50-70 word posts on a GTX 1660 SUPER</dd>
-              </div>
-              <div className="privacy-fact-card">
-                <dt>0 bytes</dt>
-                <dd>Post text or scan results sent automatically</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <BayerDivider />
-
-        <section className="privacy-body-section">
-          <div className="container privacy-container">
-            <div className="privacy-prose">
-              <article className="privacy-block">
-                <h2>How Turing Eyes runs locally in the browser</h2>
-                <p>
-                  Instead of calling a cloud API, Turing Eyes runs one shared WebGPU worker inside
-                  the extension. Visible posts of 50 words or more are queued as you scroll,
-                  tokenized locally, and scored into three probabilities: Human, Assisted, and AI.
-                  Each inference window supports up to 1,023 text tokens and 512 sentences.
-                </p>
-                <p>
-                  To fit comfortably in consumer browser VRAM, Turing Eyes quantizes the
-                  full-precision BF16 projections directly to signed INT4 in groups of 32, splits
-                  INT8 embeddings across 61 shards, and keeps layer norms and the compact 61 KB
-                  document classifier head in FP32. Custom WGSL compute shaders execute the
-                  forward pass without requiring Python, Docker, or a local server.
-                </p>
-              </article>
-
-              <article className="privacy-block">
-                <h2>Measured browser latency</h2>
-                <p>
-                  In Chromium on a GTX 1660 SUPER, the first scan takes about 7.5 seconds to load
-                  weights and compile WGSL shaders (excluding the one-time download). After
-                  warm-up, the median scan time is 358 ms for 50 to 70 word posts, and 1.02
-                  seconds for a 205-word post. Timing varies by GPU and driver.
-                </p>
-              </article>
-
-              <article className="privacy-block">
-                <h2>Ready-to-use extension vs building your own</h2>
-                <p>
-                  If you want to build a custom browser pipeline from scratch, you can pair
-                  Transformers.js with an ONNX classifier over WebGPU. If you want a
-                  ready-to-use extension with feed badges across 11 sites, right-click checks on
-                  any page, and published{" "}
-                  <a href="/benchmarks/">benchmarks</a>, install Turing
-                  Eyes directly or inspect the{" "}
-                  <a
-                    href={SITE_LINKS.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    WebGPU runtime source on GitHub
-                    <ExternalArrowIcon size={11} />
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="https://huggingface.co/Microck/turing-4b-int4"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Turing 4B INT4 weights on Hugging Face
-                    <ExternalArrowIcon size={11} />
-                  </a>
-                  . If you have no suitable GPU, a cloud detector may fit better: see{" "}
-                  <a href="/vs/pangram/">how Turing Eyes compares with Pangram and GPTZero</a>.
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-left">
-            <BrandLockup size="toolbar" />
-            <span className="footer-note">
-              Local browser extension for spotting AI writing.
-            </span>
-          </div>
-          <div className="footer-right">
-            <a href="/">Home</a>
-            <a href="/benchmarks/">Benchmarks</a>
-            <a href="/vs/pangram/">vs Pangram</a>
-            <a href="/webgpu/" aria-current="page">WebGPU</a>
-            <a href="/pricing/">Pricing</a>
-            <a href="/privacy/">Privacy</a>
-          </div>
-        </div>
-      </footer>
-    </div>
+        <DossierEntry title="98 cached files, 2.90 GB" wide>
+          <CacheMap />
+          <p className="webgpu-links">
+            <ExternalLink href={SITE_LINKS.github}>Inspect the WebGPU runtime on GitHub</ExternalLink>, download{" "}
+            <ExternalLink href={MODEL_REPOS.te4bInt4}>Turing 4B INT4 on Hugging Face</ExternalLink>, or{" "}
+            <a href="/vs/pangram/">compare with Pangram and GPTZero</a>.
+          </p>
+        </DossierEntry>
+      </Dossier>
+    </SiteLayout>
   );
 }

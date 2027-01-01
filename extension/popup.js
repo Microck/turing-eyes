@@ -86,19 +86,12 @@ const CLASSIC_SVG = {
     '<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a7 7 0 0 1 14 0M6 17c1-2 1-5 1-8a3 3 0 0 1 6 0c0 3 0 6 1 8M3 14l.5-2M10 9c0 4 0 7-1 9M17 12l.5 2"/></svg>',
 }
 
-function brandMarkSVG(active) {
-  const pcol = active ? ACC : "#f4f4f6"
-  return `<svg width="22" height="14" viewBox="0 6 32 20" fill="none" aria-hidden="true">
-    <g fill="#f4f4f6">
-      <path d="M 1.5 15.5 L 1.5 14.55 C 5.2 10.75 9.8 7.1 16 7.1 C 22.2 7.1 26.8 10.75 30.5 14.55 L 30.5 15.5 L 28.45 15.5 C 25.0 12.1 21.1 9.15 16 9.15 C 10.9 9.15 7.0 12.1 3.55 15.5 Z"/>
-      <path d="M 1.5 16.5 L 3.55 16.5 C 7.0 19.9 10.9 22.85 16 22.85 C 21.1 22.85 25.0 19.9 28.45 16.5 L 30.5 16.5 L 30.5 17.45 C 26.8 21.25 22.2 24.9 16 24.9 C 9.8 24.9 5.2 21.25 1.5 17.45 Z"/>
-      <path d="M 10.1 15.1 L 10.1 13.35 A 2.85 2.85 0 0 1 12.95 10.5 L 15.1 10.5 L 15.1 11.95 L 12.95 11.95 A 1.4 1.4 0 0 0 11.55 13.35 L 11.55 15.1 Z M 16.9 10.5 L 19.05 10.5 A 2.85 2.85 0 0 1 21.9 13.35 L 21.9 15.1 L 20.45 15.1 L 20.45 13.35 A 1.4 1.4 0 0 0 19.05 11.95 L 16.9 11.95 Z M 21.9 16.9 L 21.9 18.65 A 2.85 2.85 0 0 1 19.05 21.5 L 16.9 21.5 L 16.9 20.05 L 19.05 20.05 A 1.4 1.4 0 0 0 20.45 18.65 L 20.45 16.9 Z M 15.1 21.5 L 12.95 21.5 A 2.85 2.85 0 0 1 10.1 18.65 L 10.1 16.9 L 11.55 16.9 L 11.55 18.65 A 1.4 1.4 0 0 0 12.95 20.05 L 15.1 20.05 Z"/>
-      <rect x="15.58" y="10.5" width="0.84" height="2.45"/>
-      <rect x="15.58" y="19.05" width="0.84" height="2.45"/>
-      <rect x="10.1" y="15.58" width="2.45" height="0.84"/>
-      <rect x="19.45" y="15.58" width="2.45" height="0.84"/>
-    </g>
-    <rect x="14.0" y="14.0" width="4.0" height="4.0" rx="0.82" fill="${pcol}"/>
+function brandMarkSVG(active, size = 20) {
+  const fill = active ? "#f4f4f6" : "oklch(0.60 0.006 265)"
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="${fill}" aria-hidden="true">
+    <path d="M4 4H60V16H4ZM4 48H60V60H4Z"/>
+    <path d="M4 28H16.508A16 16 0 0 0 16.508 36H4ZM60 28H47.492A16 16 0 0 1 47.492 36H60Z"/>
+    <path d="M16.508 28A16 16 0 0 1 47.492 28ZM47.492 36A16 16 0 0 1 16.508 36Z"/>
   </svg>`
 }
 
@@ -615,8 +608,8 @@ const dlFill = document.getElementById("dl-fill")
 const clearModelBtn = document.getElementById("clear-model")
 
 function initOnboardingVisuals() {
-  brandMark.replaceChildren(svgNode(brandMarkSVG(false)))
-  obHeroMark.replaceChildren(svgNode(brandMarkSVG(true)))
+  brandMark.replaceChildren(svgNode(brandMarkSVG(false, 20)))
+  obHeroMark.replaceChildren(svgNode(brandMarkSVG(true, 40)))
   obBadges.replaceChildren()
   const iconSet = state.iconStyle === "classic" ? CLASSIC_SVG : CRT_SVG
   for (const { key, color } of BADGE_META) {

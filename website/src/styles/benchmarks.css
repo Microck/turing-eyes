@@ -1,75 +1,1214 @@
-.bench { padding-block: clamp(44px, 6vw, 84px); }
-.bench-head, .bench-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.bench-head { justify-content: space-between; }
-.bench h1 { font-size: clamp(34px, 5vw, 60px); }
-.bench p { max-width: 70ch; line-height: 1.65; color: var(--d-sub); text-wrap: pretty; }
-.bench .bench-lead { margin-top: 20px; font-size: 17px; color: var(--d-text); }
-.bench a { color: var(--d-text); text-underline-offset: 4px; text-decoration-color: oklch(1 0 0 / 0.28); }
-.bench .ext-arrow-svg { display: inline-block; margin-left: 4px; }
+/* Benchmark tables, set as a ruled control sheet. They take their grays from the ground they stand on. */
 
-/* Tables. The Pangram comparison page uses these outside .bench, so they hang off .bench-tables too. */
-:is(.bench, .bench-tables) table { width: 100%; margin-top: 20px; border-collapse: collapse; table-layout: fixed; font-size: 15px; }
-:is(.bench, .bench-tables) caption { padding: 0 0 12px; text-align: left; font: 500 12px/1.5 var(--font-mono); color: var(--d-sub); }
-:is(.bench, .bench-tables) tr { border-bottom: 1px solid var(--d-ring); }
-:is(.bench, .bench-tables) :is(th, td) { padding: 14px 16px; text-align: right; vertical-align: top; overflow-wrap: break-word; }
-:is(.bench, .bench-tables) th:first-child { width: 38%; text-align: left; }
-:is(.bench, .bench-tables) thead { background: var(--d-well); border-top: 1px solid var(--d-ring); color: var(--d-sub); }
-:is(.bench, .bench-tables) thead th { font: 500 13px/1.4 var(--font-mono); vertical-align: bottom; }
-:is(.bench, .bench-tables) tbody th { font-weight: 600; line-height: 1.4; }
-:is(.bench, .bench-tables) small { display: block; margin-top: 4px; font: 400 12px/1.45 var(--font-mono); color: var(--d-sub); }
-:is(.bench, .bench-tables) small a { color: inherit; }
-:is(.bench, .bench-tables) .is-ours { background: color-mix(in srgb, var(--ai) 5%, transparent); }
-.bench-reading, .bench-parity td { font: 500 15px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
-.bench-reading { display: flex; align-items: center; justify-content: end; gap: 16px; }
-/* A fixed width keeps every bar track in a column the same length, so the bars stay comparable. */
-.bench-track + .bench-value { flex: none; min-width: 6ch; text-align: right; }
-.bench-track { flex: 1; min-width: 0; height: 14px; background: var(--d-control); border-radius: 2px; overflow: hidden; }
-.bench-track i { display: block; height: 100%; mask-repeat: repeat; background: var(--d-sub); }
-.is-ours .bench-track i { background: var(--ai); }
-.bench-missing { font-size: 12px; font-weight: 400; color: var(--d-dim); }
-
-/* Text tables read left to right, so only the numeric ones are right-aligned. */
-:is(.bench-models, .bench-text) :is(th, td) { text-align: left; }
-:is(.bench-models, .bench-text) td { line-height: 1.5; color: var(--d-sub); }
-.bench table.bench-models { margin-top: 32px; }
-.bench .bench-models th:first-child { width: 22%; }
-.bench-tables .bench-text th:first-child { width: 19%; }
-
-.bench-filters { margin-top: 48px; gap: 6px; }
-.bench-filters button { min-height: 40px; border: 0; box-shadow: inset 0 0 0 1px var(--d-ring); padding: 10px 14px; background: var(--d-control); color: var(--d-sub); border-radius: 6px; font-size: 14px; scroll-margin-top: 88px; }
-.bench-filters button[aria-selected=true] { color: var(--d-bg); background: var(--d-text); }
-.bench-panel > h2 { margin: 32px 0 0; font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.028em; text-wrap: balance; }
-.bench-suite { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 40px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--d-ring); }
-.bench-suite h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
-.bench-suite p { margin: 10px 0 0; font-size: 15px; }
-.bench-suite table { margin-top: 0; }
-.bench-scroll { overflow-x: auto; }
-.bench-parity { min-width: 640px; }
-
-.bench .bench-note { font-size: 14px; max-width: 80ch; margin-top: 16px; }
-.bench .bayer-divider { margin-top: 56px; }
-.bench .bayer-divider-inner { width: 100%; }
-.bench-method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 16px; }
-.bench-method h2 { font-size: 19px; letter-spacing: -.025em; }
-.bench-method p { font-size: 15px; }
-
-@media (max-width: 820px) {
-  .bench-method, .bench-suite { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  :is(.bench, .bench-tables) :is(th, td) { padding: 12px 6px; font-size: 13px; }
-  :is(.bench, .bench-tables) thead th { font-size: 11px; }
-  :is(.bench, .bench-tables) small { font-size: 11px; }
-  .bench-reading { flex-direction: column-reverse; gap: 7px; font-size: 13px; align-items: end; }
-  .bench-track { width: 100%; flex: none; height: 8px; }
-  .bench-tables { overflow-x: auto; }
-  .bench-tables .bench-text { min-width: 640px; }
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
+
+/* The scroll box would clip a ring drawn outside it. */
+.table-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.bench table,
+.entry-body table {
+  width: 100%;
+  border: 1px solid var(--d-ring-strong);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.bench caption {
+  padding-block-end: 12px;
+  color: var(--d-dim);
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.bench :is(th, td),
+.entry-body :is(th, td) {
+  padding: 16px 20px;
+  border: 1px solid var(--d-ring-strong);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.bench thead th,
+.entry-body thead th {
+  background: var(--d-control);
+  color: var(--d-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.bench tbody th,
+.entry-body tbody th {
+  color: var(--d-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+:is(.bench, .entry-body) td {
+  color: var(--d-sub);
+  font-size: 0.9375rem;
+}
+
+:is(.bench, .entry-body) small {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--d-dim);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+:is(.bench, .entry-body) small .data {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* ---------- Readings and bars ---------- */
+
+/* A reading never breaks across lines. Tables get a minimum width that fits one per cell, then scroll. */
+.bench-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bench-missing {
+  color: var(--d-dim);
+  font: 400 0.875rem/1.4 var(--font-ui);
+}
+
+/* The dither tile is 8px square, so a bar this tall never cuts a cell. */
+.bench-track {
+  display: block;
+  position: relative;
+  height: 8px;
+  background: var(--bar-ground);
+}
+
+/* A value past the end of the scale stops short of it and gets the arrow the charts use. */
+.bench-track.is-past i {
+  margin-inline-end: 12px;
+}
+
+.bench-track .mark-past {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: 0;
+}
+
+.bench-track i {
+  display: block;
+  height: 100%;
+  background: var(--d-dim);
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.14);
+}
+
+.is-ours .bench-track i {
+  background: var(--d-text);
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.22);
+}
+
+:is(.bench, .entry-body) {
+  --bar-ground: rgb(255 255 255 / 0.06);
+}
+
+/* ---------- Headline results: one large number per cell ---------- */
+
+/* 150px holds "98.93%" at 2rem with its padding, and the labels take the other 30%. */
+.bench-highlights {
+  min-width: calc(var(--detectors) * 150px / 0.7);
+}
+
+.bench-highlights th:first-child {
+  width: 30%;
+}
+
+.bench-highlights .bench-reading {
+  display: grid;
+  gap: 14px;
+}
+
+/* The number reads first, then its bar. */
+.bench-highlights .bench-track {
+  order: 1;
+}
+
+.bench-highlights .bench-value {
+  color: var(--d-dim);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.bench-highlights .is-ours .bench-value {
+  color: var(--d-text);
+}
+
+.bench-highlights td small {
+  margin-block-start: 10px;
+}
+
+/* ---------- Full suite tables ---------- */
+
+.bench-suite {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: 24px 48px;
+  margin-block-start: 56px;
+  padding-block-start: 32px;
+  border-block-start: 1px solid var(--d-ring-strong);
+}
+
+.bench-suite > div:first-child p {
+  margin-block-start: 12px;
+  color: var(--d-sub);
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.bench-suite-table th:first-child {
+  width: 40%;
+}
+
+:is(.bench-suite-table, .bench-parity) .bench-value {
+  font: 500 0.9375rem/1.4 var(--font-mono);
+  letter-spacing: var(--mono-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.bench-suite-table .bench-reading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bench-suite-table .bench-track {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A fixed width keeps every track in a column the same length, so the bars can be compared. */
+.bench-suite-table .bench-track + .bench-value {
+  flex: none;
+  min-width: 6ch;
+  text-align: end;
+}
+
+.bench-suite-table .is-ours {
+  background: var(--d-control);
+}
+
+.bench-suite-table .bench-value {
+  color: var(--d-dim);
+}
+
+.bench-suite-table .is-ours .bench-value {
+  color: var(--d-text);
+}
+
+.bench-parity {
+  min-width: 760px;
+}
+
+.bench-parity th:first-child {
+  width: 36%;
+}
+
+.bench-note {
+  max-width: 62ch;
+  margin-block-start: 20px;
+  color: var(--d-dim);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+.bench-note a {
+  color: var(--d-text);
+}
+
+/* ---------- Charts ---------- */
+
+/* Ruled cells, two across. The lines are the gaps. */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--d-ring-strong);
+  border-radius: 4px;
+  background: var(--d-ring-strong);
+  overflow: hidden;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 24px 28px;
+  background: var(--d-bg);
+}
+
+.chart figcaption {
+  display: grid;
+  gap: 4px;
+  margin-block-end: 18px;
+}
+
+.chart figcaption strong {
+  color: var(--d-text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chart figcaption span {
+  color: var(--d-dim);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.chart ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The names, the track and the values keep their columns, so every line in a chart starts at the same zero. */
+.chart-rows > li,
+.chart-axis {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr) 96px;
+  column-gap: 18px;
+  align-items: center;
+}
+
+/* Tall enough for a value with its compressed build under it, so every row is the same height. */
+.chart-rows > li {
+  min-height: 40px;
+}
+
+.chart-rows > li:has(.chart-name small) {
+  padding-block: 4px;
+}
+
+.chart-name {
+  color: var(--d-sub);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.chart .is-ours .chart-name {
+  color: var(--d-text);
+  font-weight: 600;
+}
+
+.bench .chart small {
+  margin-block-start: 2px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.chart-value {
+  color: var(--d-sub);
+  line-height: 1.2;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.bench .chart-value > small {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.chart-value > .data {
+  font-size: 0.875rem;
+}
+
+.chart .is-ours .chart-value > .data {
+  color: var(--d-text);
+}
+
+.chart-track {
+  overflow: visible;
+}
+
+.chart-rail {
+  stroke: var(--d-ring-strong);
+}
+
+.mark-dot {
+  fill: var(--d-bg);
+  stroke: var(--d-dim);
+  stroke-width: 1.5;
+}
+
+.is-ours .mark-dot {
+  fill: var(--d-text);
+  stroke: none;
+}
+
+.mark-past path {
+  fill: none;
+  stroke: var(--d-dim);
+  stroke-width: 1.5;
+}
+
+.chart-axis {
+  position: relative;
+  margin-block-start: 6px;
+  padding-block-start: 6px;
+  color: var(--d-dim);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.chart-axis .data {
+  grid-area: 1 / 2;
+}
+
+.chart-axis .data:last-child {
+  justify-self: end;
+}
+
+/* ---------- Full precision against the compressed builds ---------- */
+
+.parity .chart-rows > li,
+.parity .chart-axis,
+.parity-head {
+  grid-template-columns: 148px minmax(0, 1fr) 60px 100px;
+}
+
+.parity-head {
+  display: grid;
+  column-gap: 18px;
+  color: var(--d-dim);
+  font-size: 0.875rem;
+  text-align: end;
+}
+
+.parity-head > :first-child {
+  grid-column: 3;
+}
+
+.parity-test {
+  padding-block: 14px 4px;
+  color: var(--d-dim);
+  font-size: 0.875rem;
+}
+
+.parity-test strong {
+  color: var(--d-text);
+  font-weight: 600;
+}
+
+.parity > ol > li + li {
+  margin-block-start: 10px;
+  border-block-start: 1px solid var(--d-ring-strong);
+}
+
+.bench .parity .chart-value small {
+  display: inline;
+}
+
+.dumbbell {
+  stroke: var(--d-text);
+  stroke-width: 2;
+}
+
+.dumbbell.is-mixed {
+  stroke-dasharray: 3 3;
+}
+
+.mark-ring {
+  fill: none;
+  stroke: var(--d-sub);
+  stroke-width: 1.5;
+}
+
+/* ---------- Missed AI text against false flags ---------- */
+
+.frontier {
+  margin: 0;
+}
+
+.frontier-frame {
+  position: relative;
+  padding: 32px 8px 60px 56px;
+}
+
+.frontier-plot {
+  position: relative;
+  height: 460px;
+}
+
+:is(.frontier-x, .frontier-y) {
+  position: absolute;
+  color: var(--d-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.frontier-y {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.frontier-x {
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+}
+
+.frontier .grid {
+  stroke: var(--d-ring-strong);
+}
+
+.frontier .axis,
+.frontier .ideal {
+  fill: none;
+  stroke: var(--d-text);
+}
+
+.frontier .ideal {
+  stroke-dasharray: 3 3;
+}
+
+.frontier .tick {
+  fill: var(--d-dim);
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: var(--mono-tracking);
+}
+
+.frontier .ideal-label {
+  fill: var(--d-sub);
+  font-size: 0.9375rem;
+  paint-order: stroke;
+  stroke: var(--d-bg);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
+.leader {
+  stroke: var(--d-muted);
+}
+
+.only-narrow {
+  display: none;
+}
+
+.point {
+  transition: opacity 160ms ease;
+}
+
+.frontier-plot:has(.point-hit:focus-visible) .point:not([data-shown]) {
+  opacity: 0.25;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .bench a:hover { text-decoration-color: var(--d-text); }
-  .bench-filters button[aria-selected=false]:hover { color: var(--d-text); background: var(--d-hover); }
+  .frontier-plot:has(.point-hit:hover) .point:not([data-shown]) {
+    opacity: 0.25;
+  }
 }
+
+.point-focus {
+  fill: none;
+  stroke: var(--d-text);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 160ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.point[data-shown] .point-focus {
+  opacity: 1;
+  transform: none;
+}
+
+/* The targets on the dots stack above every name, and both stay inside this layer. */
+.point-names {
+  isolation: isolate;
+}
+
+/* The button is the name. Its left and top are the point's, and the offsets in Charts.tsx move it from there. */
+.point-hit {
+  --x: var(--wide-x);
+  --y: var(--wide-y);
+  --pull: var(--wide-pull);
+  --dot: 24px;
+  position: absolute;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--d-sub);
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+  translate: calc(var(--x) + var(--pull)) calc(var(--y) - 50%);
+}
+
+/* The same button over its dot, wherever the name went. */
+.point-hit::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - var(--y));
+  inset-inline-start: calc(-1 * var(--pull) - var(--x));
+  z-index: 1;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+
+/* The solid edge keeps grid lines and leaders from running through the letters. */
+.point-hit > span {
+  display: block;
+  text-shadow:
+    2px 0 var(--d-bg),
+    -2px 0 var(--d-bg),
+    0 2px var(--d-bg),
+    0 -2px var(--d-bg),
+    1.5px 1.5px var(--d-bg),
+    -1.5px 1.5px var(--d-bg),
+    1.5px -1.5px var(--d-bg),
+    -1.5px -1.5px var(--d-bg);
+  transition:
+    transform 150ms var(--ease-out),
+    color 160ms ease;
+}
+
+.point-hit.is-ours {
+  font-weight: 600;
+}
+
+.point-hit:is(.is-ours, [data-shown]) {
+  color: var(--d-text);
+}
+
+.point-hit:active > span {
+  transform: scale(0.96);
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
+  gap: 1px;
+  border: 1px solid var(--d-ring-strong);
+  border-radius: 4px;
+  background: var(--d-ring-strong);
+  overflow: hidden;
+}
+
+.readout > div {
+  padding: 18px 20px;
+  background: var(--d-bg);
+}
+
+.readout dt {
+  color: var(--d-dim);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.readout > :first-child dt {
+  color: var(--d-text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.readout dd {
+  color: var(--d-sub);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Its own line height would make a line with figures a pixel taller than one without. */
+.readout .data {
+  line-height: 1;
+}
+
+.readout .readout-value {
+  color: var(--d-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Text tables ---------- */
+
+.bench-models th:first-child {
+  width: 22%;
+}
+
+.bench-text {
+  min-width: 860px;
+}
+
+.bench-text th:first-child {
+  width: 18%;
+}
+
+@media (max-width: 1019px) {
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bench-suite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The longest detail takes two lines here, so the strip always has room for them. */
+  .readout > :first-child dd {
+    min-height: 3em;
+  }
+}
+
+@media (max-width: 767px) {
+  .chart {
+    padding: 20px 16px;
+  }
+
+  /* The track takes a line of its own under the name and the value. */
+  .chart-rows > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 6px;
+  }
+
+  .chart-rows .chart-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .chart-axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-axis .data {
+    grid-area: 1 / 1;
+  }
+
+  .chart-value > .data + small {
+    display: inline;
+    margin-inline-start: 10px;
+  }
+
+  .parity-head {
+    display: none;
+  }
+
+  .parity .chart-rows > li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .parity .chart-axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frontier-frame {
+    padding: 32px 0 60px 48px;
+  }
+
+  .frontier-plot {
+    height: 440px;
+  }
+
+  .only-wide {
+    display: none;
+  }
+
+  .only-narrow {
+    display: inline;
+  }
+
+  .frontier .ideal-label {
+    font-size: 0.875rem;
+  }
+
+  .point-hit {
+    --x: var(--narrow-x);
+    --y: var(--narrow-y);
+    --pull: var(--narrow-pull);
+    --dot: var(--narrow-dot);
+    font-size: 0.8125rem;
+  }
+
+  /* The name and the source take a full line each, where the longest ones fit, so the box keeps its height. */
+  .readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .readout > :is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+
+  .readout > div {
+    padding: 12px;
+  }
+
+  .readout > :first-child dd {
+    min-height: 0;
+  }
+
+  .bench :is(th, td),
+  .entry-body :is(th, td) {
+    padding: 12px;
+  }
+
+  /* The bar moves under its number, where it has the whole cell. */
+  .bench-suite-table .bench-reading {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .bench-suite-table .bench-track {
+    flex: none;
+  }
+
+  .bench-suite-table .bench-track + .bench-value {
+    text-align: start;
+  }
+
+  /* Each test takes a full line, with its readings side by side under it. */
+  .bench-highlights,
+  .bench-highlights :is(thead, tbody) {
+    display: block;
+  }
+
+  .bench-highlights {
+    min-width: calc(var(--detectors) * 104px);
+  }
+
+  /* 108px holds "not reported" with its padding. */
+  .bench-suite-table {
+    min-width: calc(140px + var(--metrics) * 108px);
+  }
+
+  .bench-suite-table th:first-child {
+    width: 140px;
+  }
+
+  .bench-highlights tr {
+    display: grid;
+    grid-template-columns: repeat(var(--detectors), minmax(0, 1fr));
+    border-block-end: 1px solid var(--d-ring-strong);
+  }
+
+  .bench-highlights tbody tr:last-child {
+    border-block-end: 0;
+  }
+
+  .bench-highlights :is(th, td) {
+    padding: 12px 8px;
+    border: 0;
+  }
+
+  .bench-highlights th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  /* "Test" has no column to head here, so only screen readers get it. */
+  .bench-highlights thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bench-highlights thead th {
+    font-size: 0.875rem;
+  }
+
+  .bench-models th:first-child {
+    width: 28%;
+  }
+
+  .bench-highlights :is(th, td):nth-child(n + 3) {
+    border-inline-start: 1px solid var(--d-ring-strong);
+  }
+
+  .bench-highlights tbody th {
+    padding-block-end: 0;
+  }
+
+  .bench-highlights .bench-value {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point-focus {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+
+  .point-hit:active > span {
+    transform: none;
+  }
+}
+
+.browser-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 4vw, 56px);
+  border-block: 1px solid var(--d-ring-strong);
+  padding-block: 30px;
+}
+.browser-results dt { font-weight: 600; }
+.browser-results dd { margin-top: 10px; font-size: 1.125rem; color: var(--d-sub); }
+.browser-results strong {
+  color: var(--d-text);
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-weight: 600;
+}
+.result-bar {
+  display: block;
+  margin: 18px 0 8px;
+  height: 16px;
+  background: rgb(255 255 255 / 0.055);
+}
+.result-bar-wrap {
+  position: relative;
+  display: block;
+  height: 100%;
+  box-shadow:
+    0 0 14px rgb(255 255 255 / 0.22),
+    0 0 4px rgb(255 255 255 / 0.14);
+}
+.result-bar-wrap::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  background: var(--d-text);
+}
+.result-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--d-text);
+  mask-repeat: repeat;
+}
+.results-details { border-bottom: 1px solid var(--d-ring-strong); }
+.results-details[open] { padding-bottom: 24px; }
+.methodology { border-block: 1px solid var(--d-ring-strong); }
+@media (max-width: 760px) {
+  .browser-results { grid-template-columns: 1fr; padding-block: 24px; }
+  .browser-results dd { margin-top: 6px; }
+  .result-bar { margin: 10px 0 0; height: 12px; }
+}
+
+.epoch-summary { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 44px; }
+.epoch-summary .quiet-link { display: inline-block; margin-top: 16px; }
+.rankings, .source-tables, .methodology > summary {
+  width: min(1540px, calc(100% - clamp(32px, 8vw, 128px)));
+  margin-inline: auto;
+}
+main:has(.rankings) .page-hero-grid {
+  width: min(1540px, calc(100% - clamp(32px, 8vw, 128px)));
+  padding-block: 40px 0;
+}
+/* Bayer 4x4 ordered-dither ranked charts with matching behind-layer phosphor bloom */
+.rankings {
+  --series: #8a8a8a;
+  --series-bloom: rgb(255 255 255 / 0.13);
+  --series-bloom-tight: rgb(255 255 255 / 0.08);
+  --series-mask: var(--bar-mask-sparse);
+}
+.rankings [data-model="te4b"] {
+  --series: #84a6ff;
+  --series-bloom: color-mix(in srgb, #84a6ff 38%, transparent);
+  --series-bloom-tight: color-mix(in srgb, #84a6ff 24%, transparent);
+  --series-mask: var(--bar-mask-dense);
+}
+.rankings [data-model="te9b"] {
+  --series: var(--signature-bright);
+  --series-bloom: color-mix(in srgb, var(--signature-bright) 38%, transparent);
+  --series-bloom-tight: color-mix(in srgb, var(--signature-bright) 24%, transparent);
+  --series-mask: var(--bar-mask-dense);
+}
+.rank-key, .rank-key > *, .rank-title { display: flex; align-items: center; flex-wrap: wrap; }
+.rank-key { gap: 8px 24px; padding-block: 12px 24px; }
+.rank-key > :not(.rank-precision) { gap: 8px; min-height: 40px; font-size: .875rem; font-weight: 600; }
+.rank-precision { margin-inline-start: auto; }
+.rank-key > button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--d-text);
+  transition: color 150ms ease, transform 150ms var(--ease-out);
+}
+.rank-key > button:active { transform: scale(0.96); }
+.rank-key > button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.rank-key-other {
+  color: var(--d-sub);
+  font-weight: 500;
+}
+.rank-swatch {
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  height: 12px;
+  background: rgb(255 255 255 / 0.055);
+  box-shadow: 0 0 8px var(--series-bloom);
+  flex: none;
+}
+.rank-swatch::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  background: var(--series);
+}
+.rank-swatch-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--series);
+  mask-image: var(--series-mask);
+  mask-repeat: repeat;
+}
+.rankings section { border-top: 1px solid var(--d-ring-strong); padding-block: 28px 44px; }
+.rank-title { gap: 4px 16px; margin-bottom: 24px; }
+.rank-title h2 { font-size: clamp(1.2rem, 2vw, 1.5rem); letter-spacing: -.025em; margin: 0; }
+.rank-title span { color: var(--d-dim); font-size: .875rem; }
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 348px), 1fr));
+  gap: 36px clamp(24px, 3vw, 48px);
+}
+.ranking {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+.ranking figcaption {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.rank-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--d-text);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--d-ring-active);
+  text-underline-offset: 4px;
+  text-align: left;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+.rank-trigger::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+.rank-tip {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 30;
+  width: min(320px, 100%);
+  padding: 12px 14px;
+  border: 1px solid var(--d-ring-strong);
+  border-radius: 6px;
+  background: var(--d-control);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.55);
+  color: var(--d-sub);
+  font-size: .8125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px) scale(0.97);
+  transform-origin: top left;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+}
+.rank-tip[data-open] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+.rank-tip[data-instant] {
+  transition-duration: 0ms;
+}
+.rank-tip p {
+  margin: 0;
+  color: var(--d-text);
+}
+.rank-tip-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--d-ring-soft);
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  letter-spacing: var(--mono-tracking);
+  color: var(--d-dim);
+}
+.rank-tip-meta a {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--d-text);
+  text-decoration: underline;
+  text-decoration-color: var(--d-ring-active);
+  text-underline-offset: 3px;
+}
+.rank-scale {
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  letter-spacing: var(--mono-tracking);
+  color: var(--d-dim);
+  white-space: nowrap;
+}
+.ranking ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.ranking li {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 2px 4px;
+  margin-inline: -4px;
+  border-radius: 3px;
+  font-size: .8125rem;
+  color: var(--d-sub);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms ease, opacity 160ms ease;
+}
+.ranking li:is([data-model="te4b"], [data-model="te9b"]) {
+  font-weight: 600;
+  color: var(--d-text);
+}
+.rank-name { display: flex; align-items: center; gap: 6px; line-height: 1.3; min-width: 0; }
+.rank-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-name i { flex: 0 0 16px; height: 16px; background: url(/brand/detectors.png) 0 0 / auto 16px; border-radius: 3px; }
+.rank-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  background: rgb(255 255 255 / 0.045);
+  border-left: 1px solid var(--d-ring-strong);
+}
+.rank-bar {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  box-shadow:
+    0 0 14px var(--series-bloom),
+    0 0 4px var(--series-bloom-tight);
+}
+.rank-bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  background: var(--series);
+}
+.rank-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--series);
+  mask-image: var(--series-mask);
+  mask-repeat: repeat;
+}
+.rank-score {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: var(--mono-tracking);
+}
+.rankings[data-focus="te4b"] li:not([data-model="te4b"]),
+.rankings[data-focus="te9b"] li:not([data-model="te9b"]) { opacity: .28; }
+
+@media (hover: hover) and (pointer: fine) {
+  .rank-key > button:hover,
+  .rank-trigger:hover {
+    color: var(--d-text);
+    text-decoration-color: var(--d-text);
+  }
+  .ranking li:hover {
+    background: rgb(255 255 255 / 0.055);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .bench-filters button { transition: transform 150ms var(--ease-out), background-color 150ms ease; }
-  .bench-filters button:active { transform: scale(.97); }
-  .bench h1 { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
-  @starting-style { .bench h1 { opacity: 0; transform: translateY(8px); } }
+  .rankings section.is-revealed .rank-bar {
+    animation: draw-track 380ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--row-i, 0), 8) * 24ms);
+  }
+  .epoch-summary.is-revealed .result-bar-wrap {
+    animation: draw-track 460ms var(--ease-out) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rank-key button:active { transform: none; }
+  .rank-tip { transform: none; transition: opacity 120ms ease; }
+}
+.source-tables { border-top: 1px solid var(--d-ring-strong); }
+.source-tables .results-details .spec-rows { margin-top: 24px; }
+.source-tables .chart-grid { margin-block: 24px; }
+.source-category + .source-category { margin-top: 40px; }
+.source-category-title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--d-text);
+}
+.frontier-block {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--d-ring-strong);
+}
+.frontier-block .lead { margin-block: 10px 20px; }
+@media (max-width: 980px) {
+  .epoch-summary { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 760px) {
+  main:has(.rankings) .page-hero-grid { padding-bottom: 12px; }
+  .rank-key { gap: 8px 16px; padding-block: 0 14px; }
+  .rank-precision { margin-inline-start: 0; }
+  .rank-key > :not(.rank-precision) { font-size: .8125rem; }
+  .rank-grid { gap: 28px; }
+}
+@media (max-width: 380px) {
+  .ranking li { grid-template-columns: 120px minmax(0, 1fr) 54px; gap: 5px; }
 }

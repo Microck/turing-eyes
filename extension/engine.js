@@ -18,11 +18,11 @@ function closeWorker(error) {
   for (const { resolve } of pending)
     resolve({ error: error || "Scanning stopped." })
   pending.length = 0
-  publish(error ? "error" : "idle")
+  publish(error ? "error" : "off")
 }
 
 function rest(error) {
-  publish(error ? "error" : "idle")
+  publish(error ? "error" : "ready")
   idle = setTimeout(closeWorker, 15 * 60 * 1000)
 }
 

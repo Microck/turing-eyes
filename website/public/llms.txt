@@ -8,23 +8,28 @@ Turing Eyes runs **Turing 4B INT4** directly in desktop Chrome, Chromium browser
 
 - [Home](https://turing.micr.dev/): Product overview, interactive feed and toolbar demos, badge customization, and requirements.
 - [Benchmarks](https://turing.micr.dev/benchmarks/): Turing 4B and Turing 9B compared with Pangram, GPTZero, Smaug, EcoSlop-9B, Voi-Slop-4B, MELD 1B, Originality.ai, and others on style imitation, false flags, robustness, paid humanizers, and quantization.
-- [Pricing](https://turing.micr.dev/pricing/): The extension is free and open source (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0) with no account or word limits. Heimdall Eyes, launching soon, adds server-side AI checks for YouTube videos at $8 or €8 a month with a 7-day free trial.
+- [Pricing](https://turing.micr.dev/pricing/): The extension is free and open source (AGPL-3.0-only code; Turing 4B and 9B weights CC BY-NC-SA 4.0) with no account or word limits. Heimdall Eyes, launching soon, adds server-side AI checks for YouTube videos at $8 or €8 a month with a free trial of 7 days or 40 videos.
 - [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including benchmark results and where each tool fits best.
 - [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs Turing 4B INT4 locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
 - [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, one-time Hugging Face model download, and what the optional Heimdall Eyes video plan sends to the server.
+- [Manifesto](https://turing.micr.dev/manifesto/): Why Turing Eyes keeps local text detection free, open-weight, and calibrated to minimize false positives, and what the four Seraph sculptures represent.
 - [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
+
+## Browser benchmark results
+
+Turing 4B INT4 identified 590 of 594 AI passages and left 492 of 495 human passages unflagged on Epoch AI. The ranked comparisons use full precision.
 
 ## Key Facts
 
-- **Price:** Free and open source (AGPL-3.0 code; Turing 4B and 9B weights CC BY-NC-SA 4.0, commercial licensing available via turing-eyes@micr.dev). Extension versions up to 0.2.9 download the archived Mesmer-based 4B (`Microck/turing-eyes-mesmer-legacy-int4`), also licensed CC BY-NC-SA 4.0. Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
+- **Price:** Free and open source (AGPL-3.0-only code; Turing 4B and 9B weights CC BY-NC-SA 4.0, commercial licensing available via turing-eyes@micr.dev). Extension versions up to 0.2.9 download the archived Mesmer-based 4B (`Microck/turing-eyes-mesmer-legacy-int4`), also licensed CC BY-NC-SA 4.0. Optional Heimdall Eyes video checks, launching soon: $8 or €8 a month, 200 new videos, 7-day trial (40 videos).
 - **Version:** 0.3.2.
 - **Browsers:** Desktop Chrome, Chromium browsers, and Firefox with WebGPU enabled.
 - **Supported sites (11):** X, LinkedIn, Reddit, Bluesky, Threads, Hacker News, Substack, GitHub, Medium, YouTube comments, and Quora, plus other pages through the optional right-click check.
 - **Minimum length:** 50 words per post or selection.
 - **Local model:** 2.90 GB one-time download from Hugging Face (`Microck/turing-4b-int4`) cached in browser storage. Scanning sends no post text or scan results off your device.
-- **Style imitation (Epoch AI, 594 AI / 495 Human):** Both Turing 4B and Turing 9B miss 0.67% (4/594 overall; 1.35% on the 297 imitation-only passages and 0.00% on the 297 plain passages), with 0.00% human false flags on Turing 9B (vs 1.18% missed for Smaug-35B and GPTZero 5.0b, 2.86% for Pangram 4, and 3.84% human false flags for EcoSlop-9B default).
+- **Epoch AI (594 AI / 495 Human passages):** Both Turing 4B and Turing 9B miss 0.67% (4/594 overall; 1.35% on the 297 imitation-only passages and 0.00% on the 297 plain passages), with 0.00% human false flags on Turing 9B (vs 1.18% missed for Smaug-35B and GPTZero 5.0b, 2.86% for Pangram 4, and 3.84% human false flags for EcoSlop-9B default).
 - **False flags:** 0.00% across all four Turing builds (BF16, INT8, INT4) on 91 TOEFL essays, 6,482 ELLIPSE essays, and 1,828 UChicago human texts of 50+ words; 0.50% on 200 pre-2022 YouTube transcripts (vs 10.50% for EcoSlop-9B default and 15.50% for MELD 1B); across 132,617 pre-2022 FineWeb pages, 0.013% for Turing 9B BF16 (0.00% for 9B INT8 on 16,578 stratified pages), 0.084% for Turing 4B BF16, and 0.089% for Turing 4B INT4.
-- **Known weakness:** On the full 7,635-text UChicago StealthGPT suite (50+ words), Turing catches 85.70% (9B BF16) / 85.24% (9B INT8) / 86.00% (4B BF16) / 82.36% (4B INT4) at 1% FPR, vs 98.93% for Pangram 4 and 95.99% for GPTZero 5.0b. On 500 texts rewritten by 17 paid humanizers (HumanizerBench, December 2026), Turing 4B catches 37.0% and Turing 9B catches 40.0%, compared with 67.0% for Pangram 4.1, 68.4% for Pangram-distilled EcoSlop-9B, and 75.6% for Originality.ai.
+- **False-positive trade-off:** Turing models prioritize keeping false flags on human writing near zero. On the full 7,635-text UChicago StealthGPT suite (50+ words), Turing catches 85.70% (9B BF16) / 85.24% (9B INT8) / 86.00% (4B BF16) / 82.36% (4B INT4) at 1% FPR. On HumanizerBench (December 2026, 500 rewrites with no human texts), Turing 4B catches 37.0% and Turing 9B catches 40.0% while avoiding aggressive thresholds that raise human false positives.
 
 ## Links
 

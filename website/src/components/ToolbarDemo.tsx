@@ -1,50 +1,50 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { SkeletonBox } from "skullet/react";
-import {
-  SCANNED_SCORES,
-  SUPPORTED_PLATFORMS,
-  type BadgePreferences,
-  type ScoringMode,
-} from "../data/content";
+import { SegmentIndicator } from "./SegmentIndicator";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Skeleton, SkeletonBox } from "skullet/react";
+import { SCANNED_SCORES, type BadgePreferences, type ScoringMode } from "../data/content";
 import { badgeSettings, kind } from "./BadgeAndBreakdown";
-import { BrandLockup, SlidersIcon } from "./Icons";
 
-export type ToolbarRuntimeState = "active" | "setup" | "loading" | "paused";
-
-const TAB_SPRING = { type: "spring" as const, duration: 0.3, bounce: 0.1 };
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
+function PopupSkeleton() {
+  return (
+    <div className="te-popup-skel-body" aria-hidden="true">
+      <div className="te-popup-skel-head">
+        <div className="te-popup-skel-brand">
+          <SkeletonBox width={22} height={22} radius={4} />
+          <SkeletonBox width={92} height={14} radius={3} />
+        </div>
+        <SkeletonBox width={32} height={18} radius={999} />
+      </div>
+      <div className="te-popup-skel-card">
+        <div className="te-popup-skel-row">
+          <SkeletonBox width={68} height={26} radius={4} />
+          <SkeletonBox width={96} height={12} radius={3} />
+        </div>
+        <SkeletonBox width="100%" height={64} radius={4} />
+      </div>
+      <div className="te-popup-skel-card">
+        <div className="te-popup-skel-row">
+          <SkeletonBox width={76} height={12} radius={3} />
+          <SkeletonBox width={118} height={24} radius={5} />
+        </div>
+        <SkeletonBox width="100%" height={76} radius={4} />
+      </div>
+      <div className="te-popup-skel-card">
+        <div className="te-popup-skel-row">
+          <SkeletonBox width={88} height={12} radius={3} />
+          <SkeletonBox width={32} height={18} radius={999} />
+        </div>
+        <div className="te-popup-skel-row">
+          <SkeletonBox width={72} height={12} radius={3} />
+          <SkeletonBox width={32} height={18} radius={999} />
+        </div>
+        <div className="te-popup-skel-row">
+          <SkeletonBox width={104} height={12} radius={3} />
+          <SkeletonBox width={32} height={18} radius={999} />
+        </div>
+      </div>
+    </div>
+  );
 }
-
-/**
- * 2px Bayer 4x4 vertical-ramp amber meter matching extension/popup.js #load-meter
- * for the live header shown above Skullet's measured toolbar skeleton.
- */
-const BAYER_4X4 = [
-  0, 8, 2, 10,
-  12, 4, 14, 6,
-  3, 11, 1, 9,
-  15, 7, 13, 5,
-].map((v) => (v + 0.5) / 16);
-
-const LOAD_PATTERN_PATH = (() => {
-  const rows = Array.from({ length: 8 }, (_, r) => (r < 7 ? 0.3 + (0.7 * r) / 7 : 1));
-  let d = "";
-  for (let y = 0; y < rows.length; y += 1) {
-    const level = rows[y];
-    const rowOff = (y % 4) * 4;
-    for (let x = 0; x < 4; x += 1) {
-      if (level > BAYER_4X4[rowOff + x]) {
-        d += `M${x} ${y}h1v1h-1z`;
-      }
-    }
-  }
-  return d;
-})();
-
 export function ExtensionSwitch({
   id,
   checked,
@@ -74,36 +74,34 @@ export function ExtensionSwitch({
   );
 }
 
-function ToolbarSkeleton() {
-  return (
-    <div className="toolbar-skeleton" role="status" aria-label="Loading toolbar">
-      <div>
-        <SkeletonBox width="40%" height={26} />
-        <SkeletonBox width="100%" height={62} />
-        <SkeletonBox width="80%" height={10} />
-      </div>
-      <div>
-        <SkeletonBox width="28%" height={14} />
-        <SkeletonBox width="100%" height={74} />
-      </div>
-      <div>
-        {SUPPORTED_PLATFORMS.map(({ id, name }) => (
-          <SkeletonBox key={id} width={30 + name.length * 6} height={24} />
-        ))}
-      </div>
-    </div>
-  );
+const RUNTIMES = [
+  { id: "active", label: "Active" },
+  { id: "setup", label: "First launch" },
+  { id: "loading", label: "Loading" },
+  { id: "paused", label: "Paused" },
+] as const;
+type Runtime = (typeof RUNTIMES)[number]["id"];
+
+const POPUP_URL = "/demo/popup.html";
+const MODEL_BYTES = 2_930_000_000;
+const PANEL_ID = "toolbar-popup";
+/** A popup that has loaded but still does nothing after this long is missing one of its scripts. */
+const START_MS = 1000;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 /**
- * Animates the real 0.2.7 popup's KPI count, Bayer 24h oscilloscope, and
- * Bayer AI cutoff histogram inside the same-origin iframe using DOM refs only.
+ * Animates the real popup's KPI count, 24h Bayer trace, and AI cutoff histogram
+ * inside the same-origin iframe using DOM refs only.
  */
 function animatePopupMonitor(doc: Document): () => void {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const kpiEl = doc.getElementById("kpi-flagged");
   const traceSvg = doc.querySelector<SVGSVGElement>("#trace-wrap svg");
   const histSvg = doc.querySelector<SVGSVGElement>("#hist-wrap svg");
-
   const targetKpi = kpiEl ? parseInt(kpiEl.textContent || "0", 10) : 0;
 
   let traceClipRect: SVGRectElement | null = null;
@@ -114,10 +112,7 @@ function animatePopupMonitor(doc: Document): () => void {
     const traceH = vb.height || Number(traceSvg.getAttribute("height") || 64);
     const defs =
       traceSvg.querySelector("defs") ??
-      traceSvg.insertBefore(
-        doc.createElementNS(SVG_NS, "defs"),
-        traceSvg.firstChild
-      );
+      traceSvg.insertBefore(doc.createElementNS(SVG_NS, "defs"), traceSvg.firstChild);
     const clipId = "te-trace-reveal";
     defs.querySelector(`#${clipId}`)?.remove();
     const clip = doc.createElementNS(SVG_NS, "clipPath");
@@ -130,13 +125,16 @@ function animatePopupMonitor(doc: Document): () => void {
     clip.appendChild(traceClipRect);
     defs.appendChild(clip);
 
-    const wrap = doc.createElementNS(SVG_NS, "g");
-    wrap.setAttribute("clip-path", `url(#${clipId})`);
-    const movable = Array.from(traceSvg.children).filter(
-      (el) => el.tagName.toLowerCase() !== "defs"
-    );
-    for (const child of movable) wrap.appendChild(child);
-    traceSvg.appendChild(wrap);
+    const existingWrap = traceSvg.querySelector<SVGGElement>(`g[clip-path="url(#${clipId})"]`);
+    if (!existingWrap) {
+      const wrap = doc.createElementNS(SVG_NS, "g");
+      wrap.setAttribute("clip-path", `url(#${clipId})`);
+      const movable = Array.from(traceSvg.children).filter(
+        (el) => el.tagName.toLowerCase() !== "defs"
+      );
+      for (const child of movable) wrap.appendChild(child);
+      traceSvg.appendChild(wrap);
+    }
   }
 
   let histClipRect: SVGRectElement | null = null;
@@ -147,10 +145,7 @@ function animatePopupMonitor(doc: Document): () => void {
     histTargetH = vb.height || Number(histSvg.getAttribute("height") || 80);
     const defs =
       histSvg.querySelector("defs") ??
-      histSvg.insertBefore(
-        doc.createElementNS(SVG_NS, "defs"),
-        histSvg.firstChild
-      );
+      histSvg.insertBefore(doc.createElementNS(SVG_NS, "defs"), histSvg.firstChild);
     const clipId = "te-hist-reveal";
     defs.querySelector(`#${clipId}`)?.remove();
     const clip = doc.createElementNS(SVG_NS, "clipPath");
@@ -163,517 +158,327 @@ function animatePopupMonitor(doc: Document): () => void {
     clip.appendChild(histClipRect);
     defs.appendChild(clip);
 
-    const wrap = doc.createElementNS(SVG_NS, "g");
-    wrap.setAttribute("clip-path", `url(#${clipId})`);
-    const movable = Array.from(histSvg.children).filter(
-      (el) => el.tagName.toLowerCase() !== "defs"
-    );
-    for (const child of movable) wrap.appendChild(child);
-    histSvg.appendChild(wrap);
+    const existingWrap = histSvg.querySelector<SVGGElement>(`g[clip-path="url(#${clipId})"]`);
+    if (!existingWrap) {
+      const wrap = doc.createElementNS(SVG_NS, "g");
+      wrap.setAttribute("clip-path", `url(#${clipId})`);
+      const movable = Array.from(histSvg.children).filter(
+        (el) => el.tagName.toLowerCase() !== "defs"
+      );
+      for (const child of movable) wrap.appendChild(child);
+      histSvg.appendChild(wrap);
+    }
   }
 
-  if (kpiEl && targetKpi > 0) {
-    kpiEl.textContent = "0";
-  }
+  if (kpiEl && targetKpi > 0) kpiEl.textContent = "0";
 
   let start: number | undefined;
-  const kpiDuration = 440;
-  const traceDuration = 540;
-  const histDuration = 460;
-  const maxDuration = Math.max(kpiDuration, traceDuration, histDuration);
   let raf = 0;
+  const kpiDuration = 400;
+  const traceDuration = 480;
+  const histDuration = 420;
+  const maxDuration = Math.max(kpiDuration, traceDuration, histDuration);
 
   const tick = (now: number) => {
     const elapsed = now - (start ??= now);
-
     if (kpiEl && targetKpi > 0) {
-      const kt = Math.min(1, elapsed / kpiDuration);
-      kpiEl.textContent = String(Math.round(targetKpi * easeOutCubic(kt)));
+      kpiEl.textContent = String(Math.round(targetKpi * easeOutCubic(Math.min(1, elapsed / kpiDuration))));
     }
     if (traceClipRect) {
-      const tt = Math.min(1, elapsed / traceDuration);
-      traceClipRect.setAttribute(
-        "width",
-        (traceTargetW * easeOutCubic(tt)).toFixed(2)
-      );
+      traceClipRect.setAttribute("width", (traceTargetW * easeOutCubic(Math.min(1, elapsed / traceDuration))).toFixed(2));
     }
     if (histClipRect) {
-      const ht = Math.min(1, elapsed / histDuration);
-      const h = histTargetH * easeOutCubic(ht);
+      const h = histTargetH * easeOutCubic(Math.min(1, elapsed / histDuration));
       histClipRect.setAttribute("y", (histTargetH - h).toFixed(2));
       histClipRect.setAttribute("height", h.toFixed(2));
     }
-
-    if (elapsed < maxDuration) {
-      raf = requestAnimationFrame(tick);
-    }
+    if (elapsed < maxDuration) raf = requestAnimationFrame(tick);
   };
 
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
 }
 
-/**
- * Real Turing Eyes 0.2.7 extension popup hosted in an iframe with in-memory
- * storage, smooth fade-in on load, and ref-driven entrance animations on charts.
- */
-function LiveExtensionPopup({
-  runtimeState,
-  prefs,
-  mode,
-  cutoff,
-  reducedMotion,
-  savedRef,
-  onCutoffChange,
-  onModeChange,
-  onPrefsChange,
-  onRuntimeStateChange,
-  onDownloadComplete,
-}: {
-  runtimeState: Exclude<ToolbarRuntimeState, "loading">;
+/** What the popup hears from the model worker while weights load. */
+type EngineStatus = { phase: "loading" | "ready"; percent?: number };
+type StatusListener = (change: { engineStatus: { newValue: EngineStatus } }) => void;
+
+interface PopupState {
   prefs: BadgePreferences;
   mode: ScoringMode;
   cutoff: number;
-  reducedMotion: boolean;
-  savedRef: React.MutableRefObject<Record<string, unknown>>;
-  onCutoffChange: (val: number) => void;
-  onModeChange: (m: ScoringMode) => void;
+  runtime: Runtime;
+}
+
+/**
+ * The real extension popup in an iframe. vite.config.ts copies it to /demo/ and points its browser API
+ * at `iframe.demo`, so storage lives in memory and the model download is simulated.
+ */
+export function ToolbarDemo({
+  prefs,
+  mode,
+  cutoff,
+  onPrefsChange,
+  onModeChange,
+  onCutoffChange,
+}: {
+  prefs: BadgePreferences;
+  mode: ScoringMode;
+  cutoff: number;
   onPrefsChange: (next: BadgePreferences) => void;
-  onRuntimeStateChange: (next: ToolbarRuntimeState) => void;
-  onDownloadComplete: () => void;
+  onModeChange: (next: ScoringMode) => void;
+  onCutoffChange: (next: number) => void;
 }) {
+  const [runtime, setRuntime] = useState<Runtime>("active");
+  const [popup, setPopup] = useState<"starting" | "running" | "blocked">("starting");
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const current = useRef({ prefs, mode, cutoff, runtimeState });
-  const [frameReady, setFrameReady] = useState(false);
+  const previewLoad = useRef<() => void>(null);
+  const playMonitor = useRef<() => void>(null);
+  /** What the popup is already showing, so its own changes do not reset its controls. */
+  const shown = useRef<PopupState>({ prefs, mode, cutoff, runtime });
 
   useLayoutEffect(() => {
-    const iframe = frameRef.current;
-    if (!iframe) return;
+    const iframe = frameRef.current!;
+    const saved: Record<string, unknown> = {};
+    let onStatus: StatusListener | undefined;
+    let loadRaf = 0;
+    let startTimer = 0;
+    let cancelMonitor: (() => void) | null = null;
+    /** The document whose popup.js last ran to its end. */
+    let started: Document | null = null;
 
-    let cancelAnim: (() => void) | null = null;
-    let monitorObserver: MutationObserver | null = null;
+    const show = (next: Runtime) => {
+      shown.current.runtime = next;
+      setRuntime(next);
+    };
 
-    const size = new ResizeObserver(() => {
-      const doc = iframe.contentDocument;
-      const parent = iframe.parentElement;
-      if (!doc?.body || !parent) return;
-      const scale = Math.min(1, parent.clientWidth / 348);
-      iframe.style.transform = "scale(" + scale + ")";
-      const h = Math.ceil(doc.body.getBoundingClientRect().height);
-      if (h > 0) {
-        iframe.style.height = h + "px";
-        parent.style.height = Math.ceil(h * scale) + "px";
-      }
-    });
-
-    iframe.onload = () => {
-      size.disconnect();
-      monitorObserver?.disconnect();
-      cancelAnim?.();
-
-      const doc = iframe.contentDocument;
-      const parent = iframe.parentElement;
-      if (!doc?.body || !parent) return;
-
-      size.observe(doc.body);
-      size.observe(parent);
-
-      let hasAnimatedMonitor = false;
-      const tryAnimate = () => {
-        if (hasAnimatedMonitor) return;
-        const trace = doc.querySelector("#trace-wrap svg");
-        const hist = doc.querySelector("#hist-wrap svg");
-        const viewMonitor = doc.getElementById("view-monitor");
-        if (trace && hist && viewMonitor && !viewMonitor.hidden) {
-          hasAnimatedMonitor = true;
-          monitorObserver?.disconnect();
-          if (!reducedMotion && current.current.runtimeState === "active") {
-            cancelAnim = animatePopupMonitor(doc);
-          }
-          setFrameReady(true);
-          return;
+    // Smooth rAF easeOutCubic ramp for the Bayer loading meter (0 React re-renders per frame).
+    let percent = 0;
+    const loadModel = (target: number) => {
+      cancelAnimationFrame(loadRaf);
+      const from = target === 100 ? 12 : 6;
+      const duration = target === 100 ? 860 : 620;
+      percent = from;
+      let start: number | undefined;
+      let lastSent = -1;
+      const step = (now: number) => {
+        if (shown.current.runtime !== "loading") return;
+        const t = Math.min(1, (now - (start ??= now)) / duration);
+        percent = Math.round(from + (target - from) * easeOutCubic(t));
+        if (percent !== lastSent) {
+          lastSent = percent;
+          onStatus?.({ engineStatus: { newValue: { phase: "loading", percent } } });
         }
-        const viewOnboard = doc.getElementById("view-onboard");
-        if (viewOnboard && !viewOnboard.hidden) {
-          hasAnimatedMonitor = true;
-          monitorObserver?.disconnect();
-          setFrameReady(true);
+        if (t < 1) {
+          loadRaf = requestAnimationFrame(step);
+        } else if (target >= 100) {
+          onStatus?.({ engineStatus: { newValue: { phase: "ready" } } });
+          show("active");
+          requestAnimationFrame(() => playMonitor.current?.());
         }
       };
+      loadRaf = requestAnimationFrame(step);
+    };
 
-      monitorObserver = new MutationObserver(tryAnimate);
-      monitorObserver.observe(doc.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["hidden"],
-      });
-      tryAnimate();
+    previewLoad.current = () => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cancelAnimationFrame(loadRaf);
+        percent = 64;
+      } else loadModel(64);
+    };
 
+    playMonitor.current = () => {
+      const doc = iframe.contentDocument;
+      if (!doc || shown.current.runtime !== "active") return;
+      cancelMonitor?.();
+      cancelMonitor = animatePopupMonitor(doc);
     };
 
     const scanLog = SCANNED_SCORES.map((score, i) => ({
       score,
-      t: Date.now() - ((i * 17) % 24) * 3600000,
+      t: Date.now() - ((i * 17) % 24) * 3_600_000,
       verdict: score >= 70 ? "ai" : "human",
     }));
-    // The preview has no external storage writers.
-    const onChanged = { addListener() {} };
+
     const local = {
-      onChanged,
+      onChanged: { addListener() {} }, // Nothing else writes to this storage.
       async get(defaults: object) {
-        const { prefs: p, mode: m, cutoff: c, runtimeState: r } = current.current;
+        const state = shown.current;
+        const installed = state.runtime !== "setup";
         return structuredClone({
           ...defaults,
-          ...savedRef.current,
-          scanLog: r === "setup" ? [] : scanLog,
-          enabled: r !== "paused" && r !== "setup",
-          selection: p.rightClickEnabled,
-          iconStyle: p.style,
-          badgeOutline: p.outline,
-          threshold: m === "automatic" ? null : c,
-          badges: badgeSettings(p),
+          ...saved,
+          scanLog: installed ? scanLog : [],
+          enabled: installed && state.runtime !== "paused",
+          selection: state.prefs.rightClickEnabled,
+          iconStyle: state.prefs.style,
+          badgeOutline: state.prefs.outline,
+          threshold: state.mode === "automatic" ? null : state.cutoff,
+          badges: badgeSettings(state.prefs),
         });
       },
       async set(change: Record<string, unknown>) {
-        Object.assign(savedRef.current, change);
-        const state = current.current;
+        Object.assign(saved, change);
+        const state = shown.current;
         if ("threshold" in change) {
-          state.mode = change.threshold === null ? "automatic" : "custom";
-          onModeChange(state.mode);
-          if (typeof change.threshold === "number") {
-            onCutoffChange((state.cutoff = change.threshold));
-          }
+          onModeChange((state.mode = change.threshold === null ? "automatic" : "custom"));
+          if (typeof change.threshold === "number") onCutoffChange((state.cutoff = change.threshold));
         }
         if ("enabled" in change) {
-          const nextSt = change.enabled ? "active" : "paused";
-          const downloaded = state.runtimeState === "setup" && change.enabled;
-          state.runtimeState = nextSt;
-          if (downloaded) onDownloadComplete();
-          else onRuntimeStateChange(nextSt);
+          if (state.runtime === "setup" && change.enabled) {
+            show("loading");
+            loadModel(100);
+          } else show(change.enabled ? "active" : "paused");
         }
-        if (
-          ["selection", "iconStyle", "badgeOutline", "badges"].some(
-            (key) => key in change
-          )
-        ) {
-          const next = structuredClone(state.prefs);
-          if ("selection" in change) next.rightClickEnabled = Boolean(change.selection);
-          if (change.iconStyle) {
-            next.style = change.iconStyle as BadgePreferences["style"];
-          }
-          if (change.badgeOutline) {
-            next.outline = change.badgeOutline as BadgePreferences["outline"];
-          }
-          if (change.badges) {
-            for (const category of ["ai", "assisted", "human"] as const) {
-              const cfg = (change.badges as ReturnType<typeof badgeSettings>)[
-                kind(category)
-              ];
-              next.categories[category] = {
-                visible: cfg.show,
-                label: cfg.label,
-                showScore: cfg.showScore,
-                opacity: cfg.opacity,
-                fillTint: cfg.tint,
-              };
-            }
-          }
-          onPrefsChange((state.prefs = next));
+        if (["selection", "iconStyle", "badgeOutline", "badges"].some((key) => key in change)) {
+          onPrefsChange((state.prefs = withPopupChange(state.prefs, change)));
         }
       },
     };
 
     const session = {
-      onChanged,
+      onChanged: { addListener: (listener: StatusListener) => (onStatus = listener) },
       async get() {
-        return {};
+        return shown.current.runtime === "loading" ? { engineStatus: { phase: "loading", percent } } : {};
       },
     };
 
     Object.assign(iframe, {
       demo: {
         storage: { local, session },
+        // popup.js asks for this last, so by now every file it needs has loaded and run.
         async getModelStatus() {
-          const ready = current.current.runtimeState !== "setup";
-          return { ready, source: "cache", cachedBytes: ready ? 2930000000 : 0 };
+          start();
+          const ready = shown.current.runtime !== "setup";
+          return { ready, source: "cache", cachedBytes: ready ? MODEL_BYTES : 0 };
         },
         async clearModelCache() {
-          current.current.runtimeState = "setup";
-          onRuntimeStateChange("setup");
+          show("setup");
         },
-        async downloadAllWeights(progress: (status: object) => void) {
-          const startDocument = iframe.contentDocument;
-          for (let i = 1; i <= 20; i += 1) {
+        async downloadAllWeights(onProgress: (status: object) => void) {
+          const opened = iframe.contentDocument;
+          for (let step = 1; step <= 20; step += 1) {
             await new Promise((resolve) => setTimeout(resolve, 48));
-            if (iframe.contentWindow?.document !== startDocument) {
-              throw new Error("Demo closed");
-            }
-            progress({ cachedBytes: i * 146500000, totalBytes: 2930000000 });
+            if (iframe.contentDocument !== opened || shown.current.runtime !== "setup") throw new Error("Demo closed");
+            onProgress({ cachedBytes: (step / 20) * MODEL_BYTES, totalBytes: MODEL_BYTES });
           }
         },
       },
     });
 
-    setFrameReady(false);
-    iframe.src = "/demo/popup.html";
+    // The popup sets its own height, so the frame follows it.
+    const fit = new ResizeObserver(() => {
+      const parent = iframe.parentElement!;
+      const scale = Math.min(1, parent.clientWidth / 348);
+      const height = Math.ceil(started!.body.getBoundingClientRect().height);
+      iframe.style.transform = "scale(" + scale + ")";
+      iframe.style.height = height + "px";
+      parent.style.height = Math.ceil(height * scale) + "px";
+    });
+    const start = () => {
+      if (started === iframe.contentDocument) return;
+      started = iframe.contentDocument!;
+      setPopup("running");
+      fit.disconnect();
+      fit.observe(started.body);
+      fit.observe(iframe.parentElement!);
+      // Play the monitor KPI/trace/histogram reveal once the section enters the viewport.
+      if (shown.current.runtime === "active") {
+        const io = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            io.disconnect();
+            playMonitor.current?.();
+          },
+          { threshold: 0.25 },
+        );
+        io.observe(iframe);
+      }
+    };
+    // A blocked page fires this too. The browser puts its own error there, whose document this page cannot read.
+    iframe.onload = () => {
+      const loaded = iframe.contentDocument;
+      window.clearTimeout(startTimer);
+      startTimer = window.setTimeout(
+        () => (!loaded || loaded !== started) && setPopup("blocked"),
+        loaded ? START_MS : 0,
+      );
+    };
+    iframe.src = POPUP_URL;
 
     return () => {
-      size.disconnect();
-      monitorObserver?.disconnect();
-      cancelAnim?.();
+      cancelAnimationFrame(loadRaf);
+      cancelMonitor?.();
+      window.clearTimeout(startTimer);
+      previewLoad.current = null;
+      playMonitor.current = null;
+      fit.disconnect();
+      iframe.onload = null;
     };
-  }, [
-    reducedMotion,
-    savedRef,
-    onCutoffChange,
-    onModeChange,
-    onPrefsChange,
-    onRuntimeStateChange,
-    onDownloadComplete,
-  ]);
+  }, [onCutoffChange, onModeChange, onPrefsChange]);
 
+  // Refresh the existing popup before paint so a tab change never shows an empty iframe.
   useLayoutEffect(() => {
-    const state = current.current;
-    if (
-      state.prefs === prefs &&
-      state.mode === mode &&
-      state.cutoff === cutoff &&
-      state.runtimeState === runtimeState
-    ) {
-      return;
+    const before = shown.current;
+    if (before.prefs === prefs && before.mode === mode && before.cutoff === cutoff && before.runtime === runtime) return;
+    const enteringActive = runtime === "active" && before.runtime !== "active";
+    if (runtime === "loading" && before.runtime !== runtime) previewLoad.current?.();
+    shown.current = { prefs, mode, cutoff, runtime };
+    frameRef.current?.contentDocument?.dispatchEvent(new Event("previewchange"));
+    if (enteringActive) {
+      requestAnimationFrame(() => requestAnimationFrame(() => playMonitor.current?.()));
     }
-    current.current = { prefs, mode, cutoff, runtimeState };
-    setFrameReady(false);
-    if (frameRef.current) {
-      frameRef.current.src = "/demo/popup.html";
-    }
-  }, [prefs, mode, cutoff, runtimeState]);
+  }, [prefs, mode, cutoff, runtime]);
 
-  return (
-    <>
-      {!frameReady && <div className="frame-placeholder">
-        <ToolbarSkeleton />
-      </div>}
-      <div className={`te-popup-frame-wrap${frameReady ? " is-ready" : ""}`}>
-        <iframe ref={frameRef} title="Turing Eyes popup preview" />
-      </div>
-    </>
-  );
-}
-
-export function ToolbarDemo({
-  cutoff,
-  mode,
-  onCutoffChange,
-  onModeChange,
-  prefs,
-  onPrefsChange,
-}: {
-  cutoff: number;
-  mode: ScoringMode;
-  onCutoffChange: (val: number) => void;
-  onModeChange: (m: ScoringMode) => void;
-  prefs: BadgePreferences;
-  onPrefsChange: (next: BadgePreferences) => void;
-}) {
-  const reducedMotion = useReducedMotion();
-  const [runtimeState, setRuntimeState] = useState<ToolbarRuntimeState>("active");
-  const [autoCompleteLoad, setAutoCompleteLoad] = useState(false);
-  const savedRef = useRef<Record<string, unknown>>({});
-  const loadRectRef = useRef<SVGRectElement | null>(null);
-  const loadPctRef = useRef<HTMLOutputElement | null>(null);
-
-  const isLoading = runtimeState === "loading";
-
-  // Animate the real 0.2.7 amber Bayer loading meter via DOM refs (0 React re-renders per frame)
-  useEffect(() => {
-    if (!isLoading) return;
-
-    const writePct = (pct: number) => {
-      const clamped = Math.max(0, Math.min(100, pct));
-      if (loadRectRef.current) {
-        loadRectRef.current.setAttribute("width", `${clamped.toFixed(1)}%`);
-      }
-      if (loadPctRef.current) {
-        loadPctRef.current.textContent = `${Math.round(clamped)}%`;
-      }
-    };
-
-    if (reducedMotion) {
-      writePct(autoCompleteLoad ? 100 : 64);
-      if (autoCompleteLoad) {
-        const timer = window.setTimeout(() => {
-          setAutoCompleteLoad(false);
-          setRuntimeState("active");
-        }, 260);
-        return () => window.clearTimeout(timer);
-      }
-      return;
-    }
-
-    const fromPct = autoCompleteLoad ? 18 : 6;
-    const toPct = autoCompleteLoad ? 100 : 64;
-    const duration = autoCompleteLoad ? 860 : 640;
-    writePct(fromPct);
-    let start: number | undefined;
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - (start ??= now)) / duration);
-      const val = fromPct + (toPct - fromPct) * easeOutCubic(t);
-      writePct(val);
-      if (t < 1) {
-        raf = requestAnimationFrame(tick);
-      } else if (autoCompleteLoad) {
-        setAutoCompleteLoad(false);
-        setRuntimeState("active");
-      }
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [isLoading, autoCompleteLoad, reducedMotion]);
-
-  const selectStateTab = useCallback((state: ToolbarRuntimeState) => {
-    setAutoCompleteLoad(false);
-    setRuntimeState(state);
-  }, []);
-
-  const handleDownloadComplete = useCallback(() => {
-    setAutoCompleteLoad(true);
-    setRuntimeState("loading");
-  }, []);
-
+  const blocked = popup === "blocked";
   return (
     <div className="toolbar-showcase">
-      <div
-        className="toolbar-state-bar"
-        role="tablist"
-        aria-label="Extension runtime states"
-      >
-        {(
-          [
-            { id: "active", label: "Active" },
-            { id: "setup", label: "First launch" },
-            { id: "loading", label: "Loading" },
-            { id: "paused", label: "Paused" },
-          ] as const
-        ).map((st) => {
-          const active = runtimeState === st.id;
-          return (
-            <button
-              key={st.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`state-pill-btn${active ? " is-active" : ""}`}
-              onClick={() => selectStateTab(st.id)}
-            >
-              {active && (
-                <motion.span
-                  layoutId="toolbar-state-pill"
-                  className="seg-indicator"
-                  transition={reducedMotion ? { duration: 0.1 } : TAB_SPRING}
-                />
-              )}
-              <span className="seg-content">{st.label}</span>
+      {!blocked && (
+        <div className="toolbar-state-bar" role="tablist" aria-label="Extension states">
+          {RUNTIMES.map(({ id, label }) => (
+            <button type="button" key={id} role="tab" id={`${PANEL_ID}-tab-${id}`}
+              className={`state-pill-btn${runtime === id ? " is-active" : ""}`}
+              aria-selected={runtime === id} aria-controls={PANEL_ID} onClick={() => setRuntime(id)}>
+              {runtime === id && <SegmentIndicator />}
+              <span className="seg-content">{label}</span>
             </button>
-          );
-        })}
-      </div>
-
-      <div className="te-popup">
-        {isLoading && (
-          <div className="te-popup-loading-top">
-            <div className="te-popup-loading-bar">
-              <BrandLockup size="toolbar" />
-              <div className="te-popup-loading-actions">
-                <span className="te-popup-loading-icon" aria-hidden="true">
-                  <SlidersIcon size={13} />
-                </span>
-                <span className="te-popup-loading-toggle">
-                  <span>Scan posts</span>
-                  <ExtensionSwitch
-                    checked
-                    disabled
-                    onChange={() => {}}
-                    ariaLabel="Scan posts"
-                  />
-                </span>
-              </div>
-            </div>
-
-            <div className="te-popup-loading-well" role="status">
-              <div className="te-popup-loading-meta">
-                <span className="te-popup-loading-label">Loading model</span>
-                <div className="te-popup-loading-right">
-                  <output ref={loadPctRef} className="te-popup-loading-pct">
-                    64%
-                  </output>
-                  <button
-                    type="button"
-                    className="te-text-action"
-                    onClick={() => selectStateTab("active")}
-                  >
-                    Preview ready
-                  </button>
-                </div>
-              </div>
-              <svg
-                className="te-popup-loading-meter"
-                viewBox="0 0 316 16"
-                aria-hidden="true"
-              >
-                <defs>
-                  <pattern
-                    id="te-toolbar-load-pat"
-                    width="8"
-                    height="16"
-                    patternUnits="userSpaceOnUse"
-                    shapeRendering="crispEdges"
-                  >
-                    <path
-                      d={LOAD_PATTERN_PATH}
-                      transform="scale(2)"
-                      fill="#efab42"
-                    />
-                  </pattern>
-                </defs>
-                <rect
-                  width="316"
-                  height="16"
-                  fill="url(#te-toolbar-load-pat)"
-                  opacity="0.16"
-                />
-                <rect
-                  ref={loadRectRef}
-                  width="64%"
-                  height="16"
-                  fill="url(#te-toolbar-load-pat)"
-                />
-              </svg>
-            </div>
-          </div>
-        )}
-
-        {isLoading && <ToolbarSkeleton />}
-        <div className={isLoading ? "toolbar-standby" : undefined} inert={isLoading}>
-          <LiveExtensionPopup
-            runtimeState={runtimeState === "loading" ? "active" : runtimeState}
-            prefs={prefs}
-            mode={mode}
-            cutoff={cutoff}
-            reducedMotion={Boolean(reducedMotion)}
-            savedRef={savedRef}
-            onCutoffChange={onCutoffChange}
-            onModeChange={onModeChange}
-            onPrefsChange={onPrefsChange}
-            onRuntimeStateChange={selectStateTab}
-            onDownloadComplete={handleDownloadComplete}
-          />
+          ))}
+        </div>
+      )}
+      <div
+        id={PANEL_ID}
+        className="toolbar-stage"
+        {...(blocked ? { "data-blocked": "" } : { role: "tabpanel", "aria-labelledby": `${PANEL_ID}-tab-${runtime}` })}
+      >
+        {blocked && <p>Interactive popup preview unavailable because demo assets were blocked.</p>}
+        <div className={`te-popup${popup === "starting" ? " is-loading" : ""}`} hidden={blocked}>
+          <iframe ref={frameRef} title="Turing Eyes popup preview" data-running={popup === "running" || undefined} />
+          <Skeleton
+            loading={popup === "starting"}
+            label="Loading extension popup preview"
+            className="te-popup-skeleton"
+            skeleton={<PopupSkeleton />}
+          >
+            {null}
+          </Skeleton>
         </div>
       </div>
     </div>
   );
+}
+
+/** Turns the popup's storage format back into the page's badge preferences. */
+function withPopupChange(prefs: BadgePreferences, change: Record<string, unknown>): BadgePreferences {
+  const next = structuredClone(prefs);
+  if ("selection" in change) next.rightClickEnabled = Boolean(change.selection);
+  if (change.iconStyle) next.style = change.iconStyle as BadgePreferences["style"];
+  if (change.badgeOutline) next.outline = change.badgeOutline as BadgePreferences["outline"];
+  if (change.badges) {
+    const badges = change.badges as ReturnType<typeof badgeSettings>;
+    for (const category of ["ai", "assisted", "human"] as const) {
+      const { show, label, showScore, opacity, tint } = badges[kind(category)];
+      next.categories[category] = { visible: show, label, showScore, opacity, fillTint: tint };
+    }
+  }
+  return next;
 }

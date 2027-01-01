@@ -1,332 +1,331 @@
-import { SITE_LINKS } from "../data/content";
-import { BayerDivider, BayerHorizonBackdrop } from "./BayerPageGraphics";
-import {
-  BrandLockup,
-  ChevronLeftIcon,
-  ChromeIcon,
-  ExternalArrowIcon,
-  FirefoxIcon,
-  PlatformIcon,
-} from "./Icons";
+import { MODEL_REPOS } from "../data/benchmarks";
+import { BayerPlate } from "./BayerPageGraphics";
+import { FlowArrow } from "./Icons";
+import { Dossier, DossierEntry, ExternalLink, FactStrip, PageHero, SiteLayout, SpecRows } from "./SiteLayout";
+
+const FACTS = [
+  ["0 bytes", "Post text or scan results sent automatically"],
+  ["100 in RAM", "Recent inputs kept in memory only, cleared after 15 minutes of inactivity or on pause"],
+  ["480 records", "Local timestamps, scores, and verdicts with no text, URLs, or authors"],
+  ["2.90 GB", "Model files fetched once from Hugging Face without cookies"],
+] as const;
+
+type Step = readonly [name: string, detail: string];
+
+const LANES: { title: string; when: string; device: Step[]; sent?: string; servers?: Step[] }[] = [
+  {
+    title: "Scanning",
+    when: "Automatic when enabled",
+    device: [
+      ["Visible posts", "At least 50 words"],
+      ["Local WebGPU", "Scored on your GPU"],
+      ["Your cache", "100 in RAM, 480 score records"],
+    ],
+  },
+  {
+    title: "Wrong-verdict report",
+    when: "Only if you send one",
+    device: [
+      ["Thumbs-down", "Open report"],
+      ["Redact and edit", "Review the text"],
+      ["Send report", "Optional submit"],
+    ],
+    sent: "The text you reviewed and its result",
+    servers: [["Cloudflare and Neon", "Kept for up to 12 months"]],
+  },
+  {
+    title: "Heimdall Eyes",
+    when: "Optional paid plan, coming soon",
+    device: [["Check a video", "Started manually"]],
+    sent: "YouTube video ID and license key only",
+    servers: [
+      ["Cloudflare, Neon, and Modal", "Run the check"],
+      ["SaveNow", "Converts the audio"],
+      ["Polar", "Handles payment"],
+    ],
+  },
+];
+
+function DataBoundary() {
+  return (
+    <figure className="boundary" aria-label="What stays on your device and what can leave it">
+      <p className="boundary-sides" aria-hidden="true">
+        <span>Your device</span>
+        <span>Servers</span>
+      </p>
+      <ol>
+        {LANES.map(({ title, when, device, sent, servers }) => (
+          <li key={title} className={`lane${servers ? "" : " lane--closed"}`}>
+            <div className="lane-name">
+              <strong>{title}</strong>
+              <span>{when}</span>
+            </div>
+            <ol className="lane-steps">
+              {device.map(([name, detail], i) => (
+                <li key={name} className="step">
+                  {i > 0 && <FlowArrow />}
+                  <strong>{name}</strong>
+                  <span>{detail}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="lane-servers">
+              {servers ? (
+                <>
+                  <p className="lane-sent">
+                    <FlowArrow />
+                    {sent}
+                  </p>
+                  <dl>
+                    {servers.map(([name, detail]) => (
+                      <div key={name}>
+                        <dt>{name}</dt>
+                        <dd>{detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              ) : (
+                <p className="lane-nothing">
+                  <strong>0 bytes</strong> sent automatically
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
 
 export function PrivacyPage() {
   return (
-      <div className="site-shell">
-        <a href="#privacy-content" className="skip-link">
-          Skip to privacy policy
-        </a>
+    <SiteLayout route="privacy">
+      <PageHero
+        title="Privacy policy"
+        plate={<BayerPlate plate="seraph" className="seraph" />}
+        after={<FactStrip label="Privacy summary" facts={FACTS} />}
+      >
+        <p className="lead">
+          Posts stay on your device unless you submit a report. Optional video checks send the video ID and your license key.
+        </p>
+      </PageHero>
 
-        <header className="site-header">
-          <div className="container header-inner">
-            <a href="/" className="brand-link" aria-label="Turing Eyes home">
-              <BrandLockup size="header" trackPointer />
-            </a>
+      <Dossier>
+        <DossierEntry title="What stays and what can leave" wide>
+          <DataBoundary />
+        </DossierEntry>
 
-            <nav className="site-nav" aria-label="Primary">
-              <a href="/#platforms">Platforms</a>
-              <a href="/benchmarks/">Benchmarks</a>
-              <a href="/vs/pangram/">vs Pangram</a>
-              <a href="/webgpu/">WebGPU</a>
-              <a href="/pricing/">Pricing</a>
-              <a href="/privacy/" aria-current="page" className="is-current">
-                Privacy
-              </a>
-            </nav>
+        <DossierEntry title="What the extension reads" fold>
+          <SpecRows
+            rows={[
+              ["Feeds", "Visible posts and comments on the supported sites you choose, while scanning is on."],
+              [
+                "Collapsed X posts",
+                "The full text already loaded for that post, without requesting it from a server.",
+              ],
+              ["Profile pages", "On supported profiles, the posts it scans, which it summarizes."],
+              ["Page layout", "Where each post sits, so that a badge lands next to the right one."],
+              [
+                "Selections",
+                "The text you select, when the right-click option is on and you choose the check command. Temporary access to that tab displays the result.",
+              ],
+              ["Off switches", "You can turn off individual sites or all automatic scans in the popup."],
+            ]}
+          />
+        </DossierEntry>
 
-            <div className="header-actions">
-              <a
-                href={SITE_LINKS.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-header-icon"
-                aria-label="Turing Eyes on GitHub"
-              >
-                <PlatformIcon id="github" size={16} />
-              </a>
-              <a
-                href={SITE_LINKS.firefox}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-header-secondary"
-              >
-                <FirefoxIcon size={15} />
-                <span>Firefox</span>
-              </a>
-              <a
-                href={SITE_LINKS.chrome}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-header-install"
-              >
-                <ChromeIcon size={15} />
-                <span>Chrome</span>
-              </a>
-            </div>
-          </div>
-        </header>
+        <DossierEntry title="What stays on your device" fold>
+          <SpecRows
+            rows={[
+              [
+                "In memory",
+                "Up to 100 recent inputs and results, to avoid repeating scans. They clear when you turn scanning off or after 15 minutes without a request.",
+              ],
+              [
+                "On disk",
+                "Your preferences and up to 480 recent scan records. Each record holds a timestamp, scores, and a verdict.",
+              ],
+              ["Never on disk", "Post text, selections, page addresses, or author names."],
+              [
+                "Older records",
+                "The dashboard shows the last 24 hours. Older entries are removed when a new result is logged, so they can remain on disk between scans.",
+              ],
+              ["Session status", "Temporary loading and scan status, kept for the current browser session."],
+            ]}
+          />
+        </DossierEntry>
 
-        <main id="privacy-content">
-          <section className="privacy-hero">
-            <BayerHorizonBackdrop variant="hero" />
-            <div className="container privacy-container">
-              <a href="/" className="privacy-back-link">
-                <ChevronLeftIcon size={14} />
-                <span>Back to Turing Eyes</span>
-              </a>
+        <DossierEntry title="Wrong-verdict reports" fold>
+          <p>
+            Reports are optional. The extension sends nothing until you click the thumbs-down icon in a result, see
+            the text that will be sent, and choose <strong>Send report</strong>.
+          </p>
+          <SpecRows
+            rows={[
+              [
+                "Redaction",
+                <>
+                  The @handles, web links, and email addresses it recognizes are removed first. This can miss some
+                  personal details, so check the text and choose <strong>Edit</strong> to remove anything else.
+                </>,
+              ],
+              ["Text sent", "The text as you reviewed or edited it."],
+              [
+                "Result sent",
+                "The verdict, its scores, the cutoff, your custom threshold if you set one, and the number of sections scanned.",
+              ],
+              [
+                "Reasons sent",
+                "The reasons you selected, including what you think the verdict should have been.",
+              ],
+              [
+                "Context sent",
+                "The name of the platform, or a note that the text was a selection, and the model and extension versions.",
+              ],
+              [
+                "Never sent",
+                "Your account handle, the page address, the author's name, or cookies. The name of a person can still appear if it is part of the text.",
+              ],
+              [
+                "Stored",
+                "The report, a hash of its text, its word count, when it was first and last sent, and how many times the same text was reported.",
+              ],
+              [
+                "Use and retention",
+                "Reports are used to evaluate and improve future Turing models, including calibration and training. They are kept for up to 12 months.",
+              ],
+              [
+                "IP address",
+                "Used briefly to limit how many reports can be sent, and not stored with them.",
+              ],
+              ["Hosting", "The Turing Eyes API runs on Cloudflare and stores reports in a Neon database."],
+              ["Hide", "This button, in the same panel, hides the badge on that post and sends nothing."],
+            ]}
+          />
+        </DossierEntry>
 
-              <h1 className="privacy-title">Turing Eyes privacy policy</h1>
-              <p className="privacy-updated">Updated December 30, 2026</p>
+        <DossierEntry title="Model downloads" fold>
+          <SpecRows
+            rows={[
+              [
+                "Files",
+                <>
+                  2.90 GB of <ExternalLink href={MODEL_REPOS.te4bInt4}>model files from Hugging Face</ExternalLink>,
+                  fetched when you start the download. Missing files may be requested again after an interruption.
+                </>,
+              ],
+              [
+                "Permission",
+                <>
+                  <code>unlimitedStorage</code> is used solely to cache these model weights in browser storage
+                  (Cache API) without quota eviction.
+                </>,
+              ],
+              [
+                "Sent to the host",
+                "Ordinary network information, such as your IP address and the requested file name. Requests omit account cookies and scanned text.",
+              ],
+              [
+                "Host policy",
+                <ExternalLink href="https://huggingface.co/privacy">Hugging Face's privacy policy</ExternalLink>,
+              ],
+              [
+                "Removal",
+                <>
+                  Choose <strong>Settings</strong> and then <strong>Clear cached model</strong> to remove the files and
+                  stop scanning. Uninstalling removes the extension, its preferences, and its scan log.
+                </>,
+              ],
+            ]}
+          />
+        </DossierEntry>
 
-              <p className="privacy-lead">
-                Turing Eyes checks text for signs of AI writing on your device. Scanning is
-                fully local, and the extension never sends posts, comments, selected text,
-                or scan results automatically. Text leaves your device only if you choose to
-                report a wrong verdict. Heimdall Eyes, the optional paid video plan, sends
-                the YouTube videos you choose to our servers. Both are described below.
-                Turing Eyes has no ads, analytics, or tracking.
-              </p>
+        <DossierEntry title="Heimdall Eyes video checks" fold>
+          <p>
+            Heimdall Eyes is an optional paid plan that is launching soon. It never sends post text, your browsing
+            history, or anything else from the page.
+          </p>
+          <SpecRows
+            rows={[
+              ["Sent", "The YouTube video ID and your license key, when you check a video."],
+              [
+                "Processing",
+                "Our servers fetch the video's audio through a conversion service, transcribe it, and score the transcript on a GPU.",
+              ],
+              [
+                "Stored per video",
+                "The transcript and the result, so the next person who checks the same video gets the answer straight away. These records describe public videos and are not linked to you.",
+              ],
+              [
+                "Stored per plan",
+                "How many new videos the subscription has checked in the current billing period, so the monthly limit can be applied.",
+              ],
+              ["License key", "A hash of it is kept alongside its subscription ID for up to 24 hours."],
+              ["IP address", "Used to slow down repeated failed attempts, and not stored."],
+              ["Providers", "The service runs on Cloudflare, Neon, and Modal, and SaveNow converts the audio."],
+              [
+                "Payment",
+                <>
+                  <ExternalLink href="https://polar.sh/legal/privacy">Polar</ExternalLink> handles checkout, payment
+                  details, and the email address you buy with, and issues your license key. We never see your card
+                  details.
+                </>,
+              ],
+            ]}
+          />
+        </DossierEntry>
 
-              <dl className="privacy-facts" aria-label="Privacy summary">
-                <div className="privacy-fact-card">
-                  <dt>0 bytes</dt>
-                  <dd>Post text or scan results sent automatically</dd>
-                </div>
-                <div className="privacy-fact-card">
-                  <dt>100 in RAM</dt>
-                  <dd>Recent inputs kept in memory only, cleared after 15 min or pause</dd>
-                </div>
-                <div className="privacy-fact-card">
-                  <dt>480 records</dt>
-                  <dd>Local timestamps, scores, and verdicts with no text, URLs, or authors</dd>
-                </div>
-                <div className="privacy-fact-card">
-                  <dt>~2.9 GB</dt>
-                  <dd>Model files fetched once from Hugging Face without cookies</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
+        <DossierEntry title="How data is used" fold>
+          <SpecRows
+            rows={[
+              [
+                "Purpose",
+                "Browser data is used only to provide the scanning, badge, summary, and reporting features described here.",
+              ],
+              ["Tracking", "Turing Eyes has no ads, analytics, or tracking. It never sells data or uses it for advertising."],
+              [
+                "Training",
+                "Models are never trained on your browsing or scanned posts. Only wrong-verdict reports you choose to send may be used, and they are deleted within 12 months.",
+              ],
+              [
+                "Limited Use",
+                <>
+                  Turing Eyes complies with the Limited Use restrictions in the{" "}
+                  <ExternalLink href="https://developer.chrome.com/docs/webstore/program-policies/policies#limited_use">
+                    Chrome Web Store User Data Policy
+                  </ExternalLink>
+                  .
+                </>,
+              ],
+            ]}
+          />
+        </DossierEntry>
 
-          <BayerDivider />
-
-          <section className="privacy-body-section">
-            <div className="container privacy-container">
-              <div className="privacy-prose">
-                <article className="privacy-block">
-                  <h2>What the extension reads</h2>
-                  <p>
-                    When you enable scanning, Turing Eyes reads visible posts and comments
-                    on the supported sites you choose. On supported profile pages, it summarizes the posts it scans. It uses the page layout to place
-                    badges next to the right posts. You can turn individual sites or all
-                    automatic scans off in the popup.
-                  </p>
-                  <p>
-                    If you enable the right-click option, Turing Eyes reads the text you
-                    select when you choose the check command. It uses temporary access to
-                    that tab to display the result.
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>What stays on your device</h2>
-                  <p>
-                    Turing Eyes processes text in memory. The detector keeps up to 100
-                    recent inputs and results in memory to avoid repeating scans. It
-                    releases that cache when you turn scanning off or after 15 minutes
-                    without a request. The extension does not write post text or
-                    selections to disk.
-                  </p>
-                  <p>
-                    The browser stores your preferences and up to 480 recent scan records.
-                    Each record contains a timestamp, scores, and a verdict. The log does
-                    not include text, page addresses, or author names. The dashboard shows
-                    the last 24 hours. Older entries are removed when a new result is
-                    logged, so they can remain on disk between scans. The browser also
-                    keeps temporary loading and scan status for the current session.
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>Wrong-verdict reports</h2>
-                  <p>
-                    If you think a verdict is wrong, you can report it from the thumbs-down
-                    icon in the result. This is optional. The extension sends nothing until
-                    you click the icon, see the text that will be sent, and choose{" "}
-                    <strong>Send report</strong>.
-                  </p>
-                  <p>
-                    Before showing you the text, the extension removes the @handles, web
-                    links, and email addresses it recognizes. This can miss some personal
-                    details, so check the text and choose <strong>Edit</strong> to remove
-                    anything else you do not want to send.
-                  </p>
-                  <p>
-                    A report contains the text as you reviewed or edited it, the verdict, its
-                    scores, the cutoff, your custom threshold if you set one, the number of
-                    sections scanned, the reasons you selected, including what you think the
-                    verdict should have been, the name of the platform (or a note that the
-                    text was a selection), and the model and extension versions. It does not
-                    include your account handle, the page address, the author&apos;s name, or
-                    cookies. The name of a person can still appear if it is part of the text.
-                  </p>
-                  <p>
-                    The Turing Eyes API stores the report, a hash of its text, its word count,
-                    when it was first and last sent, and how many times the same text was
-                    reported. Reports are used to evaluate and improve future Turing models
-                    (including calibration and training) and are kept for up to 12 months.
-                    Your IP address is used briefly to limit how many reports can be sent
-                    and is not stored with them. The API runs on Cloudflare and stores
-                    reports in a Neon database. <strong>Hide</strong>, in the same panel,
-                    hides the badge on that post and sends nothing.
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>Model downloads</h2>
-                  <p>
-                    When you start the download, your browser fetches about 2.9 GB of{" "}
-                    <a
-                      href="https://huggingface.co/Microck/turing-4b-int4"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      model files from Hugging Face
-                      <ExternalArrowIcon size={11} />
-                    </a>
-                    . The extension uses the browser&apos;s{" "}
-                    <code>unlimitedStorage</code> permission solely to cache these local
-                    model weights in browser storage without quota eviction, and may
-                    request missing files again if a download was interrupted. The file
-                    hosts receive ordinary network information such as your IP address and
-                    the requested file name. These requests omit account cookies and
-                    scanned text. See{" "}
-                    <a
-                      href="https://huggingface.co/privacy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Hugging Face&apos;s privacy policy
-                      <ExternalArrowIcon size={11} />
-                    </a>
-                    .
-                  </p>
-                  <p>
-                    Choose <strong>Settings</strong> and then{" "}
-                    <strong>Clear cached model</strong> to remove the downloaded files
-                    and stop scanning. To remove the extension and its stored preferences
-                    and scan log, uninstall Turing Eyes.
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>Heimdall Eyes video checks</h2>
-                  <p>
-                    Heimdall Eyes is an optional paid plan that is launching soon. When you
-                    check a video with it, the extension sends the YouTube video ID and your
-                    license key to our API. It never sends post text, your browsing history,
-                    or anything else from the page.
-                  </p>
-                  <p>
-                    Our servers fetch the video&apos;s audio through a conversion service,
-                    transcribe it, and score the transcript on a GPU. We store the transcript
-                    and the result under the video ID so that the next person who checks the
-                    same video gets the answer straight away. These records describe public
-                    videos and are not linked to you. For each subscription we also store how
-                    many new videos it has checked in the current billing period, so the
-                    monthly limit can be applied. To check a license key, we keep a hash of
-                    it alongside its subscription ID for up to 24 hours. Your IP address is
-                    used to slow down repeated failed attempts, and we do not store it.
-                  </p>
-                  <p>
-                    The service runs on Cloudflare, Neon, and Modal, and SaveNow converts the
-                    audio.{" "}
-                    <a
-                      href="https://polar.sh/legal/privacy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Polar
-                      <ExternalArrowIcon size={11} />
-                    </a>{" "}
-                    handles checkout, payment details, and the email address you buy with, and
-                    issues your license key. We never see your card details.
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>How data is used</h2>
-                  <p>
-                    Turing Eyes uses browser data only to provide the scanning, badge,
-                    summary, and reporting features described here. It never sells data,
-                    uses it for advertising, or trains models on your browsing or scanned
-                    posts. Only wrong-verdict reports you explicitly choose to send may be
-                    used to evaluate and improve future Turing models, and they are deleted
-                    within 12 months. Turing Eyes complies with the Limited Use restrictions
-                    in the{" "}
-                    <a
-                      href="https://developer.chrome.com/docs/webstore/program-policies/policies#limited_use"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Chrome Web Store User Data Policy
-                      <ExternalArrowIcon size={11} />
-                    </a>
-                    .
-                  </p>
-                </article>
-
-                <article className="privacy-block">
-                  <h2>Contact</h2>
-                  <p>
-                    For privacy or billing questions, write to{" "}
-                    <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a>. Please
-                    leave private text and account details out of reports. For general
-                    technical bugs,{" "}
-                    <a
-                      href="https://github.com/Microck/turing-eyes/issues/new"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open a public issue on GitHub
-                      <ExternalArrowIcon size={11} />
-                    </a>
-                    .
-                  </p>
-                </article>
-              </div>
-            </div>
-          </section>
-        </main>
-
-        <footer className="site-footer">
-          <div className="container footer-inner">
-            <div className="footer-left">
-              <BrandLockup size="toolbar" />
-              <span className="footer-note">
-                Local browser extension for spotting AI writing.
-              </span>
-            </div>
-            <div className="footer-right">
-              <a href="/benchmarks/">Benchmarks</a>
-              <a href="/vs/pangram/">vs Pangram</a>
-              <a href="/webgpu/">WebGPU</a>
-              <a href="/pricing/">Pricing</a>
-              <a href="/">Home</a>
-              <a href={SITE_LINKS.chrome} target="_blank" rel="noopener noreferrer">
-                Chrome
-              </a>
-              <a href={SITE_LINKS.firefox} target="_blank" rel="noopener noreferrer">
-                Firefox
-              </a>
-              <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer">
-                GitHub
-              </a>
-              <a href="/privacy/" aria-current="page">
-                Privacy
-              </a>
-            </div>
-          </div>
-        </footer>
-      </div>
+        <DossierEntry title="Contact">
+          <SpecRows
+            rows={[
+              ["Policy updated", "December 30, 2026"],
+              [
+                "Privacy and billing",
+                <>
+                  Write to <a href="mailto:turing-eyes@micr.dev">turing-eyes@micr.dev</a> or use the developer
+                  contact on the Turing Eyes store listing.
+                </>,
+              ],
+              [
+                "Technical bugs",
+                <>
+                  <ExternalLink href="https://github.com/Microck/turing-eyes/issues/new">
+                    Open a public issue on GitHub
+                  </ExternalLink>
+                  . Please leave out private text and account details.
+                </>,
+              ],
+            ]}
+          />
+        </DossierEntry>
+      </Dossier>
+    </SiteLayout>
   );
 }

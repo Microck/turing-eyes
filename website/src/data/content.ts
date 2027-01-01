@@ -174,7 +174,7 @@ export const HERO_EXAMPLES = {
 
 export const EXTRA_PLATFORM_EXAMPLES = {
   bluesky: {
-    author: "kit 🌱",
+    author: "kit",
     handle: "@pondnoise.bsky.social",
     time: "52m",
     avatar: "/avatars/frog.webp",
