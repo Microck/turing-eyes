@@ -128,12 +128,16 @@ export function InstallButtons() {
 }
 
 /** Facts in ruled rows: a short name, then a line or two about it. */
-export function SpecRows({ rows }: { rows: readonly (readonly [name: string, detail: ReactNode])[] }) {
+export function SpecRows({
+  rows,
+}: {
+  rows: readonly (readonly [name: string, detail: ReactNode] | readonly [name: string, detail: ReactNode, label: ReactNode])[];
+}) {
   return (
     <dl className="spec-rows">
-      {rows.map(([name, detail]) => (
+      {rows.map(([name, detail, label]) => (
         <div key={name}>
-          <dt>{name}</dt>
+          <dt>{label ?? name}</dt>
           <dd>{detail}</dd>
         </div>
       ))}

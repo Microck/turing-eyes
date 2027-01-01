@@ -2,6 +2,7 @@ import { findRow, type DetectorId } from "../data/benchmarks";
 import { BREAKDOWN_WARNING, SITE_LINKS } from "../data/content";
 import { HighlightsTable, TableScroll } from "./Benchmarks";
 import { fullName } from "./Charts";
+import { DetectorLogo, type ComparedBrand } from "./Icons";
 import { Dossier, DossierEntry, ExternalLink, PageHero, SiteLayout, SpecRows } from "./SiteLayout";
 
 /** Filled is full support or the best result of the three, half is partial, and empty is none or the weakest result. */
@@ -43,7 +44,40 @@ function FillMark({ fill }: { fill: Fill }) {
   );
 }
 
-const PRODUCTS = ["Turing Eyes", "Pangram", "GPTZero"];
+const PRODUCTS: readonly { id: ComparedBrand; name: string }[] = [
+  { id: "turing", name: "Turing Eyes" },
+  { id: "pangram", name: "Pangram" },
+  { id: "gptzero", name: "GPTZero" },
+];
+
+function ProductLabel({ id, name, size = 20 }: { id: ComparedBrand; name: string; size?: number }) {
+  return (
+    <span className="product-label">
+      <DetectorLogo id={id} size={size} />
+      <span>{name}</span>
+    </span>
+  );
+}
+
+function VsHeroMarks() {
+  return (
+    <div className="vs-hero-marks" aria-hidden="true">
+      <span className="vs-mark-item vs-mark-item--ours">
+        <DetectorLogo id="turing" size={20} />
+        <span>Turing Eyes</span>
+      </span>
+      <span className="vs-mark-sep">vs</span>
+      <span className="vs-mark-item">
+        <DetectorLogo id="pangram" size={20} />
+        <span>Pangram</span>
+      </span>
+      <span className="vs-mark-item">
+        <DetectorLogo id="gptzero" size={20} />
+        <span>GPTZero</span>
+      </span>
+    </div>
+  );
+}
 
 /**
  * Below 768px each question is a card with the three products side by side, so none of them is off screen. The
@@ -58,8 +92,10 @@ function TradeOffs() {
           <thead role="rowgroup">
             <tr role="row">
               <th role="columnheader" scope="col">Trade-off</th>
-              {PRODUCTS.map((product) => (
-                <th role="columnheader" scope="col" key={product}>{product}</th>
+              {PRODUCTS.map(({ id, name }) => (
+                <th role="columnheader" scope="col" key={id}>
+                  <ProductLabel id={id} name={name} size={20} />
+                </th>
               ))}
             </tr>
           </thead>
@@ -68,9 +104,13 @@ function TradeOffs() {
               <tr role="row" key={name}>
                 <th role="rowheader" scope="row">{name}</th>
                 {cells.map(([fill, label], i) => (
-                  <td role="cell" key={i} className={i === 0 ? "is-ours" : undefined} data-product={PRODUCTS[i]}>
+                  <td role="cell" key={i} className={i === 0 ? "is-ours" : undefined}>
+                    <span className="trade-mobile-head" aria-hidden="true">
+                      <DetectorLogo id={PRODUCTS[i].id} size={16} />
+                      <span>{PRODUCTS[i].name}</span>
+                    </span>
                     <FillMark fill={fill} />
-                    <span>{label}</span>
+                    <span className="trade-cell-label">{label}</span>
                   </td>
                 ))}
               </tr>
@@ -96,7 +136,9 @@ function TradeOffs() {
 export function VsPangramPage() {
   return (
     <SiteLayout route="pangram">
-      <PageHero title="Turing Eyes vs Pangram and GPTZero" />
+      <PageHero title="Turing Eyes vs Pangram and GPTZero">
+        <VsHeroMarks />
+      </PageHero>
 
       <Dossier>
         <DossierEntry title="Trade-offs at a glance" wide>
@@ -109,7 +151,11 @@ export function VsPangramPage() {
                 <thead>
                   <tr>
                     <th scope="col">Criterion</th>
-                    {PRODUCTS.map((product) => <th scope="col" key={product}>{product}</th>)}
+                    {PRODUCTS.map(({ id, name }) => (
+                      <th scope="col" key={id}>
+                        <ProductLabel id={id} name={name} size={18} />
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -204,9 +250,21 @@ export function VsPangramPage() {
 
         <DossierEntry title="Which one fits?">
           <SpecRows rows={[
-            ["Turing Eyes", <>Choose <a href="/pricing/">free feed checks</a> without an account if your browser <a href="/webgpu/">supports WebGPU</a>. The <ExternalLink href={SITE_LINKS.github}>code is public</ExternalLink>.</>],
-            ["Pangram", "Choose Pangram for AI image detection or a cloud workflow without a local model download."],
-            ["GPTZero", "Choose GPTZero for writing replay in Google Docs, Canvas and Classroom integrations, or institutional reporting."],
+            [
+              "Turing Eyes",
+              <>Choose <a href="/pricing/">free feed checks</a> without an account if your browser <a href="/webgpu/">supports WebGPU</a>. The <ExternalLink href={SITE_LINKS.github}>code is public</ExternalLink>.</>,
+              <ProductLabel id="turing" name="Turing Eyes" size={20} />,
+            ],
+            [
+              "Pangram",
+              "Choose Pangram for AI image detection or a cloud workflow without a local model download.",
+              <ProductLabel id="pangram" name="Pangram" size={20} />,
+            ],
+            [
+              "GPTZero",
+              "Choose GPTZero for writing replay in Google Docs, Canvas and Classroom integrations, or institutional reporting.",
+              <ProductLabel id="gptzero" name="GPTZero" size={20} />,
+            ],
           ]} />
         </DossierEntry>
       </Dossier>

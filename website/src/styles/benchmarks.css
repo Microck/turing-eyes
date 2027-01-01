@@ -92,7 +92,7 @@
 }
 
 /* A value past the end of the scale stops short of it and gets the arrow the charts use. */
-.bench-track.is-past i {
+.bench-track.is-past .bench-bar {
   margin-inline-end: 12px;
 }
 
@@ -102,16 +102,38 @@
   inset-inline-end: 0;
 }
 
-.bench-track i {
+.bench-bar {
+  position: relative;
   display: block;
   height: 100%;
-  background: var(--d-dim);
-  box-shadow: 0 0 8px rgb(255 255 255 / 0.14);
+  min-width: 2px;
 }
 
-.is-ours .bench-track i {
-  background: var(--d-text);
+.bench-bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  background: var(--d-dim);
+}
+
+.bench-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--d-dim);
+  mask-repeat: repeat;
+}
+
+/* Only Turing readings carry behind-layer phosphor glow; rival detectors stay unlit crisp dither. */
+.is-ours .bench-bar {
   box-shadow: 0 0 10px rgb(255 255 255 / 0.22);
+}
+
+.is-ours .bench-bar::after,
+.is-ours .bench-fill {
+  background: var(--d-text);
 }
 
 :is(.bench, .entry-body) {
@@ -923,11 +945,9 @@ main:has(.rankings) .page-hero-grid {
   width: min(1540px, calc(100% - clamp(32px, 8vw, 128px)));
   padding-block: 40px 0;
 }
-/* Bayer 4x4 ordered-dither ranked charts with matching behind-layer phosphor bloom */
+/* Bayer 4x4 ordered-dither ranked charts; behind-layer phosphor bloom stays strictly on Turing models. */
 .rankings {
   --series: #8a8a8a;
-  --series-bloom: rgb(255 255 255 / 0.13);
-  --series-bloom-tight: rgb(255 255 255 / 0.08);
   --series-mask: var(--bar-mask-sparse);
 }
 .rankings [data-model="te4b"] {
@@ -968,8 +988,10 @@ main:has(.rankings) .page-hero-grid {
   width: 24px;
   height: 12px;
   background: rgb(255 255 255 / 0.055);
-  box-shadow: 0 0 8px var(--series-bloom);
   flex: none;
+}
+.rankings :is([data-model="te4b"], [data-model="te9b"]) .rank-swatch {
+  box-shadow: 0 0 8px var(--series-bloom);
 }
 .rank-swatch::after {
   content: "";
@@ -1129,6 +1151,8 @@ main:has(.rankings) .page-hero-grid {
   display: block;
   height: 100%;
   min-width: 2px;
+}
+.rankings :is([data-model="te4b"], [data-model="te9b"]) .rank-bar {
   box-shadow:
     0 0 14px var(--series-bloom),
     0 0 4px var(--series-bloom-tight);

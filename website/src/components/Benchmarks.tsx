@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { BAR_MASK, BAR_MASK_DENSE, BayerPlate } from "./BayerPageGraphics";
+import { BAR_MASK, BAR_MASK_DENSE, BAR_MASK_SPARSE, BayerPlate } from "./BayerPageGraphics";
 import { FrontierPlot, Rankings, ParityChart, isOurs } from "./Charts";
+import { DetectorLogo } from "./Icons";
 import { Dossier, DossierEntry, ExternalLink, PageHero, SiteLayout, SpecRows } from "./SiteLayout";
 import { BREAKDOWN_WARNING } from "../data/content";
 import {
@@ -65,12 +66,15 @@ function Reading({
   const value = row?.values[metric];
   const compressed = row?.quantized?.values[metric];
   const share = barMax && value != null ? (Number(value) / barMax) * 100 : undefined;
+  const ours = row ? isOurs(row.detector) : false;
   return (
     <>
       <div className="bench-reading">
         {share !== undefined && (
           <span className={`bench-track${share > 100 ? " is-past" : ""}`} aria-hidden="true">
-            <i style={{ clipPath: `inset(0 ${Math.max(0, 100 - share)}% 0 0)`, maskImage: BAR_MASK }} />
+            <span className="bench-bar" style={{ width: `${Math.min(100, share)}%` }}>
+              <span className="bench-fill" style={{ maskImage: ours ? BAR_MASK : BAR_MASK_SPARSE }} />
+            </span>
             {share > 100 && (
               <svg className="mark-past" width="8" height="12" viewBox="-6 -6 8 12">
                 <path d="M-5 -5L1 0L-5 5" />
@@ -227,7 +231,14 @@ export function HighlightsTable({ detectors }: { detectors: DetectorId[] }) {
           <tr role="row">
             <th role="columnheader" scope="col">Test</th>
             {detectors.map((id) => (
-              <th role="columnheader" scope="col" key={id}>{DETECTORS[id].name}</th>
+              <th role="columnheader" scope="col" key={id}>
+                <span className="product-label">
+                  {(id === "te4b" || id === "te9b" || id === "pangram" || id === "gptzero") && (
+                    <DetectorLogo id={id === "te4b" || id === "te9b" ? "turing" : id} size={18} />
+                  )}
+                  <span>{DETECTORS[id].name}</span>
+                </span>
+              </th>
             ))}
           </tr>
         </thead>
