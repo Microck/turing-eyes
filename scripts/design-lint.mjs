@@ -213,7 +213,6 @@ const TARGET_FILES = [
   "website/src/components/PricingPage.tsx",
   "website/src/components/PrivacyPage.tsx",
   "website/src/components/VsPangramPage.tsx",
-  "website/src/components/ManifestoPage.tsx",
 ];
 
 function extractCssBlocks(relPath, text) {

@@ -12,7 +12,6 @@ Turing Eyes runs **Turing 4B INT4** directly in desktop Chrome, Chromium browser
 - [Turing Eyes vs Pangram and GPTZero](https://turing.micr.dev/vs/pangram/): Side-by-side comparison of local WebGPU detection vs cloud extensions, including benchmark results and where each tool fits best.
 - [Local WebGPU Guide](https://turing.micr.dev/webgpu/): How Turing Eyes runs Turing 4B INT4 locally in Chrome and Firefox over WebGPU with custom WGSL shaders.
 - [Privacy Policy](https://turing.micr.dev/privacy/): Exact details on local inference, in-memory cache, local scan log, one-time Hugging Face model download, and what the optional Heimdall Eyes video plan sends to the server.
-- [Manifesto](https://turing.micr.dev/manifesto/): Why Turing Eyes keeps local text detection free, open-weight, and calibrated to minimize false positives, and what the four Seraph sculptures represent.
 - [Full Reference](https://turing.micr.dev/llms-full.txt): Single-file Markdown version of the site, benchmark tables, FAQ, and privacy policy.
 
 ## Browser benchmark results

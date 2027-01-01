@@ -8,7 +8,7 @@ The website uses global stylesheets, not CSS Modules: `tokens.css` and `app.css`
 
 Use as the root wrapper of every website route. Never hand-code `<header>`, `<main>`, skip-link, mobile popover menu, or `<footer>` in a page component.
 
-Variants: `route` is required and accepts `"home" | "benchmarks" | "pricing" | "pangram" | "webgpu" | "privacy" | "manifesto"`. Nothing else exists. An unlisted route is a bug, not an option. To add a genuinely new route, extend `Route`, `NAV`, and `FOOTER` in `SiteLayout.tsx`, register its entry in `vite.config.ts` and `scripts/prerender.ts`, and add its files to `TARGET_FILES` in `scripts/design-lint.mjs`.
+Variants: `route` is required and accepts `"home" | "benchmarks" | "pricing" | "pangram" | "webgpu" | "privacy"`. Nothing else exists. An unlisted route is a bug, not an option. To add a genuinely new route, extend `Route`, `NAV`, and `FOOTER` in `SiteLayout.tsx`, register its entry in `vite.config.ts` and `scripts/prerender.ts`, and add its files to `TARGET_FILES` in `scripts/design-lint.mjs`.
 
 ```tsx
 // Correct

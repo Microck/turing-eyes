@@ -16,7 +16,6 @@ const { PrivacyPage } = await import("../src/components/PrivacyPage.tsx");
 const { PricingPage } = await import("../src/components/PricingPage.tsx");
 const { VsPangramPage } = await import("../src/components/VsPangramPage.tsx");
 const { WebGpuGuidePage } = await import("../src/components/WebGpuGuidePage.tsx");
-const { ManifestoPage } = await import("../src/components/ManifestoPage.tsx");
 
 const pages: Array<{ file: string; html: string }> = [
   { file: "dist/index.html", html: renderToString(createElement(App)) },
@@ -25,7 +24,6 @@ const pages: Array<{ file: string; html: string }> = [
   { file: "dist/pricing/index.html", html: renderToString(createElement(PricingPage)) },
   { file: "dist/vs/pangram/index.html", html: renderToString(createElement(VsPangramPage)) },
   { file: "dist/webgpu/index.html", html: renderToString(createElement(WebGpuGuidePage)) },
-  { file: "dist/manifesto/index.html", html: renderToString(createElement(ManifestoPage)) },
 ];
 
 for (const { file, html } of pages) {

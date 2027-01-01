@@ -13,14 +13,14 @@ const NAV = [
   { id: "privacy", href: "/privacy/", label: "Privacy" },
 ] as const;
 
-type Route = "home" | "benchmarks" | "pricing" | "pangram" | "webgpu" | "privacy" | "manifesto";
+type Route = "home" | "benchmarks" | "pricing" | "pangram" | "webgpu" | "privacy";
 
 const FOOTER = [
   { title: "Extension", links: [
     ["Platforms", "/#platforms"], ["Requirements", "/#requirements"], ["Pricing", "/pricing/"], ["Privacy", "/privacy/"],
   ] },
   { title: "Research", links: [
-    ["Benchmarks", "/benchmarks/"], ["vs Pangram", "/vs/pangram/"], ["WebGPU", "/webgpu/"], ["Manifesto", "/manifesto/"],
+    ["Benchmarks", "/benchmarks/"], ["vs Pangram", "/vs/pangram/"], ["WebGPU", "/webgpu/"],
   ] },
   { title: "Install", links: [
     ["Add to Chrome", SITE_LINKS.chrome], ["Add to Firefox", SITE_LINKS.firefox], ["GitHub", SITE_LINKS.github],

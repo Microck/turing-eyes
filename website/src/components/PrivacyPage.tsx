@@ -272,6 +272,10 @@ export function PrivacyPage() {
                   details.
                 </>,
               ],
+              [
+                "Launch notice",
+                "If you enter your email on the pricing page, it is stored in Neon only to send one email when Heimdall Eyes opens, with no marketing list or tracking.",
+              ],
             ]}
           />
         </DossierEntry>

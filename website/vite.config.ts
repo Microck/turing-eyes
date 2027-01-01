@@ -52,7 +52,6 @@ export default defineConfig({
         pricing: new URL("./pricing/index.html", import.meta.url).pathname,
         vsPangram: new URL("./vs/pangram/index.html", import.meta.url).pathname,
         webgpu: new URL("./webgpu/index.html", import.meta.url).pathname,
-        manifesto: new URL("./manifesto/index.html", import.meta.url).pathname,
       },
     },
   },

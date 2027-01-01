@@ -37,10 +37,10 @@ Variants: `plate: PlateId` accepts `"seraph" | "heart" | "wheel" | "wings" | "me
 
 | `plate` | Cells | Lamp `[x, y, r]` | Interactive | Current placement |
 | --- | --- | --- | --- | --- |
-| `"seraph"` | `370 x 208` | `[185, 95, 78]` | Red lamp follows fine pointer; parks on touch / reduced motion | `/manifesto/` movement 1 and `/privacy/` hero |
-| `"heart"` | `240 x 300` | `[120, 129, 54.5]` | Fixed lamp | `/manifesto/` movement 2 and `/webgpu/` hero |
-| `"wheel"` | `240 x 240` | `[120.4, 119.9, 23]` | Fixed lamp | `/manifesto/` movement 3 and `/benchmarks/` hero |
-| `"wings"` | `590 x 295` | `EVERYWHERE` (all red) | Fixed; scales to `2px` cell at `>= 980px` | `/manifesto/` closing and Home `#requirements` |
+| `"seraph"` | `370 x 208` | `[185, 95, 78]` | Red lamp follows fine pointer; parks on touch / reduced motion | `/privacy/` hero |
+| `"heart"` | `240 x 300` | `[120, 129, 54.5]` | Fixed lamp | `/webgpu/` hero |
+| `"wheel"` | `240 x 240` | `[120.4, 119.9, 23]` | Fixed lamp | `/benchmarks/` hero |
+| `"wings"` | `590 x 295` | `EVERYWHERE` (all red) | Fixed; scales to `2px` cell at `>= 980px` | Home `#requirements` |
 | `"measure"` | `240 x 240` | `[120.3, 68.9, 16.8]` | Fixed lamp | `/pricing/` hero |
 
 Shader and layout rules:

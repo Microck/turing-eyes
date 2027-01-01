@@ -231,7 +231,7 @@ export function App() {
           </div>
           <div className="closing-spec">
             <p>Use Chrome, Chromium or Firefox on desktop with <a href="/webgpu/">WebGPU</a> enabled. The model downloads once and takes 2.90 GB.</p>
-            <p>Testing focused on English. {BREAKDOWN_WARNING} <a href="/manifesto/">Read the manifesto</a>.</p>
+            <p>Testing focused on English. {BREAKDOWN_WARNING}</p>
           </div>
         </div>
         <BayerPlate plate="wings" className="wings" />
